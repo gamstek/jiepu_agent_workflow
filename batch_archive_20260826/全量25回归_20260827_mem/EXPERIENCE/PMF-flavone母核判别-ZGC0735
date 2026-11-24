@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.72, "scope": "多甲氧基黄酮 flavone 型母核判定：基峰为甲基丢失系列 + 无 RDA 碎片", "last_used": 1787820801.1683497, "used_count": 28, "layer": "long-term", "created_at": 1787708283.1723492, "field": "mother_core"}
+任务目标: 推断 TCMNPID0238288 的母核类别
+候选方案: -
+度量指标(JSON): {"evidence_count":2}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: 母核判为 flavone（黄酮）正确。证据：基峰 330.074 为甲氧基丢失产物（[M+H-15]），无 RDA 碎片（221/211/181 缺失），符合多甲氧基黄酮 flavone 型判据（基峰为甲基丢失系列且无 RDA → flavone 型 PMF）。269.045 为黄酮苷元 C15H9O5+。母核语义与标准"黄酮"一致。

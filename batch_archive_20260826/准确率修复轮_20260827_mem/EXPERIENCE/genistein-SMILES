@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.78, "scope": "待验证（仅标准答案比对）", "last_used": 1787817818.0374763, "used_count": 0, "layer": "long-term", "created_at": 1787817818.0374763, "field": "smiles"}
+任务目标: 生成 TCMNPID0000027 的推断 SMILES
+候选方案: -
+度量指标(JSON): {"evidence_count":4}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: 由母核 isoflavone + A 环 5,7-二OH + B 环 4'-OH 拼装为 genistein：O=C1c2c(O)cc(O)cc2OC=C1c1ccc(O)cc1。规范化后与标准答案完全一致。SMILES 拼装依赖母核与取代基位置均确定——本谱中 2CO 链（isoflavone 专属）+ 153.018（5,7-二OH）+ 119.049/121.029（4'-OH）构成完整证据链，位置无歧义，SMILES 可唯一确定。

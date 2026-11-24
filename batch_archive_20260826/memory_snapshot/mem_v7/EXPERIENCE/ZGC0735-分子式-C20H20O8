@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.83, "scope": "待验证；PMF 多甲氧基黄酮分子式判定（[M+H]+ 389）", "last_used": 1787715804.0959394, "used_count": 5, "layer": "long-term", "created_at": 1787715548.8976445, "field": "molecular_formula"}
+任务目标: 确定 ZGC0735-204060 分子式
+候选方案: -
+度量指标(JSON): {}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: [M+H]+ 389.1224 命中 PMF 筛表 5OCH3+OH flavone = C20H20O8（理论 [M+H]+ 389.12309，偏差 1.78 ppm，DBE 11）。判定路径：中性质量 388.11582 → 枚举 C20H20O8（DBE 11=flavone 母核 C15H10O2 不饱和度）；同位素 M+1 21.8%（20C 合理）、M+2 2.2%（无 S/Cl/Br）；偶数标称质量无 N。分子式核对：flavone C15H10O2 + 5×OCH3 + 1×OH = C20H20O8 一致。

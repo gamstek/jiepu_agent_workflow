@@ -1,0 +1,2 @@
+spec	smiles	ionization	precursor	collision_energies	instrument
+quercetin	O=c1c(O)c(-c2ccc(O)c(O)c2)oc2cc(O)cc(O)c12	[M+H]+	303.0496	[35]	QTOF

@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.66, "scope": "待验证；C16H12O5 黄酮 8-甲氧基型", "last_used": 1787535369.3867948, "used_count": 3, "layer": "long-term", "created_at": 1787535369.386795, "field": "substituent_position"}
+任务目标: 解析 ZGC0677-204060 的取代基位置
+候选方案: -
+度量指标(JSON): {"standard":"5,7-diOH,8-OCH3"}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: 标准答案确证：取代基位置为 5,7-diOH, 8-OCH3（wogonin 型）。注意 C16H12O5 同时兼容 4'-OCH3(acacetin) 与 8-OCH3(wogonin)，仅凭 A 环 RDA 碎片 m/z 137.0231 无法区分二者——8-OCH3 的 A 环 RDA 碎片同样可为 C7H5O3+。位置判别需 B 环专属碎片/保留时间等多重证据。

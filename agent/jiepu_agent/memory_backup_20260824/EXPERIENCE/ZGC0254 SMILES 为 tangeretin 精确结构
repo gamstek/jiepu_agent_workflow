@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.66, "scope": "tangeretin SMILES 精确书写（C 环双键/羰基位置核对）", "last_used": 1787535128.055905, "used_count": 0, "layer": "long-term", "created_at": 1787535128.0559056, "field": "smiles"}
+任务目标: 确定 ZGC0254-204060 的 SMILES
+候选方案: -
+度量指标(JSON): {}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: 标准 SMILES：COC1=CC=C(C=C1)C2=CC(=O)C3=C(O2)C(=C(C(=C3OC)OC)OC)OC（tangeretin）。SMILES 生成后必须逐键核对 C 环 C2=C3 双键与 C4=O 羰基位置，避免生成"类似物"而非精确结构；五甲氧基黄酮 tangeretin 的 B 环为对位甲氧基苯（4'-OCH3），A 环 5,6,7,8 位全甲氧基。

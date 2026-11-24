@@ -1,0 +1,17 @@
+#MACFIN_META {"confidence": 0.6, "scope": "", "last_used": 1787712664.4660552, "used_count": 0, "layer": "short-term", "created_at": 1787712664.4660554}
+化合物 ZGC0367-204060，[M+H]+=285.0756，推断为 Calycosin（毛蕊异黄酮，7,3'-dihydroxy-4'-methoxyisoflavone），C16H12O5，DBE=11，[M+H]+ 理论 285.07575（0.53 ppm）。
+
+关键碎片（正离子）：
+- 270.0522 (27%) = C15H10O5+ = [M+H-CH3]+（甲氧基 CH3· 丢失）
+- 253.0495 (11.5%) = C15H9O4+ = [M+H-CH3OH]+（丢失 32）
+- 225.0546 (12.5%) = C14H9O3+ = [M+H-CH3OH-CO]+（丢失 60）
+- 197.0598 (3.9%) = C13H9O2+ = [M+H-CH3OH-2CO]+（丢失 88）
+- 137.0234 (11.5%) = C7H5O3+ = 1,3A+（A 环 7-OH 单羟基）
+- 269.0444 (5.1%) = C15H9O5+ = [M+H-CH4]+（丢失 16）
+- 134.0363 (5.9%) = C8H6O2+ = B 环碎片（3'-OH-4'-OMe）
+
+与 licorice-ddtk-profiling skill OTH-2 记载的 Calycosin 系列（270.0528/253.0498/225.0552/197.0606）完全吻合（-15/-32/-28/-28 系列）。
+
+证据链：分子式 C16H12O5（1 OMe + 2 OH）→ A 环 1,3A+=137（A 环单 OH，7-OH）→ B 环 1 OH+1 OMe（ortho，CH3OH/CH4 丢失）→ 异黄酮骨架（C 环 0,3 断裂，无 153 RDA 离子）→ Calycosin。
+
+SMILES: COc1ccc(-c2coc3cc(O)ccc3c2=O)cc1O

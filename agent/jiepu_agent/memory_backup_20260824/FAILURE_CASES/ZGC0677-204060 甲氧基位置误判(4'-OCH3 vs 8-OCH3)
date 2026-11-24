@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.65, "scope": "甲氧基黄酮位置异构体判别", "last_used": 1787535815.018714, "used_count": 3, "layer": "failure", "created_at": 1787535538.3869762, "field": "substituent_position"}
+任务目标: 解析 C16H12O5 黄酮母核取代基位置
+候选方案: -
+度量指标(JSON): {"ppm":0.88,"dbe":11}
+成功标签: failed
+失败类型: analysis_error
+失败原因: 把"A 环 RDA 1,3A+ 碎片 m/z 137.0231(C7H5O3+) 未甲基化"误当作"甲基必在 B 环"的充分证据，忽略 8-OCH3(wogonin 型) 的 A 环 RDA 碎片同样可为 C7H5O3+，导致甲氧基误判到 4' 位。C16H12O5 同时兼容 4'-OCH3(acacetin) 与 8-OCH3(wogonin)，仅凭该 RDA 碎片无法区分异构体，需补充诊断碎片或保留时间判据。
+可复用经验: 甲氧基黄酮位置判别不能仅凭单个 A 环 RDA 碎片质量判定甲基归属环；8-OCH3 与 4'-OCH3 的 A 环 RDA 碎片可能同质量，需借助 B 环专属碎片/甲氧基丢失系列/保留时间等多重证据交叉验证，否则如实标注位置不确定。

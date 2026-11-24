@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.67, "scope": "待验证", "last_used": 1787543050.4021504, "used_count": 7, "layer": "long-term", "created_at": 1787541701.3488777, "field": "substituent_count"}
+任务目标: 由 [M+H]+ 285.0756 推断取代基数量/种类
+候选方案: -
+度量指标(JSON): {"precursor_mz":285.0756}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: C16H12O5 = C15 黄酮/异黄酮母核 + 1 个 OCH3，剩余 2 个 O 为羟基，故取代基共 3 个(2 OH + 1 OCH3)。甲氧基由 -15(CH3)/-16(CH4)/-32(CH3OH) 连续丢失系列确证。数量与标准答案一致。

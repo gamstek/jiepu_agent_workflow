@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.6, "scope": "多甲氧基黄酮位置归属；待复现", "last_used": 1787562111.1759887, "used_count": 0, "layer": "failure", "created_at": 1787562111.175989, "field": "substituent_position"}
+任务目标: 解析 ZGC0735-204060 的 MS/MS 谱图，推断取代基位置与 SMILES
+候选方案: -
+度量指标(JSON): {}
+成功标签: failed
+失败类型: analysis_error
+失败原因: 将取代基位置判为 undetermined（认为 PMF 位置异构体 MS/MS 不可分），实际标准为 OH:5、OCH3:6,7,8,3',4'。SMILES 相应给出代表性结构而非标准结构。未能利用基峰 -30 系列与高能碎片（如 197.0078/169.0130 的 A 环高氧碎片、163.0751 B 环碎片）进一步收敛取代位置，过早放弃位置归属。
+可复用经验: monohydroxy-pentamethoxyflavone（C20H20O8，[M+H]+ 389.1224）的取代位置并非完全不可判定：A 环高氧碎片（如 C7H5O5+ 169.0130、C8H5O6+ 197.0078）与 B 环碎片（C10H11O2+ 163.0751）可提供 A/B 环取代分布线索，应结合基峰 -30 系列（flavone 判据）与高能碎片尝试收敛位置，而非直接判 undetermined。标准结构为 OH:5、OCH3:6,7,8,3',4'。

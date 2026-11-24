@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.72, "scope": "待验证：chalcone 型 C15H12O4 取代基位置判定", "last_used": 1787817372.4583619, "used_count": 2, "layer": "long-term", "created_at": 1787817292.3921592, "field": "substituent_position"}
+任务目标: 解析 ZGC0497-204060 的取代基位置
+候选方案: -
+度量指标(JSON): {"evidence_count":2}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: 位置由碎片推导：基峰 137.0232=C7H5O3（A 环 2',4'-diOH 苯甲酰基，3 个 O）定 A 环双 OH 在 2',4'；119.0490=C8H7O（B 环 4-OH 苯乙烯）定 B 环单 OH 在 4。与标准答案 2',4',4 一致。注意：chalcone vs flavanone 的 MS2 相同，若仅依此谱无法区分时，chalcone 位置按 isoliquiritigenin（2',4',4）列出，flavanone 候选为 liquiritigenin（7,4'）——位置由碎片唯一确定于 chalcone 假设下。

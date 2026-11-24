@@ -1,0 +1,1584 @@
+{
+ "cannflavin": {
+  "table": "S11",
+  "channels": {
+   "[M+H]+": {
+    "Cannflavin B": {
+     "mz": 369.1338,
+     "intensity": 100
+    },
+    "Cannflavin A": {
+     "mz": 437.1958,
+     "intensity": 100
+    }
+   },
+   "[M-Prenyl+H]+": {
+    "Cannflavin B": {
+     "mz": 313.0711,
+     "intensity": 100
+    },
+    "Cannflavin A": {
+     "mz": 313.0711,
+     "intensity": 100
+    }
+   },
+   "[M-Prenyl-CH3+H]+": {
+    "Cannflavin B": {
+     "mz": 298.0476,
+     "intensity": 100
+    },
+    "Cannflavin A": {
+     "mz": 298.0476,
+     "intensity": 100
+    }
+   },
+   "[M-Prenyl-CH3-CO+H]+": {
+    "Cannflavin B": {
+     "mz": 270.0525,
+     "intensity": 100
+    },
+    "Cannflavin A": {
+     "mz": 270.0525,
+     "intensity": 100
+    }
+   }
+  }
+ },
+ "hba": {
+  "table": "S12",
+  "channels": {
+   "[M-H]-": {
+    "Hydroxybenzoic acid": {
+     "mz": 137.0244,
+     "intensity": 100
+    },
+    "Dihydroxybenzoic acid": {
+     "mz": 153.0193,
+     "intensity": 39
+    },
+    "Gallic Acid": {
+     "mz": 169.0136,
+     "intensity": 100
+    }
+   },
+   "[M-H2O-H]-": {
+    "Gallic Acid": {
+     "mz": 149.9958,
+     "intensity": 100
+    }
+   },
+   "[M-CO2-H]-": {
+    "Hydroxybenzoic acid": {
+     "mz": 93.0344,
+     "intensity": 100
+    },
+    "Dihydroxybenzoic acid": {
+     "mz": 109.0295,
+     "intensity": 100
+    },
+    "Gallic Acid": {
+     "mz": 125.0245,
+     "intensity": 100
+    }
+   },
+   "[M-CO2-CO-H]-": {
+    "Dihydroxybenzoic acid": {
+     "mz": 81.0346,
+     "intensity": 5
+    }
+   }
+  }
+ },
+ "hca": {
+  "table": "S13",
+  "channels": {
+   "[M-H]-": {
+    "Cinnamic Acid": {
+     "mz": 147.0451,
+     "intensity": 100
+    },
+    "p-Coumaric Acid": {
+     "mz": 163.0401,
+     "intensity": 22
+    },
+    "Caffeic Acid": {
+     "mz": 179.035,
+     "intensity": 18
+    },
+    "Ferulic Acid": {
+     "mz": 193.0506,
+     "intensity": 18
+    },
+    "Hydroxyferulic acid": {
+     "mz": 209.0455,
+     "intensity": 100
+    },
+    "Sinapinic Acid": {
+     "mz": 223.0611,
+     "intensity": 100
+    }
+   },
+   "[M-CO2-H]-": {
+    "Cinnamic Acid": {
+     "mz": 103.0553,
+     "intensity": 100
+    },
+    "p-Coumaric Acid": {
+     "mz": 119.0502,
+     "intensity": 100
+    },
+    "Caffeic Acid": {
+     "mz": 135.0452,
+     "intensity": 100
+    },
+    "Ferulic Acid": {
+     "mz": 149.0608,
+     "intensity": 15
+    },
+    "Hydroxyferulic acid": {
+     "mz": 165.0557,
+     "intensity": 100
+    },
+    "Sinapinic Acid": {
+     "mz": 179.0714,
+     "intensity": 100
+    }
+   },
+   "[M-CO2-CO-H]-": {
+    "p-Coumaric Acid": {
+     "mz": 91.055,
+     "intensity": 6
+    },
+    "Caffeic Acid": {
+     "mz": 107.0502,
+     "intensity": 4
+    }
+   },
+   "[M-CH3-H]-": {
+    "Ferulic Acid": {
+     "mz": 178.0272,
+     "intensity": 45
+    },
+    "Hydroxyferulic acid": {
+     "mz": 194.0221,
+     "intensity": 100
+    },
+    "Sinapinic Acid": {
+     "mz": 208.0378,
+     "intensity": 100
+    }
+   },
+   "[M-CH3-CO-H]-": {
+    "Ferulic Acid": {
+     "mz": 134.0374,
+     "intensity": 100
+    },
+    "Hydroxyferulic acid": {
+     "mz": 150.0323,
+     "intensity": 100
+    },
+    "Sinapinic Acid": {
+     "mz": 164.048,
+     "intensity": 100
+    }
+   },
+   "[M-CH3-CO2-CO-H]-": {
+    "Ferulic Acid": {
+     "mz": 106.0424,
+     "intensity": 5
+    },
+    "Hydroxyferulic acid": {
+     "mz": 122.0373,
+     "intensity": 100
+    },
+    "Sinapinic Acid": {
+     "mz": 136.053,
+     "intensity": 100
+    }
+   }
+  }
+ },
+ "flavone": {
+  "table": "S4",
+  "channels": {
+   "[M+H]+": {
+    "Chrysina": {
+     "mz": 255.0657,
+     "intensity": 100
+    },
+    "Apigenin": {
+     "mz": 271.0606,
+     "intensity": 100
+    },
+    "Luteolin": {
+     "mz": 287.0554,
+     "intensity": 100
+    },
+    "Diosmetin": {
+     "mz": 301.0713,
+     "intensity": 100
+    }
+   },
+   "[M-CH3+H]+": {
+    "Diosmetin": {
+     "mz": 286.0477,
+     "intensity": 65
+    }
+   },
+   "[M-H2O+H]+": {
+    "Chrysina": {
+     "mz": 237.0554,
+     "intensity": 100
+    },
+    "Luteolin": {
+     "mz": 269.0452,
+     "intensity": 9
+    }
+   },
+   "[M-CO+H]+": {
+    "Apigenin": {
+     "mz": 243.0664,
+     "intensity": 3
+    },
+    "Diosmetin": {
+     "mz": 258.0526,
+     "intensity": 60
+    }
+   },
+   "[M-H2O-CO+H]+": {
+    "Chrysina": {
+     "mz": 209.0601,
+     "intensity": 100
+    },
+    "Apigenin": {
+     "mz": 225.055,
+     "intensity": 5
+    },
+    "Luteolin": {
+     "mz": 241.0498,
+     "intensity": 12
+    }
+   },
+   "1,3A+": {
+    "Chrysina": {
+     "mz": 153.0186,
+     "intensity": 100
+    },
+    "Apigenin": {
+     "mz": 153.0185,
+     "intensity": 25
+    },
+    "Luteolin": {
+     "mz": 153.0185,
+     "intensity": 35
+    },
+    "Diosmetin": {
+     "mz": 153.0186,
+     "intensity": 25
+    }
+   },
+   "1,3B+": {
+    "Apigenin": {
+     "mz": 119.0494,
+     "intensity": 17
+    },
+    "Luteolin": {
+     "mz": 135.0443,
+     "intensity": 19
+    }
+   },
+   "0,2B+": {
+    "Apigenin": {
+     "mz": 121.0286,
+     "intensity": 10
+    },
+    "Luteolin": {
+     "mz": 137.0237,
+     "intensity": 7
+    }
+   },
+   "[M-H]-": {
+    "Chrysina": {
+     "mz": 253.0506,
+     "intensity": 100
+    },
+    "Apigenin": {
+     "mz": 269.0455,
+     "intensity": 100
+    },
+    "Luteolin": {
+     "mz": 285.0407,
+     "intensity": 100
+    },
+    "Diosmetin": {
+     "mz": 299.0562,
+     "intensity": 33
+    }
+   },
+   "[M-CH3-H]-": {
+    "Diosmetin": {
+     "mz": 284.0327,
+     "intensity": 100
+    }
+   },
+   "[M-C2H2O-H]-": {
+    "Chrysina": {
+     "mz": 211.0394,
+     "intensity": 100
+    },
+    "Apigenin": {
+     "mz": 227.0343,
+     "intensity": 11
+    },
+    "Luteolin": {
+     "mz": 243.0296,
+     "intensity": 10
+    },
+    "Diosmetin": {
+     "mz": 257.0411,
+     "intensity": 5
+    }
+   },
+   "[M-CO2-H]-": {
+    "Chrysina": {
+     "mz": 209.0608,
+     "intensity": 100
+    },
+    "Apigenin": {
+     "mz": 225.0557,
+     "intensity": 15
+    },
+    "Luteolin": {
+     "mz": 241.0502,
+     "intensity": 13
+    },
+    "Diosmetin": {
+     "mz": 255.0303,
+     "intensity": 5
+    }
+   },
+   "1,3A-": {
+    "Chrysina": {
+     "mz": 151.0036,
+     "intensity": 100
+    },
+    "Apigenin": {
+     "mz": 151.0036,
+     "intensity": 29
+    },
+    "Luteolin": {
+     "mz": 151.0036,
+     "intensity": 35
+    },
+    "Diosmetin": {
+     "mz": 151.0037,
+     "intensity": 15
+    }
+   },
+   "1,3B-": {
+    "Apigenin": {
+     "mz": 117.0346,
+     "intensity": 55
+    },
+    "Luteolin": {
+     "mz": 133.0295,
+     "intensity": 49
+    }
+   },
+   "1,3A- -CO2": {
+    "Chrysina": {
+     "mz": 107.0139,
+     "intensity": 100
+    },
+    "Apigenin": {
+     "mz": 107.0139,
+     "intensity": 18
+    },
+    "Luteolin": {
+     "mz": 107.0139,
+     "intensity": 15
+    },
+    "Diosmetin": {
+     "mz": 107.0139,
+     "intensity": 6
+    }
+   }
+  }
+ },
+ "flavonol": {
+  "table": "S5",
+  "channels": {
+   "[M+H]+": {
+    "Kaempferol": {
+     "mz": 287.0553,
+     "intensity": 100
+    },
+    "Quercetin": {
+     "mz": 303.0502,
+     "intensity": 100
+    },
+    "Morin": {
+     "mz": 303.0502,
+     "intensity": 100
+    },
+    "Isorhamnetin": {
+     "mz": 317.0663,
+     "intensity": 100
+    },
+    "Myricetin": {
+     "mz": 319.0454,
+     "intensity": 100
+    },
+    "Laricitrin": {
+     "mz": 333.0602,
+     "intensity": 100
+    },
+    "Syringetin": {
+     "mz": 347.0761,
+     "intensity": 100
+    }
+   },
+   "[M-CH3+H]+": {
+    "Isorhamnetin": {
+     "mz": 302.0426,
+     "intensity": 65
+    },
+    "Laricitrin": {
+     "mz": 318.0388,
+     "intensity": 100
+    },
+    "Syringetin": {
+     "mz": 332.0526,
+     "intensity": 100
+    }
+   },
+   "[M-H2O-CO+H]+": {
+    "Kaempferol": {
+     "mz": 241.0496,
+     "intensity": 3
+    },
+    "Quercetin": {
+     "mz": 257.0445,
+     "intensity": 8
+    },
+    "Morin": {
+     "mz": 257.0445,
+     "intensity": 10
+    },
+    "Myricetin": {
+     "mz": 273.0395,
+     "intensity": 12
+    }
+   },
+   "[M-CH3-CO+H]+": {
+    "Isorhamnetin": {
+     "mz": 274.0474,
+     "intensity": 15
+    }
+   },
+   "[M-H2O-2CO+H]+": {
+    "Kaempferol": {
+     "mz": 213.0547,
+     "intensity": 6
+    },
+    "Quercetin": {
+     "mz": 229.0499,
+     "intensity": 15
+    },
+    "Morin": {
+     "mz": 229.05,
+     "intensity": 15
+    },
+    "Myricetin": {
+     "mz": 245.0447,
+     "intensity": 15
+    }
+   },
+   "0,2A+": {
+    "Kaempferol": {
+     "mz": 165.0187,
+     "intensity": 8
+    },
+    "Quercetin": {
+     "mz": 165.0186,
+     "intensity": 10
+    },
+    "Morin": {
+     "mz": 165.0186,
+     "intensity": 10
+    },
+    "Isorhamnetin": {
+     "mz": 165.0186,
+     "intensity": 3
+    },
+    "Myricetin": {
+     "mz": 165.0187,
+     "intensity": 10
+    },
+    "Laricitrin": {
+     "mz": 165.0186,
+     "intensity": 100
+    },
+    "Syringetin": {
+     "mz": 165.0186,
+     "intensity": 100
+    }
+   },
+   "1,3A+": {
+    "Kaempferol": {
+     "mz": 153.0186,
+     "intensity": 25
+    },
+    "Quercetin": {
+     "mz": 153.0185,
+     "intensity": 31
+    },
+    "Morin": {
+     "mz": 153.0185,
+     "intensity": 35
+    },
+    "Isorhamnetin": {
+     "mz": 153.0186,
+     "intensity": 33
+    },
+    "Myricetin": {
+     "mz": 153.0186,
+     "intensity": 35
+    },
+    "Laricitrin": {
+     "mz": 153.0185,
+     "intensity": 100
+    },
+    "Syringetin": {
+     "mz": 153.0185,
+     "intensity": 100
+    }
+   },
+   "0,2B+": {
+    "Kaempferol": {
+     "mz": 121.0286,
+     "intensity": 15
+    },
+    "Quercetin": {
+     "mz": 137.0237,
+     "intensity": 15
+    },
+    "Morin": {
+     "mz": 137.0443,
+     "intensity": 18
+    },
+    "Myricetin": {
+     "mz": 137.0298,
+     "intensity": 10
+    }
+   },
+   "[M-H]-": {
+    "Kaempferol": {
+     "mz": 285.0403,
+     "intensity": 100
+    },
+    "Quercetin": {
+     "mz": 301.0354,
+     "intensity": 100
+    },
+    "Morin": {
+     "mz": 301.0355,
+     "intensity": 100
+    },
+    "Isorhamnetin": {
+     "mz": 315.0512,
+     "intensity": 91
+    },
+    "Myricetin": {
+     "mz": 317.0303,
+     "intensity": 100
+    },
+    "Laricitrin": {
+     "mz": 331.0454,
+     "intensity": 100
+    },
+    "Syringetin": {
+     "mz": 345.0615,
+     "intensity": 100
+    }
+   },
+   "[M-CH3-H]-": {
+    "Isorhamnetin": {
+     "mz": 300.0275,
+     "intensity": 100
+    },
+    "Laricitrin": {
+     "mz": 316.0219,
+     "intensity": 100
+    },
+    "Syringetin": {
+     "mz": 330.0381,
+     "intensity": 100
+    }
+   },
+   "[M-CO-H]-": {
+    "Kaempferol": {
+     "mz": 257.0457,
+     "intensity": 8
+    },
+    "Quercetin": {
+     "mz": 273.0411,
+     "intensity": 11
+    },
+    "Morin": {
+     "mz": 273.0411,
+     "intensity": 8
+    }
+   },
+   "[M-CH4-CO-H]-": {
+    "Isorhamnetin": {
+     "mz": 271.0244,
+     "intensity": 15
+    }
+   },
+   "[M-2CO-H]-": {
+    "Kaempferol": {
+     "mz": 229.0504,
+     "intensity": 7
+    },
+    "Quercetin": {
+     "mz": 245.0454,
+     "intensity": 15
+    },
+    "Morin": {
+     "mz": 245.0454,
+     "intensity": 13
+    }
+   },
+   "[M-CH4-CO2-H]-": {
+    "Isorhamnetin": {
+     "mz": 255.0296,
+     "intensity": 11
+    }
+   },
+   "1,2A-": {
+    "Quercetin": {
+     "mz": 178.9985,
+     "intensity": 35
+    },
+    "Myricetin": {
+     "mz": 178.9985,
+     "intensity": 41
+    }
+   },
+   "1,3A-": {
+    "Kaempferol": {
+     "mz": 151.0036,
+     "intensity": 11
+    },
+    "Quercetin": {
+     "mz": 151.0036,
+     "intensity": 89
+    },
+    "Morin": {
+     "mz": 151.0036,
+     "intensity": 60
+    },
+    "Isorhamnetin": {
+     "mz": 151.0037,
+     "intensity": 30
+    },
+    "Myricetin": {
+     "mz": 151.0036,
+     "intensity": 73
+    },
+    "Laricitrin": {
+     "mz": 151.0036,
+     "intensity": 100
+    },
+    "Syringetin": {
+     "mz": 151.0036,
+     "intensity": 100
+    }
+   },
+   "0,4A-": {
+    "Morin": {
+     "mz": 125.0244,
+     "intensity": 44
+    }
+   },
+   "1,2B-": {
+    "Quercetin": {
+     "mz": 121.0295,
+     "intensity": 31
+    },
+    "Myricetin": {
+     "mz": 137.0244,
+     "intensity": 65
+    }
+   },
+   "1,3A- -CO2": {
+    "Kaempferol": {
+     "mz": 107.0139,
+     "intensity": 3
+    },
+    "Quercetin": {
+     "mz": 107.0139,
+     "intensity": 28
+    },
+    "Morin": {
+     "mz": 107.0139,
+     "intensity": 35
+    },
+    "Isorhamnetin": {
+     "mz": 107.0139,
+     "intensity": 21
+    },
+    "Myricetin": {
+     "mz": 107.0139,
+     "intensity": 25
+    },
+    "Laricitrin": {
+     "mz": 107.0139,
+     "intensity": 100
+    },
+    "Syringetin": {
+     "mz": 107.0139,
+     "intensity": 100
+    }
+   },
+   "[M-CO-H2O-H]-": {
+    "Myricetin": {
+     "mz": 271.0259,
+     "intensity": 8
+    }
+   }
+  }
+ },
+ "isoflavone": {
+  "table": "S9",
+  "channels": {
+   "[M+H]+": {
+    "Daidzein": {
+     "mz": 255.0657,
+     "intensity": 100
+    },
+    "Genistein": {
+     "mz": 271.0606,
+     "intensity": 100
+    },
+    "Biochanin A": {
+     "mz": 285.076,
+     "intensity": 100
+    }
+   },
+   "[M-CH3+H]+": {
+    "Biochanin A": {
+     "mz": 270.0523,
+     "intensity": 15
+    }
+   },
+   "[M-CO+H]+": {
+    "Daidzein": {
+     "mz": 227.0706,
+     "intensity": 11
+    },
+    "Genistein": {
+     "mz": 243.0664,
+     "intensity": 8
+    }
+   },
+   "[M-CH3-CO+H]+": {
+    "Biochanin A": {
+     "mz": 242.0573,
+     "intensity": 16
+    }
+   },
+   "[M-2CO+H]+": {
+    "Daidzein": {
+     "mz": 199.0756,
+     "intensity": 18
+    },
+    "Genistein": {
+     "mz": 215.0705,
+     "intensity": 15
+    },
+    "Biochanin A": {
+     "mz": 229.0861,
+     "intensity": 11
+    }
+   },
+   "[M-H2O-2CO+H]+": {
+    "Daidzein": {
+     "mz": 181.0654,
+     "intensity": 12
+    },
+    "Genistein": {
+     "mz": 197.0603,
+     "intensity": 6
+    },
+    "Biochanin A": {
+     "mz": 211.0756,
+     "intensity": 4
+    }
+   },
+   "1,3A+": {
+    "Daidzein": {
+     "mz": 137.0236,
+     "intensity": 20
+    },
+    "Genistein": {
+     "mz": 153.0185,
+     "intensity": 18
+    },
+    "Biochanin A": {
+     "mz": 153.0185,
+     "intensity": 10
+    }
+   },
+   "[M-H]-": {
+    "Daidzein": {
+     "mz": 253.0506,
+     "intensity": 100
+    },
+    "Genistein": {
+     "mz": 269.0455,
+     "intensity": 100
+    },
+    "Biochanin A": {
+     "mz": 283.0615,
+     "intensity": 84
+    }
+   },
+   "[M-CH3-H]-": {
+    "Biochanin A": {
+     "mz": 268.0376,
+     "intensity": 100
+    }
+   },
+   "[M-CO2-H]-": {
+    "Daidzein": {
+     "mz": 209.0608,
+     "intensity": 9
+    },
+    "Genistein": {
+     "mz": 225.0557,
+     "intensity": 15
+    },
+    "Biochanin A": {
+     "mz": 239.0347,
+     "intensity": 25
+    }
+   },
+   "[M-CO2-CO-H]-": {
+    "Genistein": {
+     "mz": 197.0605,
+     "intensity": 2
+    },
+    "Biochanin A": {
+     "mz": 211.04,
+     "intensity": 13
+    }
+   },
+   "1,3A-": {
+    "Daidzein": {
+     "mz": 135.0088,
+     "intensity": 3
+    },
+    "Genistein": {
+     "mz": 151.0036,
+     "intensity": 2
+    },
+    "Biochanin A": {
+     "mz": 151.0036,
+     "intensity": 2
+    }
+   },
+   "0,3B-": {
+    "Daidzein": {
+     "mz": 133.0294,
+     "intensity": 11
+    },
+    "Genistein": {
+     "mz": 133.0294,
+     "intensity": 15
+    },
+    "Biochanin A": {
+     "mz": 132.0217,
+     "intensity": 13
+    }
+   },
+   "1,3A- -CO2": {
+    "Daidzein": {
+     "mz": 91.0186,
+     "intensity": 5
+    },
+    "Genistein": {
+     "mz": 107.0139,
+     "intensity": 5
+    },
+    "Biochanin A": {
+     "mz": 107.0139,
+     "intensity": 2
+    }
+   }
+  }
+ },
+ "anthocyanin": {
+  "table": "S10",
+  "channels": {
+   "[M]+": {
+    "Pelargonidin": {
+     "mz": 271.0606,
+     "intensity": 100
+    },
+    "Cyanidin": {
+     "mz": 287.0553,
+     "intensity": 100
+    },
+    "Aurantinidin": {
+     "mz": 303.0502,
+     "intensity": 100
+    },
+    "Peonidin": {
+     "mz": 317.0663,
+     "intensity": 100
+    },
+    "Dephinidin": {
+     "mz": 303.0502,
+     "intensity": 100
+    },
+    "Petunidin": {
+     "mz": 317.0663,
+     "intensity": 100
+    },
+    "Malvidin": {
+     "mz": 331.0812,
+     "intensity": 100
+    }
+   },
+   "[M-CH3]+": {
+    "Peonidin": {
+     "mz": 302.0428,
+     "intensity": 100
+    },
+    "Petunidin": {
+     "mz": 302.0426,
+     "intensity": 100
+    },
+    "Malvidin": {
+     "mz": 316.0577,
+     "intensity": 100
+    }
+   },
+   "[M-H2O-CO]+": {
+    "Pelargonidin": {
+     "mz": 197.0601,
+     "intensity": 100
+    },
+    "Cyanidin": {
+     "mz": 213.055,
+     "intensity": 12
+    },
+    "Aurantinidin": {
+     "mz": 213.055,
+     "intensity": 100
+    },
+    "Dephinidin": {
+     "mz": 229.0499,
+     "intensity": 100
+    }
+   },
+   "[M-2CO]+": {
+    "Pelargonidin": {
+     "mz": 215.0707,
+     "intensity": 100
+    },
+    "Cyanidin": {
+     "mz": 231.0656,
+     "intensity": 6
+    },
+    "Aurantinidin": {
+     "mz": 231.0656,
+     "intensity": 100
+    },
+    "Dephinidin": {
+     "mz": 247.0605,
+     "intensity": 100
+    }
+   },
+   "0,2A+": {
+    "Pelargonidin": {
+     "mz": 149.0237,
+     "intensity": 100
+    },
+    "Cyanidin": {
+     "mz": 149.0237,
+     "intensity": 3
+    },
+    "Aurantinidin": {
+     "mz": 165.0186,
+     "intensity": 100
+    },
+    "Peonidin": {
+     "mz": 149.0237,
+     "intensity": 100
+    },
+    "Dephinidin": {
+     "mz": 149.0237,
+     "intensity": 100
+    },
+    "Petunidin": {
+     "mz": 149.0237,
+     "intensity": 100
+    },
+    "Malvidin": {
+     "mz": 149.0237,
+     "intensity": 100
+    }
+   },
+   "0,3A+": {
+    "Pelargonidin": {
+     "mz": 121.0285,
+     "intensity": 100
+    },
+    "Cyanidin": {
+     "mz": 121.0285,
+     "intensity": 8
+    },
+    "Aurantinidin": {
+     "mz": 137.0235,
+     "intensity": 100
+    },
+    "Peonidin": {
+     "mz": 121.0285,
+     "intensity": 100
+    },
+    "Dephinidin": {
+     "mz": 121.0285,
+     "intensity": 100
+    },
+    "Petunidin": {
+     "mz": 121.0285,
+     "intensity": 100
+    },
+    "Malvidin": {
+     "mz": 121.0285,
+     "intensity": 100
+    }
+   },
+   "0,2B+": {
+    "Pelargonidin": {
+     "mz": 121.0286,
+     "intensity": 100
+    },
+    "Cyanidin": {
+     "mz": 137.0235,
+     "intensity": 15
+    },
+    "Aurantinidin": {
+     "mz": 121.0286,
+     "intensity": 100
+    },
+    "Dephinidin": {
+     "mz": 153.0185,
+     "intensity": 100
+    }
+   }
+  }
+ },
+ "flavanone": {
+  "table": "S6",
+  "channels": {
+   "[M+H]+": {
+    "Naringenin": {
+     "mz": 273.0761,
+     "intensity": 89
+    },
+    "Eriodictyol": {
+     "mz": 289.0713,
+     "intensity": 92
+    },
+    "Hesperetin": {
+     "mz": 303.0868,
+     "intensity": 98
+    }
+   },
+   "[M-H2O+H]+": {
+    "Naringenin": {
+     "mz": 255.0648,
+     "intensity": 2
+    },
+    "Eriodictyol": {
+     "mz": 271.0609,
+     "intensity": 2
+    },
+    "Hesperetin": {
+     "mz": 285.0759,
+     "intensity": 2
+    }
+   },
+   "1,3A+": {
+    "Naringenin": {
+     "mz": 153.0186,
+     "intensity": 100
+    },
+    "Eriodictyol": {
+     "mz": 153.0185,
+     "intensity": 100
+    },
+    "Hesperetin": {
+     "mz": 153.0185,
+     "intensity": 100
+    }
+   },
+   "0,4B+": {
+    "Naringenin": {
+     "mz": 147.0444,
+     "intensity": 38
+    },
+    "Eriodictyol": {
+     "mz": 163.0392,
+     "intensity": 49
+    },
+    "Hesperetin": {
+     "mz": 177.0549,
+     "intensity": 54
+    }
+   },
+   "0,4B+ -CO": {
+    "Naringenin": {
+     "mz": 119.0494,
+     "intensity": 25
+    },
+    "Eriodictyol": {
+     "mz": 135.0443,
+     "intensity": 21
+    },
+    "Hesperetin": {
+     "mz": 149.06,
+     "intensity": 15
+    }
+   },
+   "[M-Bring+H]+": {
+    "Naringenin": {
+     "mz": 179.034,
+     "intensity": 2
+    },
+    "Eriodictyol": {
+     "mz": 179.0343,
+     "intensity": 6
+    },
+    "Hesperetin": {
+     "mz": 179.0343,
+     "intensity": 9
+    }
+   },
+   "[M-H]-": {
+    "Naringenin": {
+     "mz": 271.0614,
+     "intensity": 79
+    },
+    "Eriodictyol": {
+     "mz": 287.0561,
+     "intensity": 15
+    },
+    "Hesperetin": {
+     "mz": 301.0716,
+     "intensity": 100
+    }
+   },
+   "[M-CH3-H]-": {
+    "Hesperetin": {
+     "mz": 286.048,
+     "intensity": 22
+    }
+   },
+   "[M-CO2-H]-": {
+    "Naringenin": {
+     "mz": 227.0713,
+     "intensity": 2
+    },
+    "Hesperetin": {
+     "mz": 242.0581,
+     "intensity": 19
+    }
+   },
+   "1,3A-": {
+    "Naringenin": {
+     "mz": 151.0036,
+     "intensity": 68
+    },
+    "Eriodictyol": {
+     "mz": 151.0036,
+     "intensity": 62
+    },
+    "Hesperetin": {
+     "mz": 151.0036,
+     "intensity": 35
+    }
+   },
+   "1,3A- -CO2": {
+    "Naringenin": {
+     "mz": 107.0139,
+     "intensity": 33
+    },
+    "Eriodictyol": {
+     "mz": 107.0139,
+     "intensity": 21
+    },
+    "Hesperetin": {
+     "mz": 107.0139,
+     "intensity": 17
+    }
+   },
+   "1,3B-": {
+    "Naringenin": {
+     "mz": 119.0502,
+     "intensity": 100
+    },
+    "Eriodictyol": {
+     "mz": 135.0452,
+     "intensity": 100
+    }
+   },
+   "1,2B-": {
+    "Hesperetin": {
+     "mz": 164.0115,
+     "intensity": 55
+    }
+   },
+   "[M-Bring-H]-": {
+    "Naringenin": {
+     "mz": 177.0194,
+     "intensity": 12
+    },
+    "Eriodictyol": {
+     "mz": 177.0194,
+     "intensity": 3
+    },
+    "Hesperetin": {
+     "mz": 177.0195,
+     "intensity": 4
+    }
+   }
+  }
+ },
+ "flavanonol": {
+  "table": "S7",
+  "channels": {
+   "[M+H]+": {
+    "Aromadendrin": {
+     "mz": 289.0713,
+     "intensity": 100
+    },
+    "Taxifolin": {
+     "mz": 305.0661,
+     "intensity": 25
+    }
+   },
+   "[M-H2O+H]+": {
+    "Aromadendrin": {
+     "mz": 271.0609,
+     "intensity": 100
+    },
+    "Taxifolin": {
+     "mz": 287.0554,
+     "intensity": 26
+    }
+   },
+   "[M-H2O-CO+H]+": {
+    "Aromadendrin": {
+     "mz": 243.066,
+     "intensity": 100
+    },
+    "Taxifolin": {
+     "mz": 259.0605,
+     "intensity": 68
+    }
+   },
+   "[M-H2O-2CO+H]+": {
+    "Aromadendrin": {
+     "mz": 215.0711,
+     "intensity": 100
+    },
+    "Taxifolin": {
+     "mz": 231.0654,
+     "intensity": 44
+    }
+   },
+   "1,3A+": {
+    "Aromadendrin": {
+     "mz": 153.0186,
+     "intensity": 100
+    },
+    "Taxifolin": {
+     "mz": 153.0185,
+     "intensity": 100
+    }
+   },
+   "0,2A+": {
+    "Aromadendrin": {
+     "mz": 167.0345,
+     "intensity": 100
+    },
+    "Taxifolin": {
+     "mz": 167.0345,
+     "intensity": 15
+    }
+   },
+   "0,2A+ -H2O": {
+    "Aromadendrin": {
+     "mz": 149.0236,
+     "intensity": 100
+    },
+    "Taxifolin": {
+     "mz": 149.0236,
+     "intensity": 59
+    }
+   },
+   "1,2B+": {
+    "Taxifolin": {
+     "mz": 123.0422,
+     "intensity": 78
+    }
+   },
+   "[M-Bring+H]+": {
+    "Aromadendrin": {
+     "mz": 179.034,
+     "intensity": 100
+    },
+    "Taxifolin": {
+     "mz": 179.0343,
+     "intensity": 8
+    }
+   },
+   "[M-H]-": {
+    "Aromadendrin": {
+     "mz": 287.0561,
+     "intensity": 100
+    },
+    "Taxifolin": {
+     "mz": 303.0512,
+     "intensity": 10
+    }
+   },
+   "[M-H2O-H]-": {
+    "Aromadendrin": {
+     "mz": 269.0456,
+     "intensity": 100
+    },
+    "Taxifolin": {
+     "mz": 285.0407,
+     "intensity": 51
+    }
+   },
+   "[M-H2O-CO2-H]-": {
+    "Taxifolin": {
+     "mz": 241.0507,
+     "intensity": 9
+    }
+   },
+   "1,3A-": {
+    "Aromadendrin": {
+     "mz": 151.0036,
+     "intensity": 100
+    },
+    "Taxifolin": {
+     "mz": 151.0036,
+     "intensity": 15
+    }
+   },
+   "1,3A- -CO2": {
+    "Aromadendrin": {
+     "mz": 107.0139,
+     "intensity": 100
+    },
+    "Taxifolin": {
+     "mz": 107.0139,
+     "intensity": 9
+    }
+   },
+   "1,4A-": {
+    "Aromadendrin": {
+     "mz": 125.0244,
+     "intensity": 100
+    },
+    "Taxifolin": {
+     "mz": 125.0244,
+     "intensity": 100
+    }
+   },
+   "[M-Bring-H]-": {
+    "Aromadendrin": {
+     "mz": 177.0194,
+     "intensity": 100
+    },
+    "Taxifolin": {
+     "mz": 177.0194,
+     "intensity": 19
+    }
+   }
+  }
+ },
+ "flavanol": {
+  "table": "S8",
+  "channels": {
+   "[M+H]+": {
+    "Afzelechin": {
+     "mz": 275.0914,
+     "intensity": 100
+    },
+    "(Epi)Catechin": {
+     "mz": 291.0871,
+     "intensity": 15
+    },
+    "Gallocatechin": {
+     "mz": 307.082,
+     "intensity": 100
+    }
+   },
+   "[M-H2O+H]+": {
+    "Afzelechin": {
+     "mz": 257.0821,
+     "intensity": 100
+    },
+    "(Epi)Catechin": {
+     "mz": 273.077,
+     "intensity": 2
+    },
+    "Gallocatechin": {
+     "mz": 289.0719,
+     "intensity": 100
+    }
+   },
+   "[M-CH2CO+H]+": {
+    "Afzelechin": {
+     "mz": 233.0814,
+     "intensity": 100
+    },
+    "(Epi)Catechin": {
+     "mz": 249.0763,
+     "intensity": 3
+    },
+    "Gallocatechin": {
+     "mz": 265.0712,
+     "intensity": 100
+    }
+   },
+   "1,3A+": {
+    "Afzelechin": {
+     "mz": 139.0392,
+     "intensity": 100
+    },
+    "(Epi)Catechin": {
+     "mz": 139.0392,
+     "intensity": 100
+    },
+    "Gallocatechin": {
+     "mz": 139.0392,
+     "intensity": 100
+    }
+   },
+   "1,2B+": {
+    "Afzelechin": {
+     "mz": 107.0491,
+     "intensity": 100
+    },
+    "(Epi)Catechin": {
+     "mz": 123.0443,
+     "intensity": 49
+    },
+    "Gallocatechin": {
+     "mz": 139.0392,
+     "intensity": 100
+    }
+   },
+   "1,4B+": {
+    "(Epi)Catechin": {
+     "mz": 165.0549,
+     "intensity": 19
+    },
+    "Gallocatechin": {
+     "mz": 181.0498,
+     "intensity": 100
+    }
+   },
+   "1,4B+ -H2O": {
+    "(Epi)Catechin": {
+     "mz": 147.0443,
+     "intensity": 21
+    },
+    "Gallocatechin": {
+     "mz": 163.0392,
+     "intensity": 100
+    }
+   },
+   "[M-H]-": {
+    "Afzelechin": {
+     "mz": 273.077,
+     "intensity": 100
+    },
+    "(Epi)Catechin": {
+     "mz": 289.0719,
+     "intensity": 100
+    },
+    "Gallocatechin": {
+     "mz": 305.0668,
+     "intensity": 100
+    }
+   },
+   "[M-CO2-H]-": {
+    "Afzelechin": {
+     "mz": 229.0868,
+     "intensity": 100
+    },
+    "(Epi)Catechin": {
+     "mz": 245.0817,
+     "intensity": 44
+    },
+    "Gallocatechin": {
+     "mz": 261.0766,
+     "intensity": 100
+    }
+   },
+   "1,3A-": {
+    "Afzelechin": {
+     "mz": 137.0245,
+     "intensity": 100
+    },
+    "(Epi)Catechin": {
+     "mz": 137.0245,
+     "intensity": 25
+    },
+    "Gallocatechin": {
+     "mz": 137.0245,
+     "intensity": 100
+    }
+   },
+   "1,3A- - CO": {
+    "Afzelechin": {
+     "mz": 109.0295,
+     "intensity": 100
+    },
+    "(Epi)Catechin": {
+     "mz": 109.0295,
+     "intensity": 65
+    },
+    "Gallocatechin": {
+     "mz": 109.0295,
+     "intensity": 100
+    }
+   },
+   "1,4A-": {
+    "Afzelechin": {
+     "mz": 125.0244,
+     "intensity": 100
+    },
+    "(Epi)Catechin": {
+     "mz": 125.0244,
+     "intensity": 39
+    },
+    "Gallocatechin": {
+     "mz": 125.0244,
+     "intensity": 100
+    }
+   }
+  }
+ }
+}

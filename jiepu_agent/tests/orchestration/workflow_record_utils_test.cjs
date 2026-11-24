@@ -1,0 +1,16 @@
+const assert = require('node:assert/strict');
+require('../../macfin/web/static_dev/workflow-record-utils.js');
+const {combine, parse, analysis} = global.WorkflowRecordFiles;
+const run = {name:'workflow.json', document:{state:{run_id:'one'}}};
+assert.equal(combine([run])[0].document.state.run_id, 'one');
+assert.equal(combine([run,{name:'tool_calls.json',document:[{tool:'test'}]}])[0].document.tool_calls.length, 1);
+assert.equal(run.document.tool_calls, undefined);
+assert.throws(()=>combine([{name:'model_calls.json',document:[]}]), /独立调用日志/);
+assert.throws(()=>combine([run,run,{name:'tool_calls.json',document:[]}]), /只能选择一条/);
+assert.throws(()=>combine([{name:'workflow.json',document:{state:{},tool_calls:[{tool:'a'}]}},{name:'tool_calls.json',document:[{tool:'b'}]}]), /不同/);
+assert.deepEqual(parse('```json\n{"a":1}\n```'), {a:1});
+assert.equal(parse('{invalid'), null);
+assert.equal(analysis({candidates:'bad'}), null);
+assert.deepEqual(analysis({candidates:[{candidate_id:'c1',analysis:{uncertainty:'unknown'}}]}), {candidates:[{candidate_id:'c1',analysis:{uncertainty:'unknown'}}]});
+assert.equal(analysis({active_formula_ids:['f1']}), null);
+console.log('Workflow record import and analysis helpers passed.');

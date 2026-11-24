@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.66, "scope": "待验证；5,7-二羟基-8-甲氧基黄酮", "last_used": 1787542508.7353845, "used_count": 0, "layer": "long-term", "created_at": 1787542508.7353845, "field": "smiles"}
+任务目标: 从 MS/MS 谱图推断甲氧基黄酮结构 SMILES
+候选方案: -
+度量指标(JSON): {"smiles":"COC1=C(C=C(C2=C1OC(=CC2=O)C3=CC=CC=C3)O)O"}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: 结构为 5,7-二羟基-8-甲氧基黄酮，SMILES=COC1=C(C=C(C2=C1OC(=CC2=O)C3=CC=CC=C3)O)O。B 环无取代（苯基）。由母核 flavone + 5,7-OH + 8-OCH3 拼合，与标准答案一致。

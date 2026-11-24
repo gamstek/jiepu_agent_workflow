@@ -1,0 +1,2 @@
+#MACFIN_META {"confidence": 0.85, "scope": "", "last_used": 1787304779.482359, "used_count": 2, "layer": "short-term", "created_at": 1787121124.1542425}
+化合物 ZGC0101-204060，[M+H]+=403.1385，InChiKey MRIAQLRQZPPODS。解析结论：nobiletin（5,6,7,8,3',4'-hexamethoxyflavone），C21H22O8，DBE=11，[M+H]+理论403.13874（0.61 ppm）。母核=多甲氧基黄酮(flavone)，证据：基峰[M+H-30]+(2CH3·)=373.0913(C19H17O8+)、[M+H-15]+=388.1147、[M+H-45]+=358.0677（PMF flavone CH3·丢失系列），无RDA碎片(221/181)排除flavanone/chalcone。取代基=6个甲氧基(5,6,7,8,3',4')，无OH。SMILES: COc1ccc(-c2cc(=O)c3c(OC)c(OC)c(OC)c(OC)c3o2)cc1OC（InChiKey验证匹配）。

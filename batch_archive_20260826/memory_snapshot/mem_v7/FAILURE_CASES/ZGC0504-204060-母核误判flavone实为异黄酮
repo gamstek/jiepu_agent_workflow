@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.78, "scope": "黄酮类 [M+H]+ 285 母核判别与甲氧基定位；教训：165.0187 缺失不可单独定 3-OMe，105 苯甲酰基不能区分 flavone/flavonol", "last_used": 1787713801.0520768, "used_count": 7, "layer": "failure", "created_at": 1787709096.4255981, "field": "mother_core"}
+任务目标: 解析 ZGC0677-204060 的 MS/MS 谱图（[M+H]+ 285.0755）确定母核与取代基位置
+候选方案: -
+度量指标(JSON): {}
+成功标签: failed
+失败类型: analysis_error
+失败原因: 母核误判：预测为 flavonol (galangin-type, B ring unsubstituted)，标准答案为 flavone（黄酮）。甲氧基位置误判：预测 3-OMe（5,7-diOH），标准答案为 8-OMe（5,7-diOH, 8-OCH3）。根因：把 0,2A⁺ 165.0187 缺失过度解读为 3-OH 被甲氧基占据，实际该通道强度本就低、缺失不足以定 3 位；且 105.0334 苯甲酰基强峰被当作 B 环无取代的铁证，但标准 flavone 骨架（B 环单取代 phenyl）同样产生强 105，该证据不能区分 flavone 与 flavonol。甲氧基实际位于 8 位（A 环），而非 3 位（C 环）。
+可复用经验: [M+H]+ 285.0755 的母核判别不可过度依赖 0,2A⁺ 165.0187 缺失来定 3-OMe（该通道强度本就低）；105.0334 苯甲酰基强峰只能说明 B 环为单取代 phenyl，无法区分 flavone 与 flavonol。甲氧基可位于 A 环（如 8 位）而非 C 环 3 位，需结合 A 环碎片（168/179 等）综合定位，不能单凭 165 缺失下结论。

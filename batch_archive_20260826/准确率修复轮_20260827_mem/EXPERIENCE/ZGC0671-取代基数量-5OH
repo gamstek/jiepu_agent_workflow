@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.6, "scope": "待验证：chalcone 型 C15H12O4 取代基数量判定", "last_used": 1787817307.851319, "used_count": 4, "layer": "long-term", "created_at": 1787817249.1780198, "field": "substituent_count"}
+任务目标: 解析 ZGC0671 的取代基数量
+候选方案: -
+度量指标(JSON): {}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: ZGC0671（C15H10O7，flavonol）取代基为 5 个 OH。注意：本条目曾被系统自动合并误覆盖为 ZGC0497-204060 的 3OH 内容，现已修正恢复为 ZGC0671 的 5OH。ZGC0497-204060 的取代基数量结论（3OH）应独立成卡，与本卡无关。

@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.7, "scope": "甲氧基黄酮 B 环甲氧基 3'/4' 位判别；正离子单碰撞能谱不可分场景", "last_used": 1787715552.0424006, "used_count": 14, "layer": "failure", "created_at": 1787708291.6272333, "field": "substituent_position"}
+任务目标: 解析化合物 ZGC0563-204060 的 MS/MS 谱图（[M+H]+ 301.0703），推断母核、取代基位置与 SMILES
+候选方案: -
+度量指标(JSON): {}
+成功标签: failed
+失败类型: analysis_error
+失败原因: 取代基位置字段误判：预测为 A环5,7-二OH；B环1 OH+1 OCH3(3'/4'位,diosmetin/chrysoeriol不可分)，未明确区分3'与4'；标准答案为 OH:5,7,3'，OCH3:4'（diosmetin）。SMILES 字段误判：预测给出 diosmetin 与 chrysoeriol 双候选，标准为 diosmetin 单一结构 COC1=C(C=C(C=C1)C2=CC(=O)C3=C(C=C(C=C3O2)O)O)O。根因：正离子单碰撞能谱无法用负离子丰度判别规则（m/z 256 离子 36% vs 10%）区分 B 环甲氧基 3'/4' 位，且无标准品对照，导致位置与 SMILES 未收敛到唯一答案。
+可复用经验: 正离子单碰撞能谱无法区分甲氧基黄酮 B 环甲氧基 3'/4' 位（diosmetin vs chrysoeriol），负离子丰度判别规则（m/z 256 离子 36% vs 10%）在正离子谱不适用。此类场景若标准答案给定唯一位置，应如实标注不可分而非强行收敛；但若后续有标准答案比对，需明确 B 环甲氧基位置并据以修正 SMILES。

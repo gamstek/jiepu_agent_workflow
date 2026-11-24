@@ -1,0 +1,22 @@
+{
+  "name": "paper-distill",
+  "description": "Claude compatibility manifest for the repository-root Paper Distill checkout.",
+  "version": "3.0.0",
+  "author": {
+    "name": "Huang",
+    "email": ""
+  },
+  "homepage": "https://github.com/huang/paper-distill",
+  "repository": "https://github.com/huang/paper-distill",
+  "license": "MIT",
+  "keywords": [
+    "academic",
+    "papers",
+    "knowledge-base",
+    "obsidian",
+    "wiki",
+    "arxiv",
+    "research",
+    "qmd"
+  ]
+}

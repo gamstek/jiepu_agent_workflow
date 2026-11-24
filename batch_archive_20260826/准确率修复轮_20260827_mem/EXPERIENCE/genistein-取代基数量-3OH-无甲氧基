@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.72, "scope": "待验证（仅标准答案比对）", "last_used": 1787817826.8309977, "used_count": 0, "layer": "long-term", "created_at": 1787817826.8309977, "field": "substituent_count"}
+任务目标: 判定 TCMNPID0000027(genistein) 的取代基数量与种类
+候选方案: -
+度量指标(JSON): {"evidence_count":3}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: 取代基数量=3 个 OH、无甲氧基。判定要点：无 −15/−30 甲氧基丢失系列（无 15.023/30.011 相关强峰），排除甲氧基取代；分子式 C15H10O5 的 5 个 O 全部为 OH。OH 数量由环碎片共同支撑：A 环 1,3A⁺ 153.018（5,7-二OH）贡献 2 个 OH，B 环 1,3B⁺ 119.049 + 0,2B⁺ 121.029（4'-OH）贡献 1 个 OH，合计 3 OH。注意：本卡为 genistein 专属结论，与 ZGC0497（TCMNPID0133583，2OH+1OCH3）是不同化合物不同取代基组合，不可合并覆盖。

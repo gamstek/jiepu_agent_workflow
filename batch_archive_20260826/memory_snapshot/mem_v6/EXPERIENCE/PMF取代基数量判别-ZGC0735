@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.7, "scope": "待验证 - 五甲氧基黄酮取代基数量判定", "last_used": 1787709455.2842307, "used_count": 12, "layer": "long-term", "created_at": 1787708283.3100054, "field": "substituent_count"}
+任务目标: 推断 ZGC0446-204060 的取代基数量与种类
+候选方案: -
+度量指标(JSON): {"och3":5,"oh":0}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: 取代基数量/种类判定：5个甲氧基(OCH3)、0个羟基(OH)，由分子式 C20H20O7 唯一确定（flavone母核C15H10O2 + 5×OCH3 = C20H20O7，DBE不变）。基峰 [M+H-30](2CH3·)与 358.1044(-CH3·)、357.0966(-CH4) 等甲基丢失系列进一步印证甲氧基存在且数量为5。

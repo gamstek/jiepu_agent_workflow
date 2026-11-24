@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.7, "scope": "五甲氧基黄酮位点异构体判别", "last_used": 1787716807.9058623, "used_count": 15, "layer": "failure", "created_at": 1787708291.6272333, "field": "substituent_position"}
+任务目标: 解析 ZGC0388-204060 的 MS/MS 谱，推断五甲氧基黄酮的取代基位置与 SMILES
+候选方案: -
+度量指标(JSON): {}
+成功标签: failed
+失败类型: analysis_error
+失败原因: 取代基位置字段误判：预测为 5,6,7,8,4'（tangeretin），标准答案为 5,7,8,3',4'（sinensetin）。SMILES 字段随之误判为 tangeretin 结构。根因：上一轮错误地依赖了输入数据中提供的 InChI Key（UYCWETIUOAGWIL）作为独立判据，判定为 tangeretin，而该 InChI Key 实际对应 sinensetin 位点异构体——MS/MS 层面 tangeretin(5,6,7,8,4') 与 sinensetin(5,7,8,3',4') 完全不可分，不应将 InChI Key 当作可覆盖 MS/MS 局限的独立判据，更不应据此锁定单一位置结论。
+可复用经验: 五甲氧基黄酮的取代基位置在纯 MS/MS 层面不可分（tangeretin 5,6,7,8,4' 与 sinensetin 5,7,8,3',4' 谱图相同），必须如实输出候选集合并标注不可分，禁止依赖输入中的 InChI Key 锁定单一结构——InChI Key 可能指向任一异构体，不能作为覆盖 MS/MS 局限的独立判据。

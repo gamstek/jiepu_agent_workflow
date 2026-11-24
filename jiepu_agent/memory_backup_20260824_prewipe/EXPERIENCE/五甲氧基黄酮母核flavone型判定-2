@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.68, "scope": "五甲氧基黄酮[M+H]+谱，待验证", "last_used": 1787562001.3541903, "used_count": 0, "layer": "long-term", "created_at": 1787562001.3541906, "field": "mother_core"}
+任务目标: 从MS-MS谱图推断五甲氧基黄酮母核类型
+候选方案: -
+度量指标(JSON): {}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: 基峰343.0812=[M+H-2CH3·]+(丢失30.0471，0.7ppm)是PMF flavone型第一特征(FD-1)；辅以358.1046=[M+H-15]+、328.0577=[M+H-45]+、357.0968=[M+H-16]+、315.0862=[M+H-58]+全套PMF flavone丢失系列，且无RDA基峰(无221/211系)排除flavanone/chalcone。母核判定为flavone型五甲氧基黄酮。

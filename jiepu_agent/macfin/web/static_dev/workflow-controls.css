@@ -1,0 +1,20 @@
+.workflow-controls {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  padding: 10px 14px; margin: 8px 0; border: 1px solid #d9e6f4;
+  background: #f5f9ff; border-radius: 10px; color: #263c56; font-size: 12px;
+}
+.workflow-controls > span { flex: 1 1 180px; color: #62748b; }
+.workflow-controls button {
+  border: 1px solid #bdd2ea; border-radius: 6px; padding: 5px 9px;
+  background: white; color: #0169cc; font: inherit; cursor: pointer;
+}
+.workflow-controls button:hover:enabled { background: #e8f2ff; }
+.workflow-controls button:disabled { opacity: .45; cursor: default; }
+.workflow-report-table { max-width: 100%; overflow-x: auto; margin: 12px 0; }
+.workflow-report-table table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.workflow-report-table th, .workflow-report-table td {
+  padding: 8px 10px; border: 1px solid #dce4ed; text-align: left; vertical-align: top;
+}
+.workflow-report-table th { background: #f3f6fa; font-weight: 600; }
+.workflow-report-table td .md, .workflow-report-table th .md { margin: 0; }
+.workflow-report-table td:first-child { white-space: nowrap; }

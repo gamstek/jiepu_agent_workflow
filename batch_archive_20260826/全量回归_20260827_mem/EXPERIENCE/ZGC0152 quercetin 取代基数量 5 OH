@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.7, "scope": "待验证（仅标准答案比对一个证据）", "last_used": 1787820801.168488, "used_count": 3, "layer": "long-term", "created_at": 1787820237.2746265, "field": "substituent_count"}
+任务目标: 由碎片峰判定 genistein 取代基数量
+候选方案: -
+度量指标(JSON): {"evidence_count":2}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: 取代基数量 = A 环 5,7-二OH（基峰 153.018 = 1,3A+ = C7H5O4）+ B 环 4'-OH（119.049 = 1,3B+ + 121.029 = 0,2B+ 双通道）→ 共 3 个 OH。A 环 1,3A+ 153.018 基峰主导即 5,7-二OH 型（chrysin/apigenin/genistein 特征），与标准答案 3 OH 一致。

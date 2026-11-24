@@ -1,0 +1,11 @@
+#MACFIN_META {"confidence": 0.8, "scope": "待验证", "last_used": 1787826162.174443, "used_count": 0, "layer": "long-term", "created_at": 1787825342.0104175, "field": "smiles"}
+任务目标: 由 MS/MS 谱推断黄酮苷元 SMILES 结构（多化合物证据）
+候选方案: -
+度量指标(JSON): {"evidence_count":3}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: 
+【化合物证据1 - ZGC0339-204060】推断 SMILES 为 O=C1CC(c2ccc(O)c(O)c2)Oc2cc(O)cc(O)c12（Eriodictyol，5,7,3',4'-四羟基黄烷酮），由 flavanone 母核 + A 环 5,7-二OH + B 环 3',4'-二OH 拼装。规范化后与标准答案化学等价。位置由 1,3A⁺ 153.0183 / 0,4B⁺ 163.0390 / 0,3B⁺ 135.0441 三通道碎片独立推导，证据充分。
+【化合物证据2 - TCMNPID0073853】flavanone 母核（DBE 10，基峰 0,4B⁺ 163.0385）+ A 环 5,7-二OH（1,3A⁺ 153.0174）+ B 环 3',4'-二OH（0,4B⁺-CO 135.0435）→ Eriodictyol。SMILES：O=C1CC(Oc2cc(O)cc(O)c12)c1ccc(O)c(O)c1。结构由母核+取代基拼装，位置由碎片推导。
+两化合物均为 Eriodictyol（flavanone 5,7,3',4'-四OH），SMILES 等价，方法论可复用。

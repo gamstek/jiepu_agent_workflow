@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.65, "scope": "待验证；适用于非 C15 骨架、C16 甲基黄酮类", "last_used": 1787821137.503613, "used_count": 1, "layer": "long-term", "created_at": 1787821137.503613, "field": "mother_core"}
+任务目标: 由 C16H12O2 分子式与碎片谱推断母核骨架
+候选方案: methylflavone (flavone + CH3, A-ring methyl)
+度量指标(JSON): {"dbe":11}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: C16H12O2（DBE 11）= flavone C15H10O2 + CH2，即甲基黄酮。母核判定链：① 分子式筛表——标准 C15 黄酮苷元（flavone/flavonol/flavanone/isoflavone/chalcone）因非 C15 骨架被硬否决，指向 flavone+CH2；② C 环饱和判别——无 [M+H−18] 脱水峰、无 flavanone/chalcone 的 RDA 基峰 221/211 系、基峰为前体本身 → C 环不饱和 flavone 型。甲基黄酮（flavone + CH3）与标准黄酮语义一致。

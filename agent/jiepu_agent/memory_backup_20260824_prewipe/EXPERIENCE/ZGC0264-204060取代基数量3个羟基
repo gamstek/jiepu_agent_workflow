@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.68, "scope": "待验证；C15H10O5 多酚骨架羟基数量判定", "last_used": 1787543231.5469518, "used_count": 0, "layer": "long-term", "created_at": 1787543231.5469518, "field": "substituent_count"}
+任务目标: MS/MS de novo 解谱：从 [M+H]+ 271.0591 推断取代基数量
+候选方案: -
+度量指标(JSON): {}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: C15H10O5 骨架含 3 个羟基（-OH）。证据：m/z 153.0177（C7H5O4，A 环 1,3A 碎片，含 2 个 O 对应 A 环二羟基）与 m/z 119.0488（C8H7O，B 环碎片，含 1 个 O 对应 B 环单羟基）互补，合计 3 个羟基，与分子式 O 原子数一致。

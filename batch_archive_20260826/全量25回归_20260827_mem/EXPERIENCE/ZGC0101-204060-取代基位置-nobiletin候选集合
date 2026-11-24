@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.7, "scope": "待验证；多甲氧基黄酮位点异构体（nobiletin 型）位置判定", "last_used": 1787820335.9660158, "used_count": 1, "layer": "long-term", "created_at": 1787820335.9660158, "field": "substituent_position"}
+任务目标: 推断 ZGC0101-204060 甲氧基取代位置
+候选方案: -
+度量指标(JSON): {"evidence_count":1}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: 多甲氧基黄酮（PMF）取代位置无法由 MS/MS 唯一判定（PMF IL-1 规则），必须输出候选集合而非唯一确证。本谱给出候选：nobiletin 5,6,7,8,3',4'-hexamethoxyflavone（首选）或 3,5,6,7,8,4'-hexamethoxyflavone。佐证：183.0287(C8H7O5+) 高氧 A 环碎片与 5,6,7,8-四甲氧基 A 环（nobiletin 型）一致，但不足以唯一锁定位置。写卡纪律：位置未由 MS/MS 唯一确定时必须写明候选集合与不可分原因（PMF 位点异构体），禁止写成唯一确证结论。标准答案 3',4',5,6,7,8 与首选候选位置集合一致。

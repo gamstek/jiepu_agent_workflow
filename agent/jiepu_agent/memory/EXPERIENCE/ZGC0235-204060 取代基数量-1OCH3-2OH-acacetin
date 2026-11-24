@@ -1,0 +1,4 @@
+#MACFIN_META {"confidence": 0.66, "scope": "待验证（仅标准答案比对，无真人确认）", "last_used": 1787824918.1209342, "used_count": 0, "layer": "long-term", "created_at": 1787824918.1209345, "field": "substituent_count"}
+任务目标: 判定 ZGC0235-204060 (acacetin) 的取代基数量与种类
+成功标签: success
+可复用经验: ZGC0235-204060 (acacetin) 取代基为 3 个：1 个 OCH3 + 2 个 OH，与 ZGC0671 (5OH flavonol) 不同。证据链：① 270.0525=[M+H-CH3]+ 证明 1 个甲氧基；② 1,3A⁺ 153.0184（C7H5O4+）主导证明 A 环 5,7-二OH（2 个羟基）。判别要点：甲氧基数量由 [M+H-15]+ 系列（-15/-30/-45）确认，OH 数量由 A 环 1,3A⁺ 碎片元素组成（C7H5O4 = 2 个 OH）反推，数碎片离子式杂原子数核对取代基氧数自洽。本卡与 ZGC0671 卡为不同化合物，不合并。

@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.7, "scope": "待验证；黄酮取代基数量判定", "last_used": 1787824935.7984896, "used_count": 0, "layer": "long-term", "created_at": 1787824935.7984896, "field": "substituent_count"}
+任务目标: ZGC0662-204060 取代基数量判定
+候选方案: -
+度量指标(JSON): {}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: 取代基数量为 2 个 OH：A 环二OH（1,3A+ 153.0181 C7H5O4+）+ B 环无取代（105.0334 苯甲酰基强峰、119.0494 缺失）。分子式 C15H10O4 相对 flavone 母核 222 多 2 个 O = 2 个 OH。

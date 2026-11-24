@@ -1,0 +1,2 @@
+#MACFIN_META {"confidence": 0.75, "scope": "", "last_used": 1787712287.5490866, "used_count": 5, "layer": "short-term", "created_at": 1787708255.7665772}
+化合物 ZGC0735-204060，[M+H]+ 389.1224。解析结论：分子式 C20H20O8（ppm 1.78，DBE 11），母核为 PMF flavone（多甲氧基黄酮 flavone 亚类），取代基为 5 OCH3 + 1 OH（monohydroxy-pentamethoxyflavone）。关键证据：基峰 359.0754=[M+H-30]+(2CH3·丢失)，与 PMF skill 标准品 13（389.1237→359.0778）完全吻合；丢失清单命中 15/16/30/45/48/58/61；无 RDA 碎片(221/211/181)排除 flavanone/chalcone。取代位置无法由 MS/MS 判定（IL-1 纪律）。

@@ -1,0 +1,22 @@
+{
+  "session_id": "20260904171209091691",
+  "created_at": "2026-09-04 17:12:09",
+  "updated_at": "2026-09-04 17:12:13",
+  "title": "2026-09-04 17:12:09",
+  "first_user_message": "",
+  "first_answer_summary": "",
+  "selected_agent_names": [
+    "spectrum_agent",
+    "fragment_agent",
+    "retrieval_agent"
+  ],
+  "workspace": "/root/gamstek/agent/agent/jiepu_agent/result/multi_agent/web_run_20260904_171208_924363/workspace",
+  "memory": "/root/gamstek/agent/agent/jiepu_agent/memory",
+  "result_dir": "/root/gamstek/agent/agent/jiepu_agent/result/multi_agent/web_run_20260904_171208_924363",
+  "workspace_mode": "auto",
+  "memory_mode": "default",
+  "sub_agent_spec_path": "/root/gamstek/agent/agent/jiepu_agent/config/default_sub_agents.json",
+  "missing_agent_names": [],
+  "loadable": true,
+  "load_error": ""
+}

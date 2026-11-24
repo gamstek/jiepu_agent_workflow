@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.7, "scope": "待验证：仅标准答案单证据比对，无真人确认", "last_used": 1787820393.4815445, "used_count": 4, "layer": "long-term", "created_at": 1787820390.5389903, "field": "substituent_position"}
+任务目标: 由 MS/MS 谱图推断 TCMNPID0073853 的取代基位置
+候选方案: -
+度量指标(JSON): {"evidence_count":2}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: 位置 5,7,3',4'：A 环 5,7-二OH 由 1,3A⁺ 153.0174（98% 强峰，5,7-二OH+C-4 C=O 特征）确定；B 环 3',4'-二OH 由 1,3B⁺ 163.0385（基峰）确定。两环位置均直接由 RDA 碎片主导峰归属，非先验猜测。

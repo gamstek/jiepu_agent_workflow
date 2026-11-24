@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.7, "scope": "待验证", "last_used": 1787715552.0368853, "used_count": 15, "layer": "long-term", "created_at": 1787708283.4227514, "field": "molecular_formula"}
+任务目标: 推断 ZGC0446-204060 的分子式
+候选方案: -
+度量指标(JSON): {}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: [M+H]+ 373.1279 对应 C20H20O7（理论 373.12818，0.75 ppm，DBE 11）：无 N 标称质量 372 偶数符合氮规则，M+1≈21.8%（20C）、M+2≈2.2%（无 S/Cl/Br）。C20H20O7 为 CHNO 集合下唯一高置信候选，DBE 11 与含羰基黄酮母核兼容。

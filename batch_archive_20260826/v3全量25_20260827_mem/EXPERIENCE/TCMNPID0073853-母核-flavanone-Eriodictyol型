@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.78, "scope": "待验证；m/z 288 饱和 C 环黄酮，Eriodictyol 型 flavanone", "last_used": 1787826168.5511684, "used_count": 0, "layer": "long-term", "created_at": 1787826168.5511684, "field": "mother_core"}
+任务目标: 由 MS/MS 谱推断 TCMNPID0073853 母核类别（flavanone Eriodictyol 型）
+候选方案: -
+度量指标(JSON): {"evidence_count":3}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: m/z 288 且 DBE=10 → flavanone/chalcone 类。基峰 163.0385（C9H7O3+）= 0,4B⁺ 是 Eriodictyol 型 flavanone 专属通道，179.0323 = [M-Bring+H]+ 佐证；无 chalcone 专属 x/y RDA 碎片 221/211 → flavanone 首选。但 2'-OH 查尔酮与黄烷酮碎裂行为相同、谱图不可分，须如实输出 "flavanone > chalcone" 候选集合而非硬判单一。判别链：分子式筛 DBE → 基峰 0,4B⁺ 命中 → 无 chalcone RDA → 候选集合。注意与 TCMNPID0031357（flavonol/quercetin，DBE 11）区分：DBE 10 vs 11 是关键分水岭。

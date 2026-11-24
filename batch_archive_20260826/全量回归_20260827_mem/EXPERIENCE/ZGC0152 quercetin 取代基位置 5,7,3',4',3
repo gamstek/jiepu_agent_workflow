@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.7, "scope": "待验证（仅标准答案比对一个证据；B环4'-OH 由 119/121 双通道定位，3',4'-二OH 的 135.043 弱峰存在但非主导）", "last_used": 1787820237.4906268, "used_count": 3, "layer": "long-term", "created_at": 1787820237.490627, "field": "substituent_position"}
+任务目标: 由碎片峰定位 genistein 取代基位置
+候选方案: -
+度量指标(JSON): {"evidence_count":3,"diag_ion_1,3A+":"153.018","diag_ion_1,3B+":"119.049"}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: 位置定位：A 环 5,7-二OH 由 1,3A+ 153.018 基峰定位（5,7-二OH 型 chrysin/apigenin/genistein 特征，与 daidzein 7-OH 型 137.0236 差 16 u）；B 环 4'-OH 由 1,3B+ 119.049 + 0,2B+ 121.029 双通道定位（非 3',4'-二OH 的 135.043 主导）。最终 5,7,4'-三OH，与标准答案一致。位置由碎片双通道独立定位，非先验猜测。

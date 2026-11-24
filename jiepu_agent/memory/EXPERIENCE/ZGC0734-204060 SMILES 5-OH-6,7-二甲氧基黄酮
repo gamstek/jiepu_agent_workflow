@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.69, "scope": "待验证；标准答案比对确认（A环位置为候选代表）", "last_used": 1787825056.3255296, "used_count": 0, "layer": "long-term", "created_at": 1787825056.3255298, "field": "smiles"}
+任务目标: 由骨架+取代基拼出 SMILES
+候选方案: COc1cc2oc(-c3ccccc3)cc(=O)c2c(O)c1OC
+度量指标(JSON): {}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: flavone 母核（B 环无取代）+ A 环 1 OH + 2 OMe 拼合。代表候选 SMILES：COc1cc2oc(-c3ccccc3)cc(=O)c2c(O)c1OC（5-OH-6,7-二甲氧基黄酮），规范化后与标准答案一致。注意 A 环位置未由 MS/MS 唯一确定，此 SMILES 为候选集合中的代表结构（标准 5,6,7 恰好命中）。

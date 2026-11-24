@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.78, "scope": "待验证：chalcone（Echinatin型），查尔酮/黄烷酮MS不可分但取代模式吻合", "last_used": 1787817372.458731, "used_count": 2, "layer": "long-term", "created_at": 1787817315.4005008, "field": "mother_core"}
+任务目标: 由MS/MS谱推断TCMNPID0133583母核骨架
+候选方案: -
+度量指标(JSON): {"evidence_count":3}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: 母核判查尔酮(chalcone)：基峰137.0234（C7H5O3，2',4'-diOH A环碎片）是查尔酮/黄烷酮共享的C环裂解通道；分子式C16H14O4 DBE=10且为C16骨架（非标准C15黄酮）。查尔酮vs黄烷酮在MS/MS上不可分（6'-OH环化平衡，共享RDA通道），但2',4'-diOH + 4-OCH3取代模式与已知查尔酮Echinatin完全吻合，判chalcone高置信。注意：C15黄酮候选（flavone/isoflavone/flavonol）因分子式偏差被硬排除，不可强行套用。

@@ -1,0 +1,17 @@
+[2026-09-05 11:26:21] [spectrum_agent] [Token Usage] prompt_tokens=32645, completion_tokens=211, total_tokens=32856
+[2026-09-05 11:26:21] [spectrum_agent] [Action]
+calc_exact_mass({'formula': 'C33H43N'})
+[2026-09-05 11:26:21] [spectrum_agent] [Observation]
+{"formula": "C33H43N", "exact_mass": 453.33955, "dbe": 13.0, "n_atoms": 77}
+[2026-09-05 11:26:21] [spectrum_agent] [Action]
+calc_exact_mass({'formula': 'C28H43N3O2'})
+[2026-09-05 11:26:21] [spectrum_agent] [Observation]
+{"formula": "C28H43N3O2", "exact_mass": 453.33553, "dbe": 9.0, "n_atoms": 76}
+[2026-09-05 11:26:21] [spectrum_agent] [Action]
+calc_exact_mass({'formula': 'C25H47N3O2S'})
+[2026-09-05 11:26:21] [spectrum_agent] [Observation]
+{"formula": "C25H47N3O2S", "exact_mass": 453.3389, "dbe": 4.0, "n_atoms": 78}
+[2026-09-05 11:26:21] [spectrum_agent] [Action]
+calc_exact_mass({'formula': 'C30H47NS'})
+[2026-09-05 11:26:21] [spectrum_agent] [Observation]
+{"formula": "C30H47NS", "exact_mass": 453.34292, "dbe": 8.0, "n_atoms": 79}

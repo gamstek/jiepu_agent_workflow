@@ -1,0 +1,13 @@
+#MACFIN_META {"confidence": 0.74, "scope": "待验证（单标准答案比对，自推结果）", "last_used": 1787825544.507436, "used_count": 1, "layer": "long-term", "created_at": 1787825212.860795, "field": "mother_core"}
+#MACFIN_META {"confidence": 0.88, "scope": "待验证（单标准答案比对，自推结果）；isoflavone 母核判别方法论", "layer": "long-term", "field": "mother_core"}
+任务目标: 由 [M+H]+ 的碎片谱推断黄酮苷元母核大类（isoflavone 判别方法论）
+候选方案: isoflavone
+度量指标(JSON): {"diagnostic_ions":4,"evidence_count":3}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: isoflavone 母核判别统一方法论（多例独立验证，不同化合物，结论可并存）：
+【例1 ZGC0121-204060，C16H12O5，[M+H]+ 285.0754】同 m/z 骨架候选（flavone genkwanin vs isoflavone）用 isoflavone 专属 2CO 链判别：229.0858 [M-2CO+H]+（3.6%，对应 S9 Biochanin A 229.0861）+ 270.0521 [M-CH3]+（20.5% 强峰，S9 Biochanin A 270.0523）+ 242.0572 [M-CH3-CO]+ + 197.0597 [M-H2O-2CO]+ 四条 isoflavone 通道互证。flavone（genkwanin）丢失谱不产 2CO(56) 丢失，与 229.0858 存在矛盾，故排除。C 环无强脱水峰（267.0652 仅 0.07%）符合不饱和 C 环。
+【例2 ZGC0139-204060，C16H12O4（formononetin），[M+H]+ 269.0806】核心判据：isoflavone 专属 2CO 丢失链——213.0910 (9.9%) = [M+H-2CO]+（C14H13O2+），命中即定 isoflavone，勿普通化归因为 flavone 次级 CO 丢失。佐证：无 flavone 4'-OH 的 1,3B⁺ 119.0494 强峰（本谱极弱 0.07%，因 B 环为 4'-OMe 而非 4'-OH）；无 flavonol 专属 0,2A⁺ 165.0187，排除 flavonol。判别链：分子式筛表 → 2CO 链命中 → isoflavone。
+【例3 TCMNPID0000027，C15H10O5（genistein），[M+H]+ 271.0601】2CO 链三峰互证命中：215.069 [M-2CO+H]+、243.063 [M-CO+H]+、197.060 [M-H2O-2CO+H]+；1,3A⁺ 153.018 基峰（5,7-二OH）；B 环 4'-OH 由 1,3B⁺ 119.049 + 0,2B⁺ 121.029 较强确认（区别于 galangin 的 B 环无取代：105 强/119 极弱）。与 ZGC0504 失败卡对照：2CO 链缺失不能强排 isoflavone（可能被掩盖），但 2CO 链完整命中 + B 环 4'-OH 证据双确认则判定稳健。
+两例互证：2CO 链 199/215/229（及对应 [M+H-2CO]+ 变体）命中即定 isoflavone，禁止普通化归因为 flavone 次级 CO 丢失；同 m/z 骨架候选先筛表枚举再走 2CO 链判别。

@@ -1,0 +1,11 @@
+#MACFIN_META {"confidence": 0.675, "scope": "待验证 - 五甲氧基黄酮母核 flavone 型判定", "last_used": 1787825375.9986699, "used_count": 13, "layer": "long-term", "created_at": 1787708283.1723492, "field": "mother_core"}
+任务目标: 推断黄酮类化合物母核类别（多化合物方法论卡）
+候选方案: -
+度量指标(JSON): {"base_peak":"343.0810 [M+H-30]"}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验:
+【结论1 - ZGC0446 flavone 型 PMF】基峰为甲基丢失系列(343.0810=[M+H-30]，2CH3·丢失)而非RDA碎片(221/211/181均弱)，符合 polymethoxyflavone flavone 的"甲基丢失优先"路径，排除 flavanone/chalcone 的"RDA优先"路径(互斥判据)。分子式 C20 非 C15 骨架排除其他黄酮苷元；无糖基丢失系列排除糖苷。
+【结论2 - ZGC0152 flavonol】母核定为 flavonol（黄酮醇）的决定性证据是 165.0182（C8H5O4⁺，3.4%）= flavonol 专属 0,2A⁺（3-OH）。flavanone/flavan-3-ol 因 DBE=11 超出其 [9,10] 范围被硬否决；无 isoflavone 专属 2CO 链 199/215/229，无 flavone 排除证据。
+【方法论】母核判别走通用判别链：① 分子式筛表枚举（DBE+O 数 → C15 骨架候选）；② C 环饱和/不饱和（脱水峰 vs RDA 通道）；③ 判别性离子（flavonol 专属 0,2A⁺ 165.0182、isoflavone 专属 [M−2CO+H]⁺ 199/215/229、flavone 4'-OH 的 1,3B⁺ 119.0494），命中专属离子必须据此改判。

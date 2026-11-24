@@ -1,0 +1,11 @@
+#MACFIN_META {"confidence": 0.725, "scope": "待验证；ZGC0671 flavonol 母核判定的 0,2A⁺ 165 与 [M−H2O−2CO] 229 双专属通道", "last_used": 1787825722.4287255, "used_count": 3, "layer": "long-term", "created_at": 1787824752.0167644, "field": "mother_core"}
+任务目标: 推断黄酮母核骨架（方法论，多化合物证据）
+候选方案: -
+度量指标(JSON): {"evidence_count":3}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: 【方法论】黄酮母核用通用判别链：①分子式筛表 DBE 兼容；②C 环饱和判别（[M+H−H2O] 弱→不饱和）；③判别性离子（flavonol 专属 0,2A⁺ 165.0187、isoflavone 专属 2CO 链 199/215/229、flavone 4'-OH 1,3B⁺ 119）。165.0187 缺失=无 3-OH=非 flavonol 指向 flavone，禁止用"3-OH 被甲氧基甲基化"圆 165 缺失。
+【化合物证据1 - ZGC0671】flavonol（五羟基黄酮醇），置信度高：0,2A⁺ 165.0181（C8H5O4）= flavonol 专属 3-OH 命中即定类；229.0493=[M−H2O−2CO+H]+ 与 257.0441=[M−H2O−CO+H]+ 为 flavonol 专属通道强峰。flavone/flavanone/isoflavone/chalcone/flavan-3-ol/anthocyanidin 均 REJECT。C15H10O7 DBE=11 匹配。
+【化合物证据2 - TCMNPID0032995 luteolin】flavone，置信度高：C15H10O6→DBE11→flavone/flavonol 兼容，flavanone/chalcone（DBE9-10）硬否决；[M+H−H2O] 269.048 极弱(1.7%)→不饱和 C 环；flavonol 专属 0,2A⁺ 165.0187 缺失→无 3-OH→排除 flavonol；isoflavone 专属 2CO 链 199/215/229 缺失→排除 isoflavone。
+两化合物母核不同（flavonol/flavone），判别链方法论可复用。

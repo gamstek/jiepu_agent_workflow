@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.6, "scope": "待验证", "last_used": 1787715554.3108153, "used_count": 7, "layer": "long-term", "created_at": 1787708295.8326437, "field": "substituent_position"}
+任务目标: 解析化合物 ZGC0504-204060 的 MS/MS 谱图，推断取代基位置
+候选方案: -
+度量指标(JSON): {}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: 取代基位置推断为 A 环 5,7-二OH + B 环 4'-OCH3，被标准答案确认。证据：153.0182（C7H5O4+，rC1,4^A）指示 A 环 C-6/C-8 双 OH + C-4 酮；167.0338 极弱证明 A 环无甲氧基（甲氧基在 B 环）；B 环仅 4' 位为对位羟基可甲基化（C16H12O5 单羟基 B 环），故唯一确定 4'-OCH3。

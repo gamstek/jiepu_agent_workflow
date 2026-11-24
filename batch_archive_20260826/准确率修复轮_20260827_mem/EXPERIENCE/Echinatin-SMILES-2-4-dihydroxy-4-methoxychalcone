@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.82, "scope": "待验证：Echinatin SMILES，与标准答案规范化等价", "last_used": 1787817813.687789, "used_count": 0, "layer": "long-term", "created_at": 1787817813.687789, "field": "smiles"}
+任务目标: 由MS/MS谱推断TCMNPID0133583的SMILES结构
+候选方案: -
+度量指标(JSON): {"evidence_count":3}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: SMILES: COc1ccc(cc1)C(=O)C=Cc2c(O)cc(O)cc2（Echinatin，2',4'-dihydroxy-4-methoxychalcone），与标准答案规范化后等价。由chalcone骨架（C=O-C=C连接A/B环）+ A环2',4'-diOH + B环4-OCH3拼出。判别要点：查尔酮的α,β-不饱和酮C=C-C=O链是骨架核心，A环2',4'-diOH与B环4-OCH3按碎片定位结果装配。

@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.71, "scope": "待验证；标准答案比对确认", "last_used": 1787825089.8153193, "used_count": 1, "layer": "long-term", "created_at": 1787825055.614196, "field": "mother_core"}
+任务目标: 由 C17H14O5 与碎片谱定母核
+候选方案: flavone (monohydroxy-dimethoxyflavone)
+度量指标(JSON): {}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: C17H14O5 精确命中 PMF 筛表 flavone 列（flavanone/chalcone 的 2OCH3+OH 为 C17H16O5 [M+H]+ 301 不匹配 299）→ 排除饱和 C 环类。基峰为母离子 + 甲氧基丢失系列（284/266/238/210）且无 RDA 主导碎片 → FR-4 互斥路径判 flavone 型。165.0179（0,2A+）极弱 → 无 3-OH → 排除 flavonol（且 flavonol 分子式应为 C17H14O6 不符）。判别链：筛表定类 → C 环状态（无脱水/无 RDA）→ 0,2A+ 165 极弱排除 flavonol。

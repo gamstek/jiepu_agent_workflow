@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.68, "scope": "PMF 五甲氧基黄酮 SMILES 输出", "last_used": 1787544300.6928258, "used_count": 1, "layer": "failure", "created_at": 1787541684.464896, "field": "smiles"}
+任务目标: 由 MS/MS 谱推断 ZGC0388-204060 的分子式、母核、取代基并输出 SMILES
+候选方案: -
+度量指标(JSON): {}
+成功标签: failed
+失败类型: analysis_error
+失败原因: 分子式/母核/取代基数量均判对（C20H20O7、五甲氧基黄酮、5 OCH3），但拼写 SMILES 时把 B 环 1 个甲氧基 + A 环 4 个甲氧基误写成 6 个 OCH3（COc1ccc(cc1)c1oc2c(OC)c(OC)c(OC)c(OC)c2c(=O)c1OC），实际含 6 个甲氧基，对应 C21H22O7（[M+H]+=386.14），与标准 C20H20O7（[M+H]+=373.13）化学不等价。根因：SMILES 拼接后未反算分子式核对甲氧基数量，导致结构与分子式脱节。
+可复用经验: PMF 推断完成 SMILES 拼接后，必须反算该 SMILES 的元素组成（C/H/O 数）与第 1 步分子式核对一致才可输出；甲氧基计数以 [M+H-30] 基峰系列推断的数量为准（本案例 5 个），SMILES 中的 OCH3 个数必须等于该数量，拼写时逐环核对（A 环/B 环各几个）避免多写/漏写。

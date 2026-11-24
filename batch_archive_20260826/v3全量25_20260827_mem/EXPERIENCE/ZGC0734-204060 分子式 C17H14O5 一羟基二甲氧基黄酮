@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.85, "scope": "待验证；标准答案比对确认", "last_used": 1787825064.9245634, "used_count": 0, "layer": "long-term", "created_at": 1787825064.9245636, "field": "molecular_formula"}
+任务目标: 由 [M+H]+ 299.0909 推断 ZGC0734-204060 分子式
+候选方案: C17H14O5
+度量指标(JSON): {"ppm":1.67,"dbe":11}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: 母离子 [M+H]+ 299.0909 对应中性 C17H14O5（理论 299.0914，偏差 1.67 ppm，DBE=11）。命中 PMF 筛表 flavone 列 "2OCH3+OH" 组合。判别链：先精确质量枚举 → 命中筛表组合 → 排除含 N 不现实候选。C17H14O5 是 1 OH + 2 OMe 黄酮（flavone 型）的分子式。注意：与 ZGC0235（C16H12O5，单甲氧基黄酮）为不同化合物，分子式不同不可混用。

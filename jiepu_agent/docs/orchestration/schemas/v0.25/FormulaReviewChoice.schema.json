@@ -1,0 +1,85 @@
+{
+  "$defs": {
+    "FormulaProposal": {
+      "additionalProperties": false,
+      "properties": {
+        "formula": {
+          "minLength": 1,
+          "title": "Formula",
+          "type": "string"
+        },
+        "precursor_hypothesis_id": {
+          "minLength": 1,
+          "title": "Precursor Hypothesis Id",
+          "type": "string"
+        },
+        "reason": {
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        },
+        "support_peak_ids": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 8,
+          "minItems": 2,
+          "title": "Support Peak Ids",
+          "type": "array"
+        },
+        "evidence_refs": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Evidence Refs",
+          "type": "array"
+        },
+        "rule_refs": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Rule Refs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "formula",
+        "precursor_hypothesis_id",
+        "reason",
+        "support_peak_ids",
+        "evidence_refs",
+        "rule_refs"
+      ],
+      "title": "FormulaProposal",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "formula_proposals": {
+      "items": {
+        "$ref": "#/$defs/FormulaProposal"
+      },
+      "maxItems": 3,
+      "title": "Formula Proposals",
+      "type": "array"
+    },
+    "reason": {
+      "maxLength": 1200,
+      "minLength": 1,
+      "title": "Reason",
+      "type": "string"
+    }
+  },
+  "required": [
+    "formula_proposals",
+    "reason"
+  ],
+  "title": "FormulaReviewChoice",
+  "type": "object"
+}

@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.7, "scope": "待验证：nobiletin SMILES（位置以主候选给出，仅标准答案比对，自推结果）", "last_used": 1787820336.2748418, "used_count": 1, "layer": "long-term", "created_at": 1787820336.274842, "field": "smiles"}
+任务目标: 由 MS/MS 谱推断 TCMNPID0122612 的 SMILES
+候选方案: -
+度量指标(JSON): {"evidence_count":1}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: 由母核 flavone + 6 甲氧基 + 位置候选 nobiletin 拼出 SMILES：COc1cc(ccc1OC)c2cc(=O)c3c(OC)c(OC)c(OC)c(OC)c3o2，规范化后与标准答案完全一致（C21H22O8，DBE 11）。经验：六甲氧基黄酮 SMILES 由 A 环 5,6,7,8-四甲氧基 + B 环 3',4'-二甲氧基拼装。

@@ -1,0 +1,17 @@
+{
+  "engine_version": "langgraph-workflow-0.23",
+  "fact_card_version": "0.3",
+  "summary_version": "4",
+  "models": [
+    "SpectrumInput",
+    "FactCard",
+    "FactsResult",
+    "FormulaAssessment",
+    "RetrievalResult",
+    "ScaffoldAssessment",
+    "ModificationAssessment",
+    "StructureCandidates",
+    "ValidationReport",
+    "WorkflowState"
+  ]
+}

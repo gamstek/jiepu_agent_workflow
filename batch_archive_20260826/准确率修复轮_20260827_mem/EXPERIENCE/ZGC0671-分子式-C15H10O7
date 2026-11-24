@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.6, "scope": "待验证：仅标准答案比对一个证据，本质为自推结果，无真人确认", "last_used": 1787817821.4430022, "used_count": 18, "layer": "long-term", "created_at": 1787817248.9588828, "field": "molecular_formula"}
+任务目标: 由 MS/MS 谱图推断化合物 TCMNPID0105921 的分子式
+候选方案: -
+度量指标(JSON): {"evidence_count":3,"ppm":2.56}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: 分子式 C16H12O2（[M+H]+ 237.0904，ppm 2.56，DBE 11.0）。关键判别链：谱图 parentmass 字段 236.08373 恰等于 C16H12O2 的中性精确质量，真正的 [M+H]+ 是基峰 237.0904（C16H13O2+）。教训：parentmass 字段可能直接给中性分子精确质量而非 [M+H]+，需以基峰为 [M+H]+ 做 ppm 核对，避免把中性质量误当离子质量。DBE 11.0 与黄酮类母核匹配，支撑 C15 骨架+1 甲基（每 CH3 使 DBE 不变）。

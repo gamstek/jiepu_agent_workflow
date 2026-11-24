@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.78, "scope": "C15H10O5 苷元 isoflavone/flavonol 判别", "last_used": 1787711706.999248, "used_count": 8, "layer": "failure", "created_at": 1787709096.4255981, "field": "mother_core"}
+任务目标: 解析 MS/MS 谱图 ZGC0079-204060（[M+H]+ 271.0599）的母核类别
+候选方案: -
+度量指标(JSON): {}
+成功标签: failed
+失败类型: analysis_error
+失败原因: 母核误判为 isoflavone (genistein)，标准答案为黄酮醇 (flavonol)。根因：把 [M−2CO+H]+ 215.0702 当作 isoflavone 专属判别峰，但该通道 flavonol 同样存在，不具判别力；且 1,3A+ 153.0182（A 环 5,7-二OH）在两者中均出现，共享通道被误作专属判据，导致单通道过拟合。C15H10O5 的 DBE=11 同时兼容 isoflavone 与 flavonol，分子式核对通过不能区分母核。
+可复用经验: C15H10O5 苷元的 [M−2CO+H]+ (215.0702) 与 1,3A+ (153.0182) 通道在 isoflavone 与 flavonol 间共享，不具判别力；判别 isoflavone vs flavonol 必须依赖 C 环专属差异通道（如 flavonol 的 3-OH 相关丢失、1,3B+ 相对丰度模式），禁止把共享通道当专属判据。

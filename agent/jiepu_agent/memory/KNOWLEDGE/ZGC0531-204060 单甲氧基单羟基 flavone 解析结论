@@ -1,0 +1,10 @@
+#MACFIN_META {"confidence": 0.7, "scope": "待验证（标准答案比对，单证据；位置为候选集合不可分）", "last_used": 1787824935.1463585, "used_count": 0, "layer": "long-term", "created_at": 1787824935.1463587}
+化合物 ZGC0531-204060，[M+H]+ 269.0806，分子式 C16H12O4（ppm 0.87，DBE 11），母核 flavone（置信度高），取代基 1 OH + 1 OMe（共 2 取代，A 环含甲氧基，B 环无取代）。位置候选集合：5-OH-7-OMe 或 7-OH-5-OMe（MS/MS 不可分，Judge 确认标准为 5,7）。SMILES 两候选并列：5-hydroxy-7-methoxyflavone（COc1cc(O)c2c(=O)cc(-c3ccccc3)oc2c1）与 7-hydroxy-5-methoxyflavone。
+
+证据链：
+- 分子式：中性质量 268.0733 枚举唯一合理候选 C16H12O4，相对 flavone 母核 222 多 CH2O2 = 1 OCH3(+30) + 1 OH(+16)
+- 母核 flavone：无 [M+H-18] 脱水峰（C 环不饱和）；flavonol 专属 0,2A⁺ 165.0187 缺失（165.0699 非该值）→ 无 3-OH 排除 flavonol；isoflavone 专属 [M-2CO+H]⁺ 213.091 缺失；基峰为母离子 + 甲氧基丢失链 −15→−28 主导且无 RDA → PMF flavone 型
+- 取代基数量：1,3A⁺ 167.0339（C8H7O4⁺，A 环 1 OH + 1 OMe），153.0182 缺失 → 非 5,7-二OH；B 环 105.0334 苯甲酰基强 + 119/121/135/137/149 全缺 → B 环无取代
+- 位置：A 环 5-OH-7-OMe 与 7-OH-5-OMe 谱图不可分，并列候选
+
+判别要点：甲氧基黄酮必查 [M+H-15]⁺ 确认 OCH3；确证 flavone 靠 165 缺失 + 无 RDA + 甲氧基丢失链，105 苯甲酰基强只证明 B 环无取代（flavone/flavonol 均可，必要不充分）。位置不可分时列候选集合，禁止写唯一确证。

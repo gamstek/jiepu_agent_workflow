@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.78, "scope": "待验证；formononetin 主候选 SMILES", "last_used": 1787820667.7725024, "used_count": 0, "layer": "long-term", "created_at": 1787820667.772503, "field": "smiles"}
+任务目标: 由骨架+取代基拼接推断 SMILES
+候选方案: -
+度量指标(JSON): {"evidence_count":2}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: 由 isoflavone 骨架 + A 环 7-OH + B 环 4'-OCH3 拼接：COc1ccc(cc1)c1coc2cc(O)ccc2c1=O（formononetin）。规范化后与标准答案一致。B 环甲氧基若为 3'-OCH3 则 SMILES 相应改变，本谱以 4'-OCH3 主候选为准。

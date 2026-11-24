@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.66, "scope": "待验证；C15H10O5 异黄酮骨架 SMILES 生成", "last_used": 1787543949.6735024, "used_count": 2, "layer": "long-term", "created_at": 1787542908.1596491, "field": "smiles"}
+任务目标: MS/MS de novo 解谱：从 [M+H]+ 271.0591 推断 SMILES 结构
+候选方案: -
+度量指标(JSON): {}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: 标准 SMILES 为 C1=CC(=CC=C1C2=COC3=CC(=CC(=C3C2=O)O)O)O，即 5,7,4'-三羟基异黄酮（genistein）。关键结构特征：B 环通过 C3 位连接异黄酮吡喃-4-酮环（C2=COC3 片段），A 环 5,7 位羟基、B 环 4' 位羟基。此结构分子式 C15H10O5、DBE=11，与实测母离子完全吻合。

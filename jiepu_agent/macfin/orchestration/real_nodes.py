@@ -1,0 +1,1095 @@
+"""Fixed real stages with recorded checks and traceable peak hypotheses."""
+import importlib.util
+import json
+from typing import Annotated, Literal
+
+from pydantic import Field,ValidationError
+
+from .analysis_tools import CORE_SMILES, MODIFICATIONS, MOD_ALIASES
+from .calculations import FactCardBuilder, library
+from .protocol import RULE_PRIORITIES, STAGE_INSTRUCTIONS, legacy_context, FORMULA_RECONSIDERATION, ABSTENTION_SUMMARY
+from .context_policy import STAGE_TOOLS,skill_eligibility,rule_eligibility
+from .routing import usable_structure, usable_modification, assembly_admission
+from .schemas import (
+    CheckResult, Contract, CoreComposition, Evidence, FormulaAssessment, FragmentRelationships,
+    Modification, ModificationAssessment, ModificationCandidate, PeakAssignment, PeakAudit,
+    RejectedCandidate, ScaffoldAssessment, ScaffoldCandidate, Stage, StructureCandidate,
+    StructureCandidates, Text, UnresolvedQuestion, ValidationReport, WorkflowError,
+    ReportSynthesis,CandidateAssessment,RetrievalResult,LibrarySearch,FormulaSelection,TemplateCoverage,
+    CandidateBranch,StructuralFeatures,HypothesisLibrarySearch,FormulaProposal,FormulaReviewRecord,
+)
+from .workflow import NodeOutput, RetryableNodeError
+from .family_review import FamilyReviews
+from .reporting import report_packet,validate_synthesis,inherited_rule_excerpts,abstention_packet,normalize_program_references
+from .rule_context import RuleRetriever, screen_modification_terms
+from .experience import memory_configuration
+from .shared_context import compact_fact_card,retry_feedback
+from .schemas import ExperienceRetrieval,RuleTopic
+from .report_facts import count_label_conflict
+from .reference_validation import reference_issues
+from .rule_checks import catalog as diagnostic_catalog
+from .structure_repair import assembly_repair_task,failed_structure_history,structure_identity
+from .assembly_scope import branch_scope,scoped_payload
+from .peak_relation_context import relation_view,bound_relation
+from .precursors import formula_precursor,hypothesis_context
+
+FAMILY = Literal["flavonoid", "rotenoid", "anthraquinone", "stilbenoid", "coumarin", "chromone",
+                 "lignan", "terpenoid", "steroid", "alkaloid", "phenolic_acid", "other"]
+
+
+def modification_repair_needed(*,passed,incomplete,context_requested,missing_definition,reference_errors,can_retry,branch_errors=False):
+    return bool(can_retry and (reference_errors or branch_errors or incomplete or missing_definition or not passed and context_requested))
+
+
+class FormulaChoice(Contract):
+    active_formula_ids: Annotated[tuple[Text, ...], Field(max_length=10)]
+    rejected: tuple[RejectedCandidate, ...] = ()
+    unresolved: tuple[UnresolvedQuestion, ...] = ()
+    analysis: tuple[CandidateAssessment, ...] = ()
+
+
+class FormulaReviewChoice(Contract):
+    formula_proposals: Annotated[tuple[FormulaProposal, ...], Field(max_length=3)]
+    reason: Annotated[Text, Field(max_length=1200)]
+
+
+class ScaffoldProposal(Contract):
+    candidate_id: Text
+    formula_candidate_id: Text
+    family_id: FAMILY
+    subtype: Text = Field(description="已登记母核选择catalog精确subtype ID；不合并多个母核名")
+    core_formula: Text | None = Field(default=None,description="仅模板外母核填写；已登记母核由程序加载，省略本字段")
+    core_smiles: Text | None = Field(default=None,description="仅模板外母核填写；已登记母核由程序加载，省略本字段")
+    possible_modifications: tuple[Text, ...] = ()
+    evidence_refs: Annotated[tuple[Text, ...], Field(min_length=1)]
+    peak_assignments: tuple[PeakAssignment, ...] = ()
+    analysis: CandidateAssessment | None = None
+
+
+class ScaffoldChoice(Contract):
+    formula_proposals: Annotated[tuple[FormulaProposal, ...], Field(max_length=3)] = ()
+    candidates: Annotated[tuple[ScaffoldProposal, ...], Field(max_length=3)]
+    alternative_family_ids: tuple[FAMILY, ...] = ()
+    unresolved: tuple[UnresolvedQuestion, ...] = ()
+    requested_rule_topics: tuple[RuleTopic, ...] = ()
+
+
+class ModificationProposal(Contract):
+    candidate_id: Text
+    scaffold_candidate_id: Text
+    composition_option_id: Text | None = None
+    core_formula: Text | None = None
+    core_smiles: Text | None = None
+    modifications: tuple[Modification, ...] = ()
+    position_hypotheses: tuple["ModificationPosition", ...] = ()
+    evidence_refs: Annotated[tuple[Text, ...], Field(min_length=1)]
+    peak_assignments: tuple[PeakAssignment, ...] = ()
+    analysis: CandidateAssessment | None = None
+
+
+class ModificationPosition(Contract):
+    modification_name: Text
+    position_candidates: tuple[Text, ...]
+    evidence_refs: tuple[Text, ...] = ()
+
+
+ModificationProposal.model_rebuild()
+
+
+class ModificationChoice(Contract):
+    formula_proposals: Annotated[tuple[FormulaProposal, ...], Field(max_length=3)] = ()
+    candidates: Annotated[tuple[ModificationProposal, ...], Field(max_length=5)]
+    unresolved: tuple[UnresolvedQuestion, ...] = ()
+    requested_rule_topics: tuple[RuleTopic, ...] = ()
+
+
+class StructureEdit(Contract):
+    atom_index: Annotated[int, Field(ge=0)]
+    modification_name: Literal["hydroxy", "methoxy", "methyl"]
+
+
+class StructureProposal(Contract):
+    candidate_id: Text
+    modification_candidate_id: Text
+    smiles: Text | None = None
+    assembly_plan_id: Text | None = None
+    site_edits: Annotated[tuple[StructureEdit, ...], Field(max_length=20)] = ()
+    stereo_ambiguity: tuple[Text, ...] = ()
+    analysis: CandidateAssessment | None = None
+
+
+class StructureChoice(Contract):
+    candidates: Annotated[tuple[StructureProposal, ...], Field(max_length=8)]
+    unresolved: tuple[UnresolvedQuestion, ...] = ()
+
+
+class RealNodes:
+    def __init__(self,client,runner,*,elements="CHNO",max_peaks=20,max_formulas=12,family_reviews=None,memory_config=None):
+        self.client,self.runner = client,runner
+        self.facts = FactCardBuilder(runner,elements=elements,max_peaks=max_peaks,max_formulas=max_formulas)
+        self.rules = RuleRetriever()
+        self.family_reviews=family_reviews or FamilyReviews()
+        self.memory_config=memory_config or memory_configuration(mode="disabled")
+        self._context_evidence={}
+
+    def trusted_evidence(self,state,*,include_current):
+        if state.current_stage==Stage.FACTS:return ()  # S1 owns its immutable card evidence.
+        evidence=[]
+        for record in self.runner.records:
+            if record.get("status")!="success":continue
+            if not include_current and (record.get("invocation") or "").startswith(state.current_attempt_id+":"):continue
+            evidence.append(Evidence(evidence_id=record["call_id"],kind="tool",
+                reference="tool_calls.json#"+record["call_id"],description=record["tool"]))
+        evidence.extend(e for e,owner in self._context_evidence.values()
+                        if include_current or owner!=state.current_attempt_id)
+        return tuple(evidence)
+
+    @staticmethod
+    def _check(target,name,status,reason,ev,scope="candidate"):
+        return CheckResult(check_id=f"{target}:{name}",target_id=target,status=status,
+                           reason=reason,evidence_refs=(ev.evidence_id,),failure_scope=scope)
+
+    def _candidate_choice(self,state,stage,payload,choice_model,proposal_model):
+        """Keep schema-valid items in a complete JSON envelope; never repair text."""
+        try:
+            return self.client.request(stage,STAGE_INSTRUCTIONS[stage],payload,choice_model),[]
+        except RetryableNodeError:
+            record=next((r for r in reversed(self.client.records) if r.get("attempt_id")==state.current_attempt_id),None)
+            # A cancelled request may have a received, not-yet-validated reply.
+            # Replaying it raises validation errors while its status is still
+            # "returned". It is equally eligible for item-level recovery.
+            if not record or record.get("status") not in ("invalid_output","returned"):raise
+            content=record.get("response","")
+            if content.startswith("```"):content=content.split("\n",1)[-1].rsplit("```",1)[0]
+            try:
+                raw=json.loads(content)
+                if not isinstance(raw,dict) or not isinstance(raw.get("candidates"),list):raise ValueError("not a candidate envelope")
+                # Retain the original array budget and validate all global fields.
+                limit=5 if stage==Stage.MODIFICATION else 8
+                if len(raw["candidates"])>limit:raise ValueError("candidate budget exceeded")
+                base=choice_model.model_validate({**raw,"candidates":[]})
+            except (ValueError,TypeError):raise RetryableNodeError("节点JSON或全局契约无效，不能逐候选恢复")
+            accepted=[];issues=[]
+            for index,item in enumerate(raw["candidates"]):
+                try:accepted.append(proposal_model.model_validate(item))
+                except (ValidationError,ValueError,TypeError) as exc:
+                    issues.append(dict(candidate_index=index,candidate_id=item.get("candidate_id") if isinstance(item,dict) else None,
+                        modification_candidate_id=item.get("modification_candidate_id") if isinstance(item,dict) else None,
+                        reason="候选字段不符合Schema："+str(exc)[:1800]))
+            if not issues:raise  # Failure was not confined to individual candidates.
+            recovered=choice_model.model_validate({**base.model_dump(),"candidates":tuple(accepted)})
+            record.update(status="returned",partial_candidate_recovery=True,candidate_schema_issues=issues,
+                original_validation_status="invalid_output")
+            self.client.persist()
+            return recovered,issues
+
+    def _payload(self,state,stage,**extra):
+        card = state.facts_result.fact_card
+        active = set(state.formula_assessment.active_formula_ids) if state.formula_assessment else {f.candidate_id for f in card.formula_candidates}
+        formulas = [f.model_dump(mode="json") for f in card.formula_candidates if f.candidate_id in active]
+        terms = [f["formula"] for f in formulas]
+        if state.scaffold_assessment:
+            terms += [c.subtype for c in state.scaffold_assessment.candidates if c.subtype]
+            terms += [m for c in state.scaffold_assessment.candidates for m in c.possible_modifications]
+            if any("OCH3" in t or "OMe" in t for t in terms):terms.append("methoxy")
+        if "scaffold_screen" in extra:
+            # Arithmetic compatibility selects knowledge to read, not a scaffold
+            # verdict. Do not require a second strong methyl-loss peak before
+            # supplying the OH-PMF exception needed to interpret this spectrum.
+            terms += screen_modification_terms(extra["scaffold_screen"])
+            peak_map={p.peak_id:p for p in card.spectrum.peaks}
+            fragment_peaks={f.candidate_id:f.peak_id for f in card.fragment_formula_candidates}
+            terms += [m["modification"] for row in extra["scaffold_screen"]["rows"] for m in row["direct_unit_loss_matches"]
+                if peak_map[fragment_peaks[m["to_fragment_id"]]].relative_intensity_pct>3]
+            methyl_losses={r["loss_formula"] for f in extra.get("candidate_evidence_comparison",()) for r in f["precursor_products"]
+                if r["loss_formula"] in ("CH3","C2H6","C3H9") and peak_map[r["to_peak_id"]].relative_intensity_pct>3}
+            if len(methyl_losses)>=2:terms.append("methoxy")  # trigger knowledge, not a chemical verdict
+        if stage==Stage.ASSEMBLY and state.modification_assessment:
+            used={c.scaffold_candidate_id for c in state.modification_assessment.candidates}
+            terms=[c.subtype for c in state.scaffold_assessment.candidates if c.candidate_id in used and c.subtype]
+            terms += [m.name for c in state.modification_assessment.candidates for m in c.modifications]
+        if "galloyl" in terms:terms += ["gallate","没食子酰"]
+        if "scaffold_screen" in extra:terms += [r["subtype"] for r in extra["scaffold_screen"]["rows"]]
+        capabilities=[]
+        if spectrum_instrument:=card.spectrum.instrument:
+            if "dart" in spectrum_instrument.lower():capabilities.append("dart_instrument")
+            if "maldi" in spectrum_instrument.lower():capabilities.append("maldi_instrument")
+        previous=state.attempt_history[-1] if state.attempt_history and state.attempt_history[-1].stage_id==stage else None
+        requested=previous.result.requested_rule_topics if previous and previous.result else ()
+        if stage==Stage.MODIFICATION and state.scaffold_assessment:
+            requested=tuple(dict.fromkeys((*requested,*state.scaffold_assessment.requested_rule_topics)))
+        if stage==Stage.MODIFICATION and previous and previous.result:
+            terms += [m.name for c in previous.result.candidates for m in c.modifications]
+            if any(c.peak_audit and c.peak_audit.unexplained_strong_peak_ids for c in previous.result.candidates):
+                requested=tuple(dict.fromkeys((*requested,"basic_fragmentation","scaffold_comparison")))
+        if stage in (Stage.SCAFFOLD,Stage.MODIFICATION):
+            from .spectrum_evidence import spectrum_profile
+            profiles=[dict(precursor_hypothesis_id=h.hypothesis_id,**spectrum_profile(
+                [dict(peak_id=p.peak_id,mz=p.mz,relative_intensity_pct=p.relative_intensity_pct) for p in card.spectrum.peaks],h.mz))
+                for h in card.precursor_hypotheses
+                if any(f["precursor_hypothesis_id"]==h.hypothesis_id for f in formulas)]
+            if any(p["weak_fragmentation"] for p in profiles):
+                terms += ["弱峰","缺峰","连续丢失"]
+                requested=tuple(dict.fromkeys((*requested,"basic_fragmentation","scaffold_comparison")))
+        retrieved = self.rules.retrieve(stage,terms,card.spectrum.declared_adduct,capabilities,requested_topics=requested)
+        known = {e.evidence_id for e in card.evidence+state.evidence_registry}
+        evidence = tuple(e for e,_ in retrieved if e.evidence_id not in known)
+        for e,_ in retrieved:self._context_evidence[e.evidence_id]=(e,state.current_attempt_id)
+        experience=None
+        if state.policy.memory_read:
+            keywords=[card.spectrum.spectrum_id,str(card.spectrum.precursor_mz),*[f["formula"] for f in formulas[:2]],*terms[-2:]]
+            data,ev=self.runner.call("retrieve_experience",query=" ".join(keywords),keywords=keywords,
+                configuration=self.memory_config,stage=stage.value)
+            experience=ExperienceRetrieval(**data,evidence_refs=(ev.evidence_id,))
+            evidence+=(ev,)
+        payload = dict(fact_card=compact_fact_card(card),
+            precursor_interpretation=hypothesis_context(card,active),
+            spectrum_metadata={"precursor_mz":str(card.spectrum.precursor_mz),
+            "mass_convention":card.spectrum.mass_convention,"mass_field":card.spectrum.mass_field,
+            "declared_adduct":card.spectrum.declared_adduct,"polarity": "positive" if card.spectrum.declared_adduct.endswith("+") else "negative",
+            "polarity_source":"computed_from_declared_adduct_not_independently_confirmed",
+            "collision_energy":card.spectrum.collision_energy_description},
+            formula_candidates=formulas,observed_isotopes=card.isotope_observed.model_dump(mode="json"),
+            missing_fields=[m.model_dump() for m in card.missing_fields],
+            rules=[dict(evidence_id=e.evidence_id,source=e.reference,excerpt=t) for e,t in retrieved],
+            allowed_evidence_ids=sorted(known|{e.evidence_id for e in evidence}),
+            context_manifest=self.rules.last_selection,
+            excluded_families=state.excluded_family_ids,allowed_backtrack_families=state.allowed_backtrack_family_ids)
+        payload["reference_namespaces"]=dict(
+            evidence_refs="只引用allowed_evidence_ids中的完整ID；call-为实际工具，rule-为规则，不可交换前缀",
+            rule_refs="只引用实际规则ID，不引用call-或program_fact:",
+            program_fact="program_fact:是执行状态断言，不是工具/规则证据")
+        payload["formula_review"]=dict(used=state.formula_review_count,
+            remaining=state.policy.max_formula_reviews-state.formula_review_count,
+            requests=[p.model_dump(mode="json") for p in state.formula_review_request],
+            scope="补充分子式只能追加计算；原始输入质量不改写；回溯后重新分析下游")
+        payload["diagnostic_rule_catalog"]=diagnostic_catalog({e.evidence_id:e.reference for e in card.evidence+state.evidence_registry+tuple(e for e,_ in retrieved) if e.kind=="rule"})
+        if experience:payload["experience_retrieval"]=experience.model_dump(mode="json")
+        if state.retrieval_result:
+            payload["library_retrieval"] = state.retrieval_result.model_dump(mode="json")
+        if stage == Stage.FORMULA:
+            payload["predicted_isotopes"] = [p.model_dump(mode="json") for p in card.isotope_predicted]
+        if stage in (Stage.SCAFFOLD,Stage.MODIFICATION):
+            fragments = [f for f in card.fragment_formula_candidates if f.formula_candidate_id in active]
+            computed={r.peak_id for r in card.fragment_computations if r.formula_candidate_id in active and r.status.value!="not_run"}
+            if not card.fragment_computations:computed=set(card.coverage.computed_peak_ids)
+            payload["peaks"] = [dict(peak_id=p.peak_id,mz=str(p.mz),relative_intensity_pct=str(p.relative_intensity_pct))
+                                for p in card.spectrum.peaks if p.peak_id in computed]
+            payload["fragment_formula_candidates"] = [dict(candidate_id=f.candidate_id,formula_candidate_id=f.formula_candidate_id,
+                peak_id=f.peak_id,ion_formula=f.ion_formula,charge=f.charge,ppm_abs=str(f.ppm_abs),
+                search_tolerance_ppm=str(f.search_tolerance_ppm),mass_match_tier=f.mass_match_tier,
+                evidence_refs=f.evidence_refs) for f in fragments]
+            payload["complementary_ions"] = [c.model_dump(mode="json") for c in card.complementary_ions]
+            payload["precursor_losses"] = [dict(observation_id=n.observation_id,to_peak_id=n.to_peak_id,delta_da=str(n.delta_da),
+                match_status=n.match_status.value,matches=[m.formula for m in n.matches],evidence_refs=n.evidence_refs)
+                for n in card.neutral_losses if n.from_peak_id is None]
+        if state.scaffold_assessment and stage != Stage.SCAFFOLD:
+            payload["scaffolds"] = [dict(candidate_id=c.candidate_id,formula_candidate_id=c.formula_candidate_id,
+                family_id=c.family_id,subtype=c.subtype,core_formula=c.core_formula,core_smiles=c.core_smiles or CORE_SMILES.get(c.subtype),
+                applicability=c.applicability,evaluation_checks=[t.model_dump(mode="json") for t in c.evaluation_checks],
+                composition_options=[o.model_dump(mode="json") for o in c.composition_options],
+                peak_assignments=[a.model_dump(mode="json") for a in c.peak_assignments],
+                evidence_refs=c.evidence_refs,
+                analysis=c.analysis.model_dump(mode="json") if c.analysis else None) for c in state.scaffold_assessment.candidates]
+            audit_errors={a.target_id:list(a.annotation_errors) for a in state.scaffold_assessment.peak_audits}
+            for row in payload["scaffolds"]:row["annotation_errors"]=audit_errors.get(row["candidate_id"],[])
+            if stage == Stage.MODIFICATION:
+                relations=state.scaffold_assessment.fragment_relationships
+                scoped_formulas=tuple(dict.fromkeys(c.formula_candidate_id for c in state.scaffold_assessment.candidates))
+                payload["fragment_relationships"] = self._relationship_view(relations,card,scoped_formulas) if relations else None
+                payload["unexplained_strong_peaks"] = {a.target_id:a.unexplained_strong_peak_ids for a in state.scaffold_assessment.peak_audits}
+                payload["modification_catalog"] = {name:dict(net_element_changes=delta,max_count=limit) for name,(delta,limit) in MODIFICATIONS.items()}
+        if state.modification_assessment:
+            payload["modification_branches"]=[b.model_dump(mode="json") for b in state.modification_assessment.branches]
+            payload["modifications"] = [dict(candidate_id=c.candidate_id,scaffold_candidate_id=c.scaffold_candidate_id,
+                core_formula=c.core_formula,core_smiles=c.core_smiles,
+                modifications=[m.model_dump(mode="json") for m in c.modifications],
+                consistency_checks=[t.model_dump(mode="json") for t in c.consistency_checks],
+                position_checks=[t.model_dump(mode="json") for t in c.position_checks],
+                assembly_admission=assembly_admission(c),
+                peak_evidence_limits=[dict(peak_id=r.peak_id,status=r.status,evidence_layers=r.evidence_layers.model_dump(mode="json"))
+                    for r in c.peak_audit.rows if r.assignment] if c.peak_audit else [],
+                analysis=c.analysis.model_dump(mode="json") if c.analysis else None,
+                peak_assignments=[a.model_dump(mode="json") for a in c.peak_assignments]) for c in state.modification_assessment.candidates]
+        if stage==Stage.ASSEMBLY and any(a.stage_id==Stage.ASSEMBLY for a in state.attempt_history):
+            payload["assembly_repair_task"]=assembly_repair_task(state,self.runner.records,payload["allowed_evidence_ids"])
+        if state.attempt_history and state.attempt_history[-1].stage_id == stage:
+            previous=state.attempt_history[-1]
+            feedback=retry_feedback(previous,stage,self.runner.records,allowed_ids=payload["allowed_evidence_ids"])
+            prior_model=next((r for r in reversed(self.client.records) if r.get("attempt_id")==previous.attempt_id),None)
+            if prior_model and prior_model.get("reference_issues"):
+                feedback["reference_issues"]=prior_model["reference_issues"]
+                feedback["reference_repair_candidates"]=prior_model.get("reference_repair_candidates",[])
+            if prior_model and prior_model.get("candidate_issues"):
+                feedback["candidate_issues"]=prior_model["candidate_issues"]
+            if stage==Stage.MODIFICATION and (previous.result or state.modification_assessment):
+                payload["repair_task"]=self._repair_task(state,previous.result or state.modification_assessment)
+            if stage==Stage.ASSEMBLY and state.structure_candidates:
+                payload["accepted_structures"]=[c.model_dump(mode="json",exclude={"analysis"})
+                    for c in state.structure_candidates.candidates if usable_structure(c)]
+                payload["structure_branches"]=[b.model_dump(mode="json") for b in state.structure_candidates.branches]
+            payload["previous_attempt"]=feedback
+        payload.update(extra)
+        return payload,evidence
+
+    @staticmethod
+    def _experience(payload):
+        value=payload.get("experience_retrieval")
+        return ExperienceRetrieval(**value) if value else None
+
+    @staticmethod
+    def _repair_task(state,result):
+        card=state.facts_result.fact_card;peaks={p.peak_id:p for p in card.spectrum.peaks}
+        fragment_map={f.candidate_id:f for f in card.fragment_formula_candidates}
+        scaffolds={c.candidate_id:c for c in state.scaffold_assessment.candidates};targets=[]
+        relations=state.scaffold_assessment.fragment_relationships
+        for c in result.candidates:
+            if usable_modification(c):continue
+            if not c.peak_audit:continue
+            fid=scaffolds[c.scaffold_candidate_id].formula_candidate_id
+            rows=[]
+            repair_peaks=list(c.peak_audit.unexplained_strong_peak_ids)
+            if c.peak_audit.spectrum_profile.get("weak_fragmentation"):
+                weak=sorted((p for p in card.spectrum.peaks if 0<p.relative_intensity_pct<=3
+                    and any(f.formula_candidate_id==fid and f.peak_id==p.peak_id for f in card.fragment_formula_candidates)),
+                    key=lambda p:-p.relative_intensity_pct)
+                repair_peaks=list(dict.fromkeys([*repair_peaks,*(p.peak_id for p in weak[:2])]))
+            for pid in repair_peaks:
+                fragments=[f for f in card.fragment_formula_candidates if f.peak_id==pid and f.formula_candidate_id==fid]
+                incoming=[n for n in card.neutral_losses if n.to_peak_id==pid and n.precursor_hypothesis_id==formula_precursor(card,fid).hypothesis_id]
+                losses=[f for f in relations.formula_loss_candidates if f.formula_candidate_id==fid and f.to_fragment_id in {f.candidate_id for f in fragments}] if relations else []
+                related={f.observation_id for f in losses}
+                incoming.sort(key=lambda n:(n.observation_id not in related,n.from_peak_id is not None,not bool(n.matches),
+                    -(float(peaks[n.from_peak_id].relative_intensity_pct) if n.from_peak_id else 100),float(n.delta_da)))
+                audit_row=next(r for r in c.peak_audit.rows if r.peak_id==pid)
+                rows.append(dict(peak=peaks[pid].model_dump(mode="json"),fragment_candidates=[f.model_dump(mode="json") for f in fragments],
+                    evidence_layers=audit_row.evidence_layers.model_dump(mode="json"),
+                    incoming_losses=[dict(n.model_dump(mode="json"),source_kind="precursor" if n.from_peak_id is None else "fragment",
+                        derived_compositions=[bound_relation(f.model_dump(mode="json"),fragment_map)
+                        for f in losses if f.observation_id==n.observation_id][:4],
+                        source_fragment_candidates=[f.model_dump(mode="json") for f in card.fragment_formula_candidates
+                            if f.peak_id==n.from_peak_id and f.formula_candidate_id==fid])
+                        for n in incoming[:6]]))
+            targets.append(dict(candidate_id=c.candidate_id,scaffold_candidate_id=c.scaffold_candidate_id,
+                formula_candidate_id=fid,unexplained_peaks=rows,annotation_errors=c.peak_audit.annotation_errors,
+                spectrum_profile=c.peak_audit.spectrum_profile,assembly_admission=assembly_admission(c)))
+        return dict(task="仅补充/修正待修复分支，已有通过方案由程序保留；不能把组成差量当机理确证。前体到碎片或碎片间差量可声明explanation_basis=composition_relation、region=unknown并引用loss_candidate_id。from_fragment_id=null且source_kind=precursor表示声明前体，不填写虚构来源ff；fragment_candidate_id仍须填写目标碎片候选ID。程序按声明加合物和母式复核前体，其他加合物保持未验证；不编造规则引用，无关系的离子式匹配仍不通过强峰覆盖",targets=targets,
+            branches=[b.model_dump(mode="json") for b in result.branches if b.status not in ("ready","excluded")],
+            exhausted_if_still_incomplete="预算耗尽仍保留缺口；有可用方案继续S5，没有可用方案进入S6，不默认通过")
+
+    @staticmethod
+    def _relationship_view(relations,card=None,active_formula_ids=()):
+        return relation_view(relations,card,active_formula_ids)
+
+    def _fixed_formula_review(self, state):
+        """One explicit proposal request per review round, including resume.
+
+        A received reply can be reused on a later S2 selection retry. A failed
+        proposal request does not become an unbounded paid request loop.
+        """
+        from .formula_review import review_packet, add_seed_evidence, build_review_pool
+        payload = review_packet(state, self.client.records)
+        # Keep tool invocation order stable on interruption/resume. Subsequent
+        # S2 selection retries reuse the cached tool result and original reply.
+        seed_ev,seed_data=add_seed_evidence(state,self.runner,payload)
+        proposal_payload = payload
+        notes=();choice=None
+        saved = []
+        for row in self.client.records:
+            if row.get("stage") != "S2": continue
+            messages = row.get("request", {}).get("messages", ())
+            if not messages: continue
+            previous = json.loads(messages[-1]["content"])
+            if previous.get("task") == "formula_review" and previous.get("formula_review_round") == state.formula_review_count:
+                saved.append(row)
+        try:
+            if not payload["rules"]:
+                notes=(UnresolvedQuestion(question="复核没有可用的已加载规则片段，不新增模型提案；仍核算已有上游提案",
+                    missing_evidence=("applicable_formula_review_rules",)),)
+            elif saved:
+                record = saved[-1]
+                proposal_payload = json.loads(record["request"]["messages"][-1]["content"])
+                if record.get("status") != "returned" or not record.get("response"):
+                    raise RetryableNodeError("本轮复核请求已失败或未完整返回，不自动重复请求")
+                content = record["response"]
+                if content.startswith("```"):content=content.split("\n",1)[-1].rsplit("```",1)[0]
+                choice = FormulaReviewChoice.model_validate_json(content)
+            else:
+                choice = self.client.request(Stage.FORMULA, FORMULA_RECONSIDERATION, payload, FormulaReviewChoice)
+        except (RetryableNodeError, ValueError) as exc:
+            notes=(UnresolvedQuestion(question="额外分子式复核未取得有效结构化回复，仍处理已预核算种子及上游提案："+str(exc)[:500],
+                missing_evidence=("valid_formula_review_response",)),)
+        known={e.evidence_id for e in state.facts_result.fact_card.evidence+state.evidence_registry}
+        seed_evidence=tuple(e for e in self.runner.evidence if e.evidence_id not in known)
+        accepted,review_records=build_review_pool(state,state.formula_review_request,
+            choice.formula_proposals if choice else (),seed_data,seed_ev,state.evidence_registry+seed_evidence,proposal_payload)
+        if choice:
+            notes+=(UnresolvedQuestion(question="模型提案说明（不代表程序候选池为空，实际覆盖见逐项记录）："+choice.reason,
+                missing_evidence=("independent_precursor_confirmation",)),)
+        if any(r["status"]=="budget_deferred" for r in review_records):
+            notes+=(UnresolvedQuestion(question="统一复核池仍有因预算尚未完成核算的候选，已在review_records逐项登记；不能作为排除",
+                missing_evidence=("formula_review_budget",)),)
+        return accepted,notes,review_records
+
+    def formula(self,state):
+        supplemental = None
+        generated_proposals = None
+        review_notes = ()
+        review_records=[]
+        if state.formula_review_trigger is not None:
+            generated_proposals, review_notes, review_records = self._fixed_formula_review(state)
+            known={e.evidence_id for e in state.facts_result.fact_card.evidence+state.evidence_registry}
+            fresh=tuple(e for e in self.trusted_evidence(state,include_current=True) if e.evidence_id not in known)
+            state = state.validated_update(formula_review_request=generated_proposals,evidence_registry=state.evidence_registry+fresh)
+        if state.formula_review_request:
+            from .formula_review import supplement_formulas
+            supplemental = supplement_formulas(state, self.runner,review_records=review_records)
+            owned = {e.evidence_id for e in supplemental.fact_card.evidence}
+            state = state.attach_formula_supplement(supplemental,
+                evidence_registry=tuple(e for e in state.evidence_registry if e.evidence_id not in owned))
+        card=state.facts_result.fact_card
+        data,ev=self.runner.call("formula_program_checks",formulas=[f.model_dump(mode="json") for f in card.formula_candidates],
+            adduct=card.spectrum.declared_adduct,observed_status=card.isotope_observed.status.value,
+            precursor_mz=str(card.spectrum.precursor_mz),peaks=[p.model_dump(mode="json") for p in card.spectrum.peaks],
+            fragment_support=compact_fact_card(card)["fragment_summary"]["by_formula"],
+            precursor_hypotheses=[h.model_dump(mode="json") for h in card.precursor_hypotheses])
+        payload,rules=self._payload(state,Stage.FORMULA,formula_program_checks=data)
+        missing_proposals=tuple(UnresolvedQuestion(question=f"补充分子式{p.formula}未追加事实卡，具体原因见统一复核记录；继续保留其他项的核算结果，不视为普遍化学否决",
+            missing_evidence=("verified_fragment_support_for_formula_proposal",)) for p in state.formula_review_request
+            if not any(f.origin=="fragment_hypothesis" and f.formula==p.formula and f.precursor_hypothesis_id==p.precursor_hypothesis_id
+                       for f in card.formula_candidates))
+        payload["allowed_evidence_ids"].append(ev.evidence_id)
+        eligible={r["candidate_id"] for r in data["candidates"] if r["eligible"]}
+        payload["eligible_formula_ids"]=[r["candidate_id"] for r in data["candidates"] if r["eligible"]]
+        stop_review = state.formula_review_trigger is not None and not any(
+            f.origin == "fragment_hypothesis" and f.candidate_id in eligible for f in card.formula_candidates)
+        selection_requested=bool(eligible and not stop_review)
+        choice=self.client.request(Stage.FORMULA,STAGE_INSTRUCTIONS[Stage.FORMULA],payload,FormulaChoice) if selection_requested else FormulaChoice(active_formula_ids=())
+        if stop_review:
+            review_notes += (UnresolvedQuestion(question="本轮预算内核算未得到可继续分析的新候选；仍未核算的项单列保留，不能声称全部候选不成立",
+                missing_evidence=("supported_additional_formula",)),)
+        if not set(choice.active_formula_ids)<=eligible:
+            raise RetryableNodeError(f"分子式选择引用了程序检查未通过或不存在的候选：{set(choice.active_formula_ids)-eligible}")
+        checks=tuple(self._check(r["candidate_id"],t["name"],t["status"],t["reason"],ev) for r in data["candidates"] for t in r["checks"])
+        warnings=data["input_consistency"]["warnings"]
+        checks+=tuple(self._check("input_consistency",w["code"],"unknown",w["reason"]+"；"+w["action"],ev) for w in warnings)
+        rejected=tuple(RejectedCandidate(candidate_id=r["candidate_id"],reason="；".join(t["reason"] for t in r["checks"] if t["status"]=="fail"),
+            evidence_refs=(ev.evidence_id,)) for r in data["candidates"] if not r["eligible"])
+        rejected_ids={r.candidate_id for r in rejected}
+        all_ids={f.candidate_id for f in card.formula_candidates}
+        model_rejected={r.candidate_id:r for r in choice.rejected}
+        if not set(model_rejected)<=all_ids or set(model_rejected)&set(choice.active_formula_ids):
+            raise RetryableNodeError("分子式排除记录引用不存在或同时被保留的候选")
+        records=[]
+        formula_analysis={a.target_id:a for a in choice.analysis if a.target_kind=="formula"}
+        for f in card.formula_candidates:
+            if f.candidate_id in choice.active_formula_ids:
+                analysis=formula_analysis.get(f.candidate_id)
+                supports=tuple(s for s in analysis.supports if s.evidence_refs) if analysis else ()
+                disposition="retained"
+                reason="；".join(s.text for s in supports) if supports else "模型选择继续分析，但未记录具体保留理由"
+                refs=tuple(dict.fromkeys(ref for s in supports for ref in s.evidence_refs))
+            elif f.candidate_id in rejected_ids:
+                r=next(r for r in rejected if r.candidate_id==f.candidate_id)
+                disposition,reason,refs="program_rejected",r.reason,r.evidence_refs
+            elif f.candidate_id in model_rejected:
+                r=model_rejected[f.candidate_id]
+                disposition,reason,refs="model_rejected",r.reason,r.evidence_refs
+            else:
+                disposition,reason,refs="not_selected",("模型本轮未选中，未记录具体取舍理由；不作化学否决" if selection_requested else
+                    "本轮未执行模型选择；未得到可继续分析的复核新候选，既有候选未再次选择，不作化学否决"),()
+            records.append(FormulaSelection(candidate_id=f.candidate_id,disposition=disposition,reason=reason,evidence_refs=refs))
+        for row in review_records:
+            cid=row.get("fact_card_candidate_id")
+            if cid:
+                row["program_eligible"]=cid in eligible
+                row["selected_by_s2"]=cid in choice.active_formula_ids
+        return NodeOutput(FormulaAssessment(attempt_id=state.current_attempt_id,status="partial",active_formula_ids=choice.active_formula_ids,
+            analysis=choice.analysis,selection_records=tuple(records),review_records=tuple(FormulaReviewRecord(**r) for r in review_records),
+            experience_retrieval=self._experience(payload),
+            checks=checks,rejected=rejected+tuple(r for r in choice.rejected if r.candidate_id not in rejected_ids),
+            unresolved=choice.unresolved+review_notes+missing_proposals+tuple(UnresolvedQuestion(question=w["reason"]+"；"+w["action"],
+                missing_evidence=("verified_precursor_and_mass_convention",)) for w in warnings),
+            rule_refs=tuple(r["evidence_id"] for r in payload["rules"])),rules+(ev,),supplemental_facts=supplemental,
+            reviewed_formula_proposals=generated_proposals)
+
+    def retrieval(self,state):
+        card=state.facts_result.fact_card
+        active=set(state.formula_assessment.active_formula_ids)
+        searches=[];evidence=[]
+        for h in card.precursor_hypotheses:
+            formulas=[f for f in card.formula_candidates if f.candidate_id in active and f.precursor_hypothesis_id==h.hypothesis_id]
+            if not formulas:continue
+            data,ev=self.runner.call("search_spectral_library",precursor_mz=str(h.mz),adduct=h.adduct,
+                peaks=[(str(p.mz),str(p.relative_intensity_pct)) for p in card.spectrum.peaks],
+                formulas=[f.formula for f in formulas],sources=library.library_sources())
+            data={**data,"matches":[dict(m,precursor_hypothesis_id=h.hypothesis_id) for m in data["matches"]]}
+            searches.append(HypothesisLibrarySearch(precursor_hypothesis_id=h.hypothesis_id,query_precursor_mz=h.mz,
+                formula_candidate_ids=tuple(f.candidate_id for f in formulas),search=LibrarySearch(**data),evidence_refs=(ev.evidence_id,)))
+            evidence.append(ev)
+        if not searches:raise RetryableNodeError("活动分子式未绑定可检索的前体假设")
+        combined=searches[0].search.model_dump()
+        source_map={}
+        for s in searches:
+            for source in s.search.sources:
+                key=(source.path,source.sha256)
+                if key not in source_map or source.status=="available":source_map[key]=source
+        matches=tuple(m for s in searches for m in s.search.matches)
+        statuses={s.search.status for s in searches}
+        status="matched" if matches else "partial" if "partial" in statuses or len(statuses)>1 else searches[0].search.status
+        combined.update(matches=matches,sources=tuple(source_map.values()),status=status,incomplete=any(s.search.incomplete for s in searches) or len(statuses)>1,
+            limitations=tuple(dict.fromkeys(v for s in searches for v in s.search.limitations))+(
+                "按活动分子式绑定的前体假设分别检索；逐假设来源与查询质量见hypothesis_searches；匹配不确认质量字段含义",))
+        return NodeOutput(RetrievalResult(attempt_id=state.current_attempt_id,status="completed",
+            query_input_hash=state.input_hash,search=LibrarySearch(**combined),hypothesis_searches=tuple(searches),
+            evidence_refs=tuple(e.evidence_id for e in evidence)),tuple(evidence))
+
+    def _audit(self,state,target_id,formula_id,assignments,paths,extra_rules,formula_losses=(),strict=True,core_subtype=None):
+        card=state.facts_result.fact_card
+        hypothesis=formula_precursor(card,formula_id)
+        computed=[c.peak_id for c in card.fragment_computations if c.formula_candidate_id==formula_id and c.status.value!="not_run"]
+        rule_ids={e.evidence_id for e in state.evidence_registry+extra_rules if e.kind=="rule"}
+        data,ev=self.runner.call("peak_assignment_audit",peaks=[p.model_dump(mode="json") for p in card.spectrum.peaks],
+            precursor_mz=str(hypothesis.mz),computed_peak_ids=computed,
+            fragments=[f.model_dump(mode="json") for f in card.fragment_formula_candidates],paths=[p.model_dump(mode="json") for p in paths],
+            assignments=[a.model_dump(mode="json") for a in assignments],formula_candidate_id=formula_id,allowed_rule_ids=sorted(rule_ids),
+            formula_losses=[f.model_dump(mode="json") for f in formula_losses],
+            loss_observations=[n.model_dump(mode="json") for n in card.neutral_losses],core_subtype=core_subtype,
+            adduct=card.spectrum.declared_adduct,
+            formulas=[f.model_dump(mode="json") for f in card.formula_candidates if f.candidate_id==formula_id],
+            precursor_hypotheses=[h.model_dump(mode="json") for h in card.precursor_hypotheses],
+            rule_sources={e.evidence_id:e.reference for e in state.evidence_registry+extra_rules if e.kind=="rule"})
+        if strict and data["invalid_assignments"]:
+            raise RetryableNodeError("峰归属引用无效："+"；".join(data["invalid_assignments"][:6]))
+        return PeakAudit(target_id=target_id,rows=tuple(data["rows"]),unexplained_strong_peak_ids=tuple(data["unexplained_strong_peak_ids"]),
+                          spectrum_profile=data["spectrum_profile"],missing_peak_applicability=data["missing_peak_applicability"],
+                          evidence_refs=(ev.evidence_id,),annotation_errors=tuple(data["invalid_assignments"])),ev
+
+    def scaffold(self,state):
+        card=state.facts_result.fact_card
+        formulas=[f.model_dump(mode="json") for f in card.formula_candidates if f.candidate_id in state.formula_assessment.active_formula_ids]
+        if card.formula_loss_search is None or card.basic_peak_relationships is None:
+            raise RetryableNodeError("事实卡缺少S1元素差量与基础峰关系记录；请用当前代码新建运行，不在S3补算旧卡")
+        active=set(state.formula_assessment.active_formula_ids)
+        loss_data=dict(rows=[f.model_dump(mode="json") for f in card.formula_loss_candidates if f.formula_candidate_id in active])
+        loss_refs=card.formula_loss_search.evidence_refs
+        basic_refs=card.basic_peak_relationships.evidence_refs
+        screen,screen_ev=self.runner.call("scaffold_screen",formulas=formulas,peaks=[dict(peak_id=p.peak_id,mz=str(p.mz),intensity=str(p.relative_intensity_pct))
+            for p in card.spectrum.peaks],adduct=card.spectrum.declared_adduct,formula_losses=loss_data["rows"])
+        data,path_ev=self.runner.call("fragment_relationships",
+            peak_intensities={p.peak_id:float(p.relative_intensity_pct) for p in card.spectrum.peaks},formula_losses=loss_data["rows"],
+            basic_relationships=card.basic_peak_relationships.model_dump(mode="json"))
+        relations=FragmentRelationships(**data,formula_loss_candidates=loss_data["rows"],
+            evidence_refs=tuple(dict.fromkeys((path_ev.evidence_id,*loss_refs,*basic_refs))))
+        evidence_summary=[]
+        fragment_map={f.candidate_id:f for f in card.fragment_formula_candidates}
+        peak_map={p.peak_id:p for p in card.spectrum.peaks}
+        for formula in formulas:
+            direct=[r for r in loss_data["rows"] if r["formula_candidate_id"]==formula["candidate_id"] and r["from_fragment_id"] is None]
+            # Balanced per-formula view; one formula's abundant alternative ion
+            # formulas must not crowd out another formula's direct losses.
+            direct.sort(key=lambda r:(-float(peak_map[fragment_map[r["to_fragment_id"]].peak_id].mz),r["error_mda"]))
+            evidence_summary.append(dict(formula_candidate_id=formula["candidate_id"],
+                template_support=[dict(subtype=r["subtype"],direct_unit_loss_matches=r["direct_unit_loss_matches"]) for r in screen["rows"] if r["formula_candidate_id"]==formula["candidate_id"]],
+                precursor_products=[dict(**r,to_peak_id=fragment_map[r["to_fragment_id"]].peak_id,
+                    product_ion_formula=fragment_map[r["to_fragment_id"]].ion_formula) for r in direct[:16]],
+                total_direct_loss_candidates=len(direct),evidence_refs=[screen_ev.evidence_id,*loss_refs,*basic_refs,path_ev.evidence_id]))
+        payload,rules=self._payload(state,Stage.SCAFFOLD,scaffold_screen=screen,
+            fragment_relationships=self._relationship_view(relations,card,state.formula_assessment.active_formula_ids),
+            candidate_evidence_comparison=evidence_summary)
+        # Keep the complete screen in tool_calls; the model needs candidate options
+        # and selected diagnostics, not duplicate rows for every reference compound.
+        payload["scaffold_screen"]=dict(screen,rows=[dict(row,diagnostic_hits=row["diagnostic_hits"][:6],
+            intensity_ratios=row["intensity_ratios"][:3],contrasting_channels=row["contrasting_channels"][:3],
+            missing_peak_applicability=dict(row["missing_peak_applicability"],rows=row["missing_peak_applicability"]["rows"][:2]))
+            for row in screen["rows"]])
+        payload["allowed_evidence_ids"] += [screen_ev.evidence_id,path_ev.evidence_id]
+        choice=self.client.request(Stage.SCAFFOLD,STAGE_INSTRUCTIONS[Stage.SCAFFOLD],payload,ScaffoldChoice)
+        candidates,audits,added,rejected=[],[],list(rules)+[screen_ev,path_ev],[]
+        for c in choice.candidates:
+            if c.formula_candidate_id not in state.formula_assessment.active_formula_ids:
+                rejected.append(RejectedCandidate(candidate_id=c.candidate_id,reason="提案引用未激活分子式；未作为家族反证",evidence_refs=(screen_ev.evidence_id,)))
+                continue
+            evaluation,ev=self.runner.call("evaluate_scaffold",candidate=c.model_dump(mode="json"),screen=screen)
+            checks=tuple(self._check(c.candidate_id,t["name"],t["status"],t["reason"],ev) for t in evaluation["checks"])
+            audit,audit_ev=self._audit(state,c.candidate_id,c.formula_candidate_id,c.peak_assignments,relations.paths,rules,relations.formula_loss_candidates,strict=False,core_subtype=c.subtype)
+            accepted=tuple(row.assignment for row in audit.rows if row.assignment)
+            candidates.append(ScaffoldCandidate(**c.model_dump(exclude={"peak_assignments","core_formula","core_smiles"}),peak_assignments=accepted,
+                core_formula=evaluation.get("core_formula"),core_smiles=evaluation.get("core_smiles"),
+                tool_verdict=evaluation["tool_verdict"],applicability=evaluation["applicability"],
+                applicability_checks=tuple(t for t in checks if t.check_id.endswith(":template_applicability")),evaluation_checks=checks,
+                composition_options=tuple(CoreComposition(**o) for o in evaluation["composition_options"])))
+            audits.append(audit);added.extend((ev,audit_ev))
+        # A retry may return only repaired candidates. Keep previously accepted
+        # hypotheses and their annotations, with their original evidence links.
+        previous=state.attempt_history[-1] if state.attempt_history and state.attempt_history[-1].stage_id==Stage.SCAFFOLD else None
+        if previous and previous.result:
+            present={c.candidate_id for c in candidates}
+            for c in previous.result.candidates:
+                if c.candidate_id not in present and not any(t.status=="fail" for t in c.evaluation_checks):
+                    candidates.append(c)
+                    audits.extend(a for a in previous.result.peak_audits if a.target_id==c.candidate_id)
+        omitted=[]
+        if len(candidates)>3:
+            prior_ids=[c.candidate_id for c in previous.result.candidates] if previous and previous.result else []
+            preferred={cid:i for i,cid in enumerate(prior_ids)}
+            ordered=sorted(candidates,key=lambda c:preferred.get(c.candidate_id,len(preferred)))
+            kept={c.candidate_id for c in ordered[:3]}
+            omitted=[c.candidate_id for c in candidates if c.candidate_id not in kept]
+            candidates=[c for c in candidates if c.candidate_id in kept]
+            audits=[a for a in audits if a.target_id in kept]
+        unresolved=choice.unresolved+tuple(UnresolvedQuestion(question="母核"+a.target_id+"峰归属需修复："+"；".join(a.annotation_errors[:5]),
+            missing_evidence=("valid_peak_assignment_rule_and_channel",)) for a in audits if a.annotation_errors)
+        represented={c.formula_candidate_id for c in candidates}
+        if omitted:unresolved+=(UnresolvedQuestion(question="S3重试合并后超出3个候选预算，未继续的提案："+
+            ",".join(omitted)+"；只表示预算省略，不构成化学否决，原提案保留在model_calls",missing_evidence=("scaffold_candidate_budget",)),)
+        unresolved+=tuple(UnresolvedQuestion(question=f"分子式{f['candidate_id']}尚无母核提案；模板覆盖和最多3个提案的预算不构成化学排除",
+            missing_evidence=("scaffold_hypothesis_review",)) for f in formulas if f["candidate_id"] not in represented)
+        invalid=[c for c in candidates if any(t.status=="fail" for t in c.evaluation_checks)]
+        number=state.cycle_attempts(Stage.SCAFFOLD)
+        repair=bool(invalid) and number<1+state.policy.max_retries_per_stage
+        if invalid:
+            unresolved+=tuple(UnresolvedQuestion(question=f"母核{c.candidate_id}定义提案待修复；不否决其类别分析："+
+                "；".join(t.reason for t in c.evaluation_checks if t.status=="fail"),
+                missing_evidence=("consistent_core_definition",)) for c in invalid)
+        errors=(WorkflowError(error_type="ScaffoldDefinitionError",message="母核定义或ID不一致："+
+            ",".join(c.candidate_id for c in invalid)+"；按previous_attempt定向修复，已登记母核只选subtype，保留已有分析",retryable=True),) if repair else ()
+        return NodeOutput(ScaffoldAssessment(attempt_id=state.current_attempt_id,status="failed" if repair else "partial",
+            candidates=tuple(candidates),errors=errors,formula_proposals=choice.formula_proposals,
+            experience_retrieval=self._experience(payload),requested_rule_topics=choice.requested_rule_topics,
+            alternative_family_ids=choice.alternative_family_ids,rejected=tuple(rejected),unresolved=unresolved,fragment_relationships=relations,
+            peak_audits=tuple(audits),template_coverage=tuple(TemplateCoverage(**r,evidence_refs=(screen_ev.evidence_id,)) for r in screen["template_coverage"]),
+            rule_refs=tuple(r["evidence_id"] for r in payload["rules"])),tuple(added))
+
+    def modification(self,state):
+        payload,rules=self._payload(state,Stage.MODIFICATION)
+        scaffolds={c.candidate_id:c for c in state.scaffold_assessment.candidates}
+        card=state.facts_result.fact_card
+        known=card.evidence+state.evidence_registry+rules
+        family_data,family_ev=self.runner.call("family_review_check",input_hash=state.input_hash,
+            active_formula_ids=list(state.formula_assessment.active_formula_ids),
+            scaffolds=[dict(candidate_id=c.candidate_id,family_id=c.family_id) for c in scaffolds.values()],
+            peak_ids=[p.peak_id for p in card.spectrum.peaks],evidence_ids=[e.evidence_id for e in known if e.kind=="tool"],
+            rule_ids=[e.evidence_id for e in known if e.kind=="rule" and e.reference.startswith("skills/")],
+            reviews=self.family_reviews.model_dump(mode="json"))
+        family_checks=tuple(self._check(r["scaffold_candidate_id"],"family_review",r["status"],r["reason"],family_ev,"family")
+            for r in family_data["rows"])
+        vetoes={c.target_id:c for c in family_checks if c.status=="fail"}
+        veto_candidates=[ModificationCandidate(candidate_id="family-veto-"+sid,scaffold_candidate_id=sid,
+            consistency_checks=(CheckResult(**dict(c.model_dump(),target_id="family-veto-"+sid,check_id="family-veto-"+sid+":family_review")),),
+            evidence_refs=(family_ev.evidence_id,)) for sid,c in vetoes.items()]
+        payload["scaffolds"]=[c for c in payload["scaffolds"] if c["candidate_id"] not in vetoes]
+        payload["family_review_checks"]=family_data
+        payload["allowed_evidence_ids"].append(family_ev.evidence_id)
+        if not payload["scaffolds"]:
+            return NodeOutput(ModificationAssessment(attempt_id=state.current_attempt_id,status="partial",
+                candidates=tuple(veto_candidates),family_checks=family_checks,experience_retrieval=self._experience(payload)),rules+(family_ev,))
+        choice,schema_issues=self._candidate_choice(state,Stage.MODIFICATION,payload,ModificationChoice,ModificationProposal)
+        allowed_rules={e.evidence_id for e in known if e.kind=="rule"}
+        issues=[];reference_repair_candidates=[];reference_rejected=[];proposal_issues=list(schema_issues)
+        def reject_proposal(c,message):
+            proposal_issues.append(dict(candidate_id=c.candidate_id,scaffold_candidate_id=c.scaffold_candidate_id,
+                reason=message,proposal=c.model_dump(mode="json")))
+            reference_rejected.append(RejectedCandidate(candidate_id=c.candidate_id,reason="提案待修复，非化学否决："+message))
+        formulas={f.candidate_id:f for f in state.facts_result.fact_card.formula_candidates}
+        candidates,added=list(veto_candidates),list(rules)+[family_ev]
+        relations=state.scaffold_assessment.fragment_relationships
+        seen_proposals=set()
+        for c in choice.candidates:
+            if c.candidate_id in seen_proposals:
+                reject_proposal(c,"修饰候选ID重复，须使用唯一ID");continue
+            seen_proposals.add(c.candidate_id)
+            invalid=reference_issues(c.model_dump(mode="json"),payload["allowed_evidence_ids"],allowed_rules)
+            if invalid:
+                issues.extend(dict(candidate_id=c.candidate_id,**i) for i in invalid)
+                reference_repair_candidates.append(c.model_dump(mode="json"))
+                reference_rejected.append(RejectedCandidate(candidate_id=c.candidate_id,
+                    reason="提案引用待修复，非化学否决："+"；".join(i["field_path"]+"="+i["reference_id"] for i in invalid)))
+                continue
+            sc=scaffolds.get(c.scaffold_candidate_id)
+            if sc is None:
+                reject_proposal(c,"修饰引用了不存在的母核候选");continue
+            if sc.candidate_id in vetoes:
+                reject_proposal(c,"修饰引用了已由人工反证否决的母核家族");continue
+            if c.analysis and (c.analysis.target_id!=c.candidate_id or c.analysis.target_kind!="modification"):
+                reject_proposal(c,"analysis须对应当前修饰候选自身ID与类型");continue
+            if c.analysis and any(count_label_conflict(t.text) for t in c.analysis.supports+c.analysis.cautions):
+                reject_proposal(c,"修饰分析中甲氧基中文数量与英文名称矛盾；按程序组合修正，例如六甲氧基不是heptamethoxy");continue
+            # Chemical unit deltas belong to the fixed catalog. Retain the raw
+            # model reply in model_calls, but never multiply model-written total
+            # changes by count a second time.
+            normalized=[]
+            for m in c.modifications:
+                name=MOD_ALIASES.get(m.name,m.name)
+                if name in MODIFICATIONS:
+                    normalized.append(Modification.model_validate({**m.model_dump(),"name":name,
+                        "element_deltas":[dict(element=e,count=n) for e,n in MODIFICATIONS[name][0].items()]}))
+                else:normalized.append(m)
+            if tuple(normalized)!=c.modifications:
+                self.client.records[-1].setdefault("program_normalized_modification_units",[]).append(c.candidate_id)
+                self.client.persist()
+                c=c.model_copy(update={"modifications":tuple(normalized)})
+            if c.composition_option_id:
+                option=next((o for o in sc.composition_options if o.option_id==c.composition_option_id),None)
+                if option is None:
+                    reject_proposal(c,"composition_option_id不属于所选母核；复制提供的comp-方案ID");continue
+                if c.core_formula and c.core_formula!=option.core_formula:
+                    reject_proposal(c,"core_formula与composition_option_id冲突；只选择方案ID，不重写组成");continue
+                if c.modifications and [(m.name,m.count,m.element_deltas) for m in c.modifications] != [(m.name,m.count,m.element_deltas) for m in option.modifications]:
+                    reject_proposal(c,"modifications与所选程序方案冲突；只选择方案ID，位置另填position_hypotheses");continue
+                positions={p.modification_name:p for p in c.position_hypotheses}
+                if len(positions)!=len(c.position_hypotheses) or not set(positions)<={m.name for m in option.modifications}:
+                    reject_proposal(c,"位置假设引用了重复或方案中不存在的修饰");continue
+                mods=tuple(Modification(**dict(m.model_dump(),position_candidates=positions[m.name].position_candidates,
+                    evidence_refs=positions[m.name].evidence_refs)) if m.name in positions else m for m in option.modifications)
+                c=ModificationProposal(**dict(c.model_dump(exclude={"core_formula","modifications"}),core_formula=option.core_formula,modifications=mods))
+            elif c.core_formula is None and sc.composition_options:
+                reject_proposal(c,"登记路径选择composition_option_id；模板外路径须使用已核对的core_formula并显式填写modifications");continue
+            checked_generic=any(t.check_id==sc.candidate_id+":generic_core_definition" and t.status=="pass" for t in sc.evaluation_checks)
+            generic=not sc.composition_options
+            if checked_generic and c.core_formula!=sc.core_formula:
+                reject_proposal(c,"模板外修饰不能改变S3已核对的母核分子式");continue
+            generic_smiles=c.core_smiles or sc.core_smiles
+            target=formulas[sc.formula_candidate_id].formula
+            plan,ev=self.runner.call("modification_plan_check",core_formula=c.core_formula,
+                modifications=[m.model_dump(mode="json") for m in c.modifications],target_formula=target,
+                allowed_core_formulas=sorted({o.core_formula for o in sc.composition_options}),
+                allowed_compositions=[o.model_dump(mode="json") for o in sc.composition_options],
+                validated_core_smiles=generic_smiles,core_subtype=sc.subtype,family_id=sc.family_id,
+                inherited_core_formula=sc.core_formula,inherited_core_smiles=sc.core_smiles)
+            if checked_generic and plan["generic_core_definition"].get("core_smiles",sc.core_smiles)!=sc.core_smiles:
+                reject_proposal(c,"不能在修饰阶段替换已核对的母核拓扑；沿用S3定义");continue
+            assignments={a.peak_id:a for a in sc.peak_assignments}
+            if state.attempt_history and state.attempt_history[-1].stage_id==Stage.MODIFICATION and state.attempt_history[-1].result:
+                prior=next((m for m in state.attempt_history[-1].result.candidates if m.candidate_id==c.candidate_id
+                    and m.scaffold_candidate_id==c.scaffold_candidate_id and m.core_formula==c.core_formula
+                    and [(t.name,t.count,t.element_deltas) for t in m.modifications]==[(t.name,t.count,t.element_deltas) for t in c.modifications]),None)
+                if prior:assignments.update({a.peak_id:a for a in prior.peak_assignments})
+            assignments.update({a.peak_id:a for a in c.peak_assignments})
+            audit,audit_ev=self._audit(state,c.candidate_id,sc.formula_candidate_id,tuple(assignments.values()),relations.paths if relations else (),rules,
+                relations.formula_loss_candidates if relations else (),strict=False,core_subtype=sc.subtype)
+            assignments={row.peak_id:row.assignment for row in audit.rows if row.assignment}
+            identity=plan["modification_checks"]
+            identity_status="fail" if any(t["status"]=="fail" for t in identity) else "unknown" if any(t["status"]=="unknown" for t in identity) else "pass"
+            definition=plan["generic_core_definition"]
+            core_status="pass" if plan["core_supported"] else "unknown" if generic and definition["status"]!="fail" else "fail"
+            checks=(self._check(c.candidate_id,"core_definition",core_status,
+                        f"core={c.core_formula}; registered cores={sorted({o.core_formula for o in sc.composition_options})}; generic={plan['generic_core_definition']['status']}",ev,"proposal"),
+                    self._check(c.candidate_id,"balance","unknown" if plan["matches"] is None else "pass" if plan["matches"] else "fail",
+                        f"computed={plan['computed_formula']}; target={target}",ev,"proposal"),
+                    self._check(c.candidate_id,"modification_identity",identity_status,json.dumps(identity,ensure_ascii=False),ev,"proposal"),
+                    self._check(c.candidate_id,"registered_composition","pass" if plan["registered_plan"] else "unknown",
+                        "核对是否属于已登记的有限组分组合；未列入不默认通过，也不作为家族反证",ev),
+                    self._check(c.candidate_id,"parent_core_binding",plan["parent_core_binding"]["status"],
+                        plan["parent_core_binding"]["reason"],ev,"proposal"),
+                    self._check(c.candidate_id,"strong_peak_audit","unknown" if audit.unexplained_strong_peak_ids else "pass",
+                        "未解释强峰："+(",".join(audit.unexplained_strong_peak_ids) or "无；组成关系与规则假设分层记录，机制及位置未确证"),audit_ev))
+            if generic:
+                checks+=(self._check(c.candidate_id,"generic_core_definition",definition["status"],definition["reason"],ev,"proposal"),)
+            positions=tuple(self._check(c.candidate_id,f"position-{i}","unknown",
+                f"{m.name}：位置候选={list(m.position_candidates)}；环侧归属是线索，尚无独立位点验证器，不能写成确证",audit_ev)
+                for i,m in enumerate(c.modifications))
+            candidates.append(ModificationCandidate(**c.model_dump(exclude={"peak_assignments","position_hypotheses","core_smiles"}),
+                core_smiles=definition.get("core_smiles") if generic else sc.core_smiles,
+                peak_assignments=tuple(assignments.values()),
+                peak_audit=audit,stereo_status="ambiguous",consistency_checks=checks,position_checks=positions))
+            added.extend((ev,audit_ev))
+        unresolved=choice.unresolved
+        # Preserve successful candidates when a retry only repairs another
+        # proposal, or when an unvalidated revision reuses the same ID.
+        if state.modification_assessment:
+            for prior in state.modification_assessment.candidates:
+                if prior.scaffold_candidate_id in vetoes:continue
+                revised=next((c for c in candidates if c.candidate_id==prior.candidate_id),None)
+                if revised is None:
+                    candidates.append(prior)
+                    if usable_modification(prior) and any(r.candidate_id==prior.candidate_id for r in reference_rejected):
+                        unresolved+=(UnresolvedQuestion(question=prior.candidate_id+"修订未通过，保留此前已核对版本",missing_evidence=("valid_revision",)),)
+                elif usable_modification(prior) and not usable_modification(revised):
+                    candidates=[prior if c.candidate_id==prior.candidate_id else c for c in candidates]
+                    unresolved+=(UnresolvedQuestion(question=f"{prior.candidate_id}本轮修订未通过，保留此前已核对版本；修订和工具检查见日志",
+                        missing_evidence=("valid_revision",)),)
+        if len(candidates)>5:
+            prior_ids={c.candidate_id for c in state.modification_assessment.candidates} if state.modification_assessment else set()
+            ordered=sorted(candidates,key=lambda c:(not usable_modification(c),c.candidate_id not in prior_ids))
+            omitted=ordered[5:];candidates=ordered[:5]
+            unresolved+=(UnresolvedQuestion(question="S4候选预算省略："+",".join(c.candidate_id for c in omitted)+"；非化学否决",
+                missing_evidence=("modification_candidate_budget",)),)
+        if issues:
+            self.client.records[-1]["reference_issues"]=issues
+            self.client.records[-1]["reference_repair_candidates"]=reference_repair_candidates
+            self.client.persist()
+            retained={c.candidate_id for c in candidates if usable_modification(c)}
+            revised_invalid=[r for r in reference_rejected if r.candidate_id in retained]
+            reference_rejected=[r for r in reference_rejected if r.candidate_id not in retained]
+            unresolved+=tuple(UnresolvedQuestion(question=r.candidate_id+"的新提案引用待修复；保留此前已核对版本，非化学否决",
+                missing_evidence=("valid_reference_revision",)) for r in revised_invalid)
+        if proposal_issues:
+            self.client.records[-1]["candidate_issues"]=proposal_issues;self.client.persist()
+        passed=any(usable_modification(c) for c in candidates)
+        proposal_errors=not passed and any(t.status=="fail" and t.failure_scope=="proposal" for c in candidates for t in c.consistency_checks)
+        annotation_errors=not passed and any(c.peak_audit and c.peak_audit.annotation_errors for c in candidates)
+        missing_definition=any(t.check_id.endswith(":generic_core_definition") and t.status=="unknown"
+                                             for c in candidates for t in c.consistency_checks)
+        incomplete=any(c.peak_audit and (c.peak_audit.unexplained_strong_peak_ids or c.peak_audit.annotation_errors)
+            for c in candidates if not usable_modification(c))
+        number=state.cycle_attempts(Stage.MODIFICATION)
+        can_retry=number<1+state.policy.max_retries_per_stage
+        context_requested=bool(set(choice.requested_rule_topics)-set(payload["context_manifest"].get("requested_topics",())))
+        branches=[]
+        for sc in scaffolds.values():
+            plans=[c for c in candidates if c.scaffold_candidate_id==sc.candidate_id]
+            ready=[c for c in plans if usable_modification(c)]
+            status="excluded" if sc.candidate_id in vetoes else "ready" if ready else "pending" if plans else "not_proposed"
+            branches.append(CandidateBranch(target_id=sc.candidate_id,status=status if can_retry or status in ("ready","excluded") else "budget_exhausted",
+                generated_candidate_ids=tuple(c.candidate_id for c in ready),
+                missing_peak_ids=tuple(dict.fromkeys(p for c in plans if c.peak_audit for p in c.peak_audit.unexplained_strong_peak_ids)),
+                reason="人工家族反证已登记" if status=="excluded" else
+                    "可生成待验证结构；未解释强峰保留为风险" if ready and any(c.peak_audit and c.peak_audit.unexplained_strong_peak_ids for c in ready) else
+                    "已有可用修饰方案" if ready else
+                    "该母核尚无可用方案；仅定向补齐本分支，不将缺口视为化学否决"))
+        pending=any(b.status not in ("ready","excluded") for b in branches)
+        if not can_retry:
+            pending_ids=[c.candidate_id for c in candidates if not usable_modification(c) and c.scaffold_candidate_id not in vetoes]
+            if pending_ids:unresolved+=(UnresolvedQuestion(question="S4补分析预算耗尽，未通过方案："+",".join(pending_ids)+"；非化学否决",missing_evidence=("branch_repair_budget",)),)
+        repair=modification_repair_needed(passed=passed,incomplete=incomplete,context_requested=context_requested,
+            missing_definition=missing_definition,reference_errors=bool(issues),can_retry=can_retry,
+            branch_errors=pending or bool(proposal_issues))
+        if context_requested and passed:
+            unresolved+=(UnresolvedQuestion(question="已有方案通过；补充规则请求不阻断结构组装，尚未分析的规则与其他候选仍待补证",
+                missing_evidence=choice.requested_rule_topics),)
+        for c in candidates:
+            if usable_modification(c) and c.peak_audit and c.peak_audit.unexplained_strong_peak_ids:
+                unresolved+=(UnresolvedQuestion(question=c.candidate_id+"允许生成待验证结构，仍有未解释强峰："+
+                    ",".join(c.peak_audit.unexplained_strong_peak_ids)+"；不表示全部峰或机制已验证",
+                    missing_evidence=("complete_peak_explanation",)),)
+        if issues:
+            errors=(WorkflowError(error_type="ReferenceValidationError",message=json.dumps(issues,ensure_ascii=False),retryable=can_retry),)
+        elif proposal_issues and repair:
+            errors=(WorkflowError(error_type="ModificationProposalError",message=json.dumps(proposal_issues,ensure_ascii=False),retryable=True),)
+        elif proposal_errors:
+            errors=(WorkflowError(error_type="ModificationProposalError",message="母核/修饰提案不满足登记条件或元素平衡；按具体工具输出修正，不排除家族",retryable=True),)
+        elif annotation_errors:
+            errors=(WorkflowError(error_type="PeakAnnotationError",message="峰归属的引用、通道或规则适用性未通过审计；逐项修复annotation_errors，不据此声称元素平衡失败或排除家族",retryable=can_retry),)
+        elif repair:
+            errors=(WorkflowError(error_type="CoreDefinitionIncomplete" if missing_definition else "PeakAnalysisIncomplete",
+                message="补齐当前母核core_formula与core_smiles并核对上游身份；缺定义不是化学否决" if missing_definition else
+                "仍有未解释强峰或请求补充规则；按repair_task执行一次定向补分析，不改变家族裁决",retryable=True),)
+        else:errors=()
+        return NodeOutput(ModificationAssessment(attempt_id=state.current_attempt_id,status="failed" if proposal_errors or annotation_errors or repair else "partial",
+            candidates=tuple(candidates),family_checks=family_checks,unresolved=unresolved,errors=errors,rejected=tuple(reference_rejected),formula_proposals=choice.formula_proposals,
+            experience_retrieval=self._experience(payload),requested_rule_topics=choice.requested_rule_topics,branches=tuple(branches)),tuple(added))
+
+    def assembly(self,state):
+        if importlib.util.find_spec("rdkit") is None:
+            return StructureCandidates(attempt_id=state.current_attempt_id,status="failed",errors=(WorkflowError(
+                error_type="CapabilityUnavailable",message="RDKit未安装，不能验证结构合法性"),))
+        scope=branch_scope(state)
+        target_ids=set(scope["target_ids"])
+        closed_ids=set(scope["completed_ids"])
+        if (not target_ids or not scope["remaining_candidate_slots"]) and state.structure_candidates:
+            saved=tuple(c for c in state.structure_candidates.candidates if c.candidate_id in scope["retained_candidate_ids"])
+            return StructureCandidates(attempt_id=state.current_attempt_id,status="partial",candidates=saved,
+                unresolved=state.structure_candidates.unresolved,
+                branches=tuple(CandidateBranch(target_id=m.candidate_id,target_kind="modification",
+                    status="ready" if m.candidate_id in closed_ids else "budget_exhausted",
+                    generated_candidate_ids=tuple(c.candidate_id for c in saved if c.modification_candidate_id==m.candidate_id),
+                    reason="继承已通过候选，无需重复生成" if m.candidate_id in closed_ids else "总结构候选容量已满，未继续生成；非化学排除")
+                    for m in state.modification_assessment.candidates if usable_modification(m)))
+        if not target_ids:
+            return StructureCandidates(attempt_id=state.current_attempt_id,status="failed",errors=(WorkflowError(
+                error_type="NoAssemblyTargets",message="没有可进入结构组装的修饰分支，未请求模型"),))
+        payload,rules=self._payload(state,Stage.ASSEMBLY)
+        construction_evidence=[]
+        plans=[]
+        for mod in state.modification_assessment.candidates:
+            if mod.candidate_id not in target_ids: continue
+            sc=next(c for c in state.scaffold_assessment.candidates if c.candidate_id==mod.scaffold_candidate_id)
+            plan, ev=self.runner.call("structure_assembly_plan", core_subtype=sc.subtype,
+                core_smiles=mod.core_smiles or sc.core_smiles, core_formula=mod.core_formula or sc.core_formula,
+                modifications=[m.model_dump(mode="json") for m in mod.modifications])
+            construction_evidence.append(ev)
+            plans.append(dict(**plan, modification_candidate_id=mod.candidate_id,evidence_refs=[ev.evidence_id]))
+        payload=scoped_payload(payload,state,scope,plans)
+        payload["allowed_evidence_ids"] += [e.evidence_id for e in construction_evidence]
+        choice,schema_issues=self._candidate_choice(state,Stage.ASSEMBLY,payload,StructureChoice,StructureProposal)
+        mods={c.candidate_id:c for c in state.modification_assessment.candidates if usable_modification(c)}
+        scaffolds={c.candidate_id:c for c in state.scaffold_assessment.candidates}
+        formulas={f.candidate_id:f for f in state.facts_result.fact_card.formula_candidates}
+        candidates,added,seen=[],list(rules)+construction_evidence,set()
+        rejected=[];issues=[r for r in schema_issues if r.get("modification_candidate_id") not in closed_ids];seen_ids=set()
+        ignored=[dict(r,reason="已完成分支的重交不进入本次修复") for r in schema_issues if r.get("modification_candidate_id") in closed_ids]
+        failed={(r["modification_candidate_id"],r["identity"]):r
+                for r in failed_structure_history(state,self.runner.records,payload["allowed_evidence_ids"])}
+        submitted=set()
+        allowed_rules={e.evidence_id for e in state.facts_result.fact_card.evidence+state.evidence_registry+rules if e.kind=="rule"}
+        def reject(c,reason,**details):
+            issues.append(dict(candidate_id=c.candidate_id,modification_candidate_id=c.modification_candidate_id,
+                smiles=c.smiles,reason=reason,**details))
+            rejected.append(RejectedCandidate(candidate_id=c.candidate_id,reason="结构提案待修复，非母核否决："+reason))
+        for c in choice.candidates:
+            if c.modification_candidate_id in closed_ids:
+                ignored.append(dict(candidate_id=c.candidate_id,modification_candidate_id=c.modification_candidate_id,
+                    reason="已完成分支由程序继承，本次重交忽略"));continue
+            if c.candidate_id in scope["retained_candidate_ids"]:
+                reject(c,"候选ID已被保留结构使用；未完成分支须使用独立ID");continue
+            if c.candidate_id in seen_ids:
+                reject(c,"候选ID重复；使用唯一ID");continue
+            seen_ids.add(c.candidate_id)
+            if c.modification_candidate_id not in mods:
+                reject(c,"结构引用了不存在的修饰候选；仅可选："+",".join(mods));continue
+            if c.modification_candidate_id not in target_ids:
+                reject(c,"不属于本次未完成修饰分支；仅可选："+",".join(scope["target_ids"]));continue
+            invalid=reference_issues(c.model_dump(mode="json"),payload["allowed_evidence_ids"],allowed_rules)
+            if invalid:
+                reject(c,json.dumps(invalid,ensure_ascii=False));continue
+            if c.analysis and (c.analysis.target_id!=c.candidate_id or c.analysis.target_kind!="structure"):
+                reject(c,"analysis须对应当前结构候选自身ID与类型");continue
+            mod=mods[c.modification_candidate_id]
+            if not usable_modification(mod):
+                reject(c,"所引修饰方案尚未通过必要检查");continue
+            construction_refs=()
+            if c.site_edits:
+                if c.smiles or not c.assembly_plan_id:
+                    reject(c,"位点编辑须提供assembly_plan_id且不同时填写完整smiles");continue
+                sc=scaffolds[mod.scaffold_candidate_id]
+                built, construction_ev=self.runner.call("assemble_structure", core_subtype=sc.subtype,
+                    core_smiles=mod.core_smiles or sc.core_smiles, core_formula=mod.core_formula or sc.core_formula,
+                    modifications=[m.model_dump(mode="json") for m in mod.modifications],plan_id=c.assembly_plan_id,
+                    site_edits=[e.model_dump(mode="json") for e in c.site_edits])
+                added.append(construction_ev)
+                if built["status"]!="assembled":
+                    reject(c,built["reason"],evidence_refs=(construction_ev.evidence_id,));continue
+                c=c.model_copy(update={"smiles":built["smiles"]})
+                construction_refs=(construction_ev.evidence_id,)
+            elif not c.smiles:
+                reject(c,"须选择位点编辑或填写完整SMILES");continue
+            raw_key=(c.modification_candidate_id,"raw:"+c.smiles.strip())
+            identity=raw_key[1] if raw_key in failed else structure_identity(c.smiles)
+            proposal_key=(c.modification_candidate_id,identity)
+            if proposal_key in failed:
+                prior=failed[proposal_key]
+                reject(c,"同一修饰方案下该结构已失败；改候选ID或SMILES写法不能作为修复。按assembly_repair_task修复具体错误；此前证据："+",".join(prior["evidence_refs"]),
+                    issue_type="repeated_failed_structure",previous_candidate_id=prior["candidate_id"],evidence_refs=prior["evidence_refs"])
+                continue
+            if proposal_key in submitted:continue  # One check per structure/parent in this response.
+            submitted.add(proposal_key)
+            sc=scaffolds[mod.scaffold_candidate_id];target=formulas[sc.formula_candidate_id].formula
+            result,ev=self.runner.call("validate_structure",smiles=c.smiles,target_formula=target,core_subtype=sc.subtype,
+                core_smiles=mod.core_smiles or sc.core_smiles,core_formula=mod.core_formula or sc.core_formula,
+                modifications=[m.model_dump(mode="json") for m in mod.modifications])
+            added.append(ev);key=(result["smiles"],c.modification_candidate_id)
+            if key in seen:continue
+            seen.add(key)
+            features=StructuralFeatures(**result["structure_features"],evidence_refs=(ev.evidence_id,)) if result.get("structure_features") else None
+            feature_checks=(self._check(c.candidate_id,"modification_features",features.consistency_status,
+                "；".join(features.reasons),ev,"structure"),) if features and features.consistency_status in ("pass","fail") else ()
+            candidates.append(StructureCandidate(candidate_id=c.candidate_id,modification_candidate_id=c.modification_candidate_id,
+                smiles=result["smiles"],generation_source="model-site-selection+RDKit-assembly" if construction_refs else "schema-constrained-model+RDKit",computed_formula=result["computed_formula"],
+                smiles_validity="pass" if result["smiles_valid"] else "fail",
+                formula_match=("pass" if result["formula_match"] else "fail") if result["computed_formula"] else "not_run",
+                stereo_ambiguity=c.stereo_ambiguity+(("未独立确定立体构型，已移除模型立体标注",) if result.get("stereo_removed") else ()),evidence_refs=construction_refs+(ev.evidence_id,),
+                checks=(self._check(c.candidate_id,"core_substructure",result.get("core_match","fail"),
+                    f"RDKit核对是否包含已选{sc.subtype}的母核拓扑；不等于修饰位点或裂解机制验证",ev,"structure"),
+                    self._check(c.candidate_id,"molecule_scope",result.get("molecule_scope","fail"),
+                    result.get("molecule_scope_reason","结构未能解析，无法核对单一中性分子范围"),ev,"structure"))+feature_checks,
+                structure_features=features,analysis=c.analysis))
+        unresolved=choice.unresolved
+        if state.structure_candidates:
+            for prior in state.structure_candidates.candidates:
+                if not usable_structure(prior) or prior.modification_candidate_id not in mods:continue
+                revision=next((c for c in candidates if c.candidate_id==prior.candidate_id),None)
+                if revision is None:
+                    if not any((c.smiles,c.modification_candidate_id)==(prior.smiles,prior.modification_candidate_id) for c in candidates):candidates.append(prior)
+                elif not usable_structure(revision):
+                    candidates=[prior if c.candidate_id==prior.candidate_id else c for c in candidates]
+                    unresolved+=(UnresolvedQuestion(question=prior.candidate_id+"修订未通过，保留此前已核对版本",missing_evidence=("valid_structure_revision",)),)
+        if len(candidates)>8:
+            candidates=sorted(candidates,key=lambda c:(not usable_structure(c),c.candidate_id not in scope["retained_candidate_ids"]))
+            omitted=candidates[8:];candidates=candidates[:8]
+            unresolved+=(UnresolvedQuestion(question="结构候选预算省略："+",".join(c.candidate_id for c in omitted)+"；非化学否决",missing_evidence=("structure_candidate_budget",)),)
+        number=state.cycle_attempts(Stage.ASSEMBLY)
+        can_retry=number<1+state.policy.max_retries_per_stage and sum(usable_structure(c) for c in candidates)<8
+        branches=[]
+        for mod in mods.values():
+            valid=[c.candidate_id for c in candidates if c.modification_candidate_id==mod.candidate_id and usable_structure(c)]
+            branches.append(CandidateBranch(target_id=mod.candidate_id,target_kind="modification",status="ready" if valid else "pending" if can_retry else "budget_exhausted",
+                generated_candidate_ids=tuple(valid),reason="已有通过检查的结构；仍是候选" if valid else "该修饰分支尚无可交付结构，需独立修复或记录预算耗尽"))
+        pending_ids=[b.target_id for b in branches if b.status!="ready"]
+        repair=can_retry and bool(pending_ids)
+        if ignored:
+            self.client.records[-1]["ignored_completed_branch_submissions"]=ignored;self.client.persist()
+        if issues:
+            self.client.records[-1]["candidate_issues"]=issues;self.client.persist()
+        invalid_ids=[c.candidate_id for c in candidates if not usable_structure(c)]
+        errors=(WorkflowError(error_type="StructureProposalRepair",message="仅补齐未完成分支："+",".join(pending_ids)+"；保留已通过版本。未通过结构："+
+            ",".join(invalid_ids)+"；提案问题："+json.dumps(issues,ensure_ascii=False),retryable=True),) if repair else ()
+        retained={c.candidate_id for c in candidates}
+        return NodeOutput(StructureCandidates(attempt_id=state.current_attempt_id,status="failed" if repair else "partial",candidates=tuple(candidates),
+            unresolved=unresolved,rejected=tuple(r for r in rejected if r.candidate_id not in retained),errors=errors,branches=tuple(branches),
+            experience_retrieval=self._experience(payload)),tuple(added))
+
+    def _checked_synthesis(self,synthesis,payload):
+        synthesis,repairs=normalize_program_references(synthesis,payload)
+        if repairs:
+            self.client.records[-1]["program_reference_repairs"]=repairs
+            self.client.persist()
+        try:validate_synthesis(synthesis,payload)
+        except ValueError as exc:raise RetryableNodeError(str(exc)) from exc
+        return synthesis
+
+    def report(self,state):
+        structures=state.structure_candidates.candidates if state.structure_candidates else ()
+        selected=tuple(c.candidate_id for c in structures if usable_structure(c))
+        checks=tuple(CheckResult(check_id=c.candidate_id+":predicted-spectrum",target_id=c.candidate_id,status="unavailable",
+                    reason="预测谱验证服务未接入；不能视为结构确证") for c in structures)
+        selected=selected if not state.termination_reason else ()
+        decision="candidate_set" if selected else "abstain"
+        baseline=dict(attempt_id=state.current_attempt_id,status="partial",checks=checks,
+            decision=decision,selected_structure_ids=selected,
+            partial_findings=("峰归属和丢失路径仍属假设；结构合法且公式一致不等于结构确证；置信度未校准",),
+            exit_reason=state.termination_reason or "候选完成已登记程序检查，其他验证见缺失项")
+        card=state.facts_result.fact_card if state.facts_result else None
+        if card is None or not any(r.get("status")=="returned" for r in self.client.records):
+            return ValidationReport(**baseline,synthesis_status="unavailable")
+        if decision == "abstain":
+            input_ev=Evidence(evidence_id="input-"+state.input_hash[:16],kind="input",reference="input_hash:"+state.input_hash,
+                description="用户声明的单谱输入及未确认条件")
+            payload=abstention_packet(state,input_ev)
+            synthesis=self.client.request(Stage.REPORT,ABSTENTION_SUMMARY,payload,ReportSynthesis)
+            synthesis=self._checked_synthesis(synthesis,payload)
+            return NodeOutput(ValidationReport(**baseline,synthesis=synthesis,synthesis_status="completed"),(input_ev,))
+        used_mods={c.modification_candidate_id for c in structures if c.candidate_id in selected}
+        mods=[c for c in state.modification_assessment.candidates if not selected or c.candidate_id in used_mods] if state.modification_assessment else []
+        used_scaffolds={c.scaffold_candidate_id for c in mods}
+        terms=[c.subtype for c in state.scaffold_assessment.candidates if c.subtype and (not used_scaffolds or c.candidate_id in used_scaffolds)] if state.scaffold_assessment else []
+        terms += [m.name for c in mods for m in c.modifications]
+        caps=[]
+        if card.spectrum.instrument:
+            if "dart" in card.spectrum.instrument.lower():caps.append("dart_instrument")
+            if "maldi" in card.spectrum.instrument.lower():caps.append("maldi_instrument")
+        retrieved=self.rules.retrieve(Stage.REPORT,terms,card.spectrum.declared_adduct,caps)
+        previous_rules=inherited_rule_excerpts(self.client.records,state.evidence_registry,terms=terms,adduct=card.spectrum.declared_adduct,capabilities=caps)
+        current_ids={e.evidence_id for e,_ in retrieved}
+        inherited=[(e,text) for e,text in previous_rules if e.evidence_id not in current_ids]
+        self.rules.last_selection["inherited_rule_budget"]=4
+        self.rules.last_selection["inherited_rules"]=[dict(evidence_id=e.evidence_id,source=e.reference,characters=len(text)) for e,text in inherited]
+        retrieved += inherited
+        for e,_ in retrieved:self._context_evidence[e.evidence_id]=(e,state.current_attempt_id)
+        known={e.evidence_id for e in card.evidence+state.evidence_registry}
+        added=tuple(e for e,_ in retrieved if e.evidence_id not in known)
+        input_ev=Evidence(evidence_id="input-"+state.input_hash[:16],kind="input",reference="input_hash:"+state.input_hash,
+            description="用户声明的单谱输入及未确认条件")
+        payload=report_packet(state,decision,selected,checks,retrieved,self.rules.last_selection,input_ev)
+        payload["reference_namespaces"]=dict(evidence_refs="只引用allowed_evidence_ids中的call-/rule-/input-编号",
+            program_fact_assertions=[f["fact_id"] for f in payload["program_facts"]],
+            instruction="program_fact:编号只能用于program_fact_assertions的fact_id，不能填到evidence_refs")
+        if state.attempt_history and state.attempt_history[-1].stage_id==Stage.REPORT:
+            payload["previous_attempt"]=[e.model_dump(mode="json") for e in state.attempt_history[-1].errors]
+        synthesis=self.client.request(Stage.REPORT,STAGE_INSTRUCTIONS[Stage.REPORT],payload,ReportSynthesis)
+        synthesis=self._checked_synthesis(synthesis,payload)
+        return NodeOutput(ValidationReport(**baseline,synthesis=synthesis,synthesis_status="completed",
+            rule_refs=tuple(e.evidence_id for e,_ in retrieved)),added+(input_ev,))
+
+    def mapping(self):
+        return dict(zip(Stage,(self.facts,self.formula,self.retrieval,self.scaffold,self.modification,self.assembly,self.report)))

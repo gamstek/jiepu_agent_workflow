@@ -1,0 +1,13 @@
+#MACFIN_META {"confidence": 0.78, "scope": "待验证（仅标准答案比对单一证据）", "last_used": 1787825708.80816, "used_count": 1, "layer": "long-term", "created_at": 1787824739.3060074, "field": "substituent_position"}
+#MACFIN_META {"confidence": 0.78, "scope": "待验证（仅标准答案比对单一证据）；黄酮取代基位置定位方法论", "layer": "long-term", "field": "substituent_position"}
+任务目标: 黄酮取代基位置定位方法论（多化合物证据）
+候选方案: -
+度量指标(JSON): {"evidence_count":4}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: 【方法论】取代基位置由 A/B 环 RDA 碎片推导：A 环 1,3A⁺ 153.0182（C7H5O4⁺）= 5,7-二OH（genistein/chrysin/apigenin/quercetin 型），非 daidzein 型 137；B 环 3',4'-二OH 由 1,3B⁺ 137.0233 + 0,2B⁺ 121.0284 双重佐证；flavonol 3-OH 由 0,2A⁺ 165.0182 确证。各位置均由碎片推导，无先验猜测。
+【化合物证据1 - ZGC0152】quercetin 位置 3,5,7,3',4'：A 环 5,7-二OH 由 1,3A⁺ 153.0182（8.8%）主导；B 环 3',4'-二OH 由 1,3B⁺ 137.0233（6.5%）+ 0,2B⁺ 121.0284（1.8%）双重佐证；3-OH 由 flavonol 0,2A⁺ 165.0182 确证。
+【化合物证据2 - TCMNPID0000027】genistein 位置 5,7,4'：A 环 1,3A⁺ 153.018（基峰 100%）= 5,7-二OH；B 环 1,3B⁺ 119.049 + 0,2B⁺ 121.029 均较强 = 4'-OH。与 galangin（3,5,7，B 环无取代→105 强/119 极弱）的关键区分：本谱 119/121 较强证明 B 环有 4'-OH，排除 galangin。
+【化合物证据3 - TCMNPID0031357】quercetin 位置 3,5,7,3',4'（独立确认）：A 环 5,7-二OH 由 1,3A⁺ 153.0174（C7H5O4+）确定；B 环 3',4'-二OH + C3-OH 由 137（catechol B 环 0,2B+）+ 229/201 连续丢失链推断。位置未由 MS/MS 唯一确定：tricetin（5,7,3',4',5'-OH）为不可分候选集合，标准为 quercetin。与 ZGC0152 证据互证 quercetin 位置定位。
+不同化合物位置不同（3,5,7,3',4' vs 5,7,4'）但方法论可复用。

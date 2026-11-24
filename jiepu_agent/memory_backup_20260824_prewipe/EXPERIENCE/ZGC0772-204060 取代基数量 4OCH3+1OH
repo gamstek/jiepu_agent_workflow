@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.69, "scope": "待验证", "last_used": 1787562269.5717623, "used_count": 0, "layer": "long-term", "created_at": 1787562269.5717623, "field": "substituent_count"}
+任务目标: 从 MS-MS 谱图推断化合物 ZGC0772-204060 的取代基数量与种类
+候选方案: -
+度量指标(JSON): {"n_och3":4,"n_oh":1}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: 由分子式 C19H18O7 = flavone 母核（C15H10O2）+ 4×OCH3 + 1×OH 推导，取代基总数 5。丢失系列 -15/-30/-45（连续 CH3· 丢失）证实多个甲氧基存在。A 环 RDA 碎片 197.0081（C8H5O6+）与 169.0132（C7H4O5+，197-CO）提示 A 环含甲氧基。与标准答案 1×OH+4×OCH3 一致。

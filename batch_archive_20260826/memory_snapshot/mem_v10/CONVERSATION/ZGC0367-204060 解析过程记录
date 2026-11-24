@@ -1,0 +1,2 @@
+#MACFIN_META {"confidence": 0.7, "scope": "", "last_used": 1787713801.0521955, "used_count": 1, "layer": "short-term", "created_at": 1787709188.0442603}
+化合物 ZGC0367-204060，[M+H]+ 285.0757，推断分子式 C16H12O5（0.53 ppm，DBE=11）。母核 flavone（黄酮），单甲氧基二羟基。关键碎片：270.0522（-CH3 甲氧基）、253.0495（-CH3OH）、225.0546（-CH3OH-CO）、137.0234（C7H5O3+，A 环单羟基 rC1,4^A）、134.0363（C8H6O2+，B 环 rC1,4^B）。A 环单 OH，B 环 OH+OCH3。位置未由 MS/MS 唯一确定：候选 7,4'-dihydroxy-3'-methoxyflavone 与 7,3'-dihydroxy-4'-methoxyflavone（MS/MS 不可分）。本卡仅确证母核 flavone 与取代基构成（单 OMe+双 OH）；位置为候选参考，禁止作为确证结论被其他化合物继承。

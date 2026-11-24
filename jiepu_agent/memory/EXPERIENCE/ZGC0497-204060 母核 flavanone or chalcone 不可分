@@ -1,0 +1,12 @@
+#MACFIN_META {"confidence": 0.65, "scope": "待验证；flavanone vs chalcone 需 UV 或标准品区分", "last_used": 1787825675.781474, "used_count": 2, "layer": "long-term", "created_at": 1787824792.4771698, "field": "mother_core"}
+#MACFIN_META {"confidence": 0.7, "scope": "待验证；flavanone vs chalcone 需 UV 或标准品区分", "last_used": 1787825509.4275393, "used_count": 2, "layer": "long-term", "created_at": 1787824792.4771698, "field": "mother_core"}
+任务目标: 由 MS/MS 谱图推断 flavanone/chalcone 不可分化合物的母核类别（方法论卡，含 ZGC0497、ZGC0645、TCMNPID0133583 三个化合物证据）
+候选方案: -
+度量指标(JSON): {"evidence_count": 6}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: 【方法论】flavanone vs chalcone 不可分判别链：① 分子式筛表 DBE=10 排除 flavone/isoflavone/flavonol（DBE=11）；② 脱水峰 [M+H−H2O]（约 239，≥3%）→ 饱和 C 环 → flavanone/chalcone；③ 无 165.0187 排除 flavonol，无 isoflavone 2CO 链 199/215 强峰；④ 0,4B⁺ 147.0444 与 x/y RDA 211.0750 两通道共享、2'-OH 查尔酮与黄烷酮碎裂行为相同 → 谱图不可分时如实输出 "flavanone or chalcone" 候选集合，禁止硬判。
+【化合物证据1 - ZGC0497】标准答案确认为查尔酮，候选集合含标准判正确（脱水峰 239.0697，0,4B⁺ 147.0439，x/y RDA 211.0750）。
+【化合物证据2 - ZGC0645】pinocembrin，标准答案确认为黄烷酮（flavanone），候选集合"flavanone > chalcone"含标准判正确（脱水峰 239.0700，无 0,4B⁺ 147.0444 实测 147.0803 非此，无强 x/y RDA 221）。两化合物方法论相同但结论不同（查尔酮 vs 黄烷酮），为不同化合物，禁止跨化合物套用具体结论。
+【化合物证据3 - TCMNPID0133583】[M+H]+270.0892 查尔酮（标准，4'-OCH3-2',4-二羟基查尔酮），候选集合"flavanone or chalcone"含标准判正确（脱水峰 253.0795=[M+H−17]，无 165.0187 排除 flavonol，无 199/215/229 isoflavone 链，无 119.0494 flavone 4'-OH）。再次验证 2'-OH 查尔酮与黄烷酮碎裂行为相同，谱图不可分时输出候选集合而非硬判。

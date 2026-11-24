@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.68, "scope": "多甲氧基黄酮母核骨架判定（基峰-30甲基丢失优先）", "last_used": 1787541701.2205253, "used_count": 4, "layer": "long-term", "created_at": 1787541701.2205253, "field": "mother_core"}
+任务目标: 判定C19H18O7的母核骨架类别
+候选方案: -
+度量指标(JSON): {"base_peak":329.0654}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: 基峰329.0654=[M+H-30]+（连续2CH3·丢失优先）指向flavone型多甲氧基黄酮；无RDA碎片（221/211/181）主导排除flavanone/chalcone；DBE=11与flavone骨架吻合。母核=多甲氧基黄酮（flavone）置信度高。

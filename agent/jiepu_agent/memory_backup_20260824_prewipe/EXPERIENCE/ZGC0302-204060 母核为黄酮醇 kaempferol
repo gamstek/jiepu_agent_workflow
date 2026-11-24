@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.66, "scope": "C15H10O6 黄酮/黄酮醇母核判别；[M+H]+ 正离子", "last_used": 1787537334.179377, "used_count": 0, "layer": "long-term", "created_at": 1787537334.1793773, "field": "mother_core"}
+任务目标: 由 C15H10O6 正离子谱推断母核（flavone vs flavonol）
+候选方案: -
+度量指标(JSON): {"precursor_mz":287.0552,"core":"flavonol kaempferol","rda_ion":153.0185}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: C15H10O6 同分异构体中，母核为黄酮醇（flavonol，kaempferol）。关键证据：最强 RDA 离子 m/z 153.0185（1,3A⁺，5,7-diOH A 环，8.09%）是 kaempferol 主导 RDA 离子；存在 [M+H-H2O]⁺=269（黄酮醇 3-OH 脱水特征）；B 环 4'-OH 单取代给出 1,3B⁺=133 且 1,3B⁺=149（3',4'-diOH）极弱。注意：m/z 153 不能区分 flavone/flavonol（两者共有），须结合 B 环 RDA 碎片与 3-OH 脱水综合裁决，不可凭单一离子缺失排除整类。

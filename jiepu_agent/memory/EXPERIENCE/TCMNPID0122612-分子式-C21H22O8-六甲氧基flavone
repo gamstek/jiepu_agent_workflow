@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.7, "scope": "待验证（标准答案比对单证据，自推结果）", "last_used": 1787825835.1768615, "used_count": 0, "layer": "long-term", "created_at": 1787825835.1768618, "field": "molecular_formula"}
+任务目标: 由 parentmass 402.131467664（[M+H]+）推断 TCMNPID0122612 的分子式
+候选方案: -
+度量指标(JSON): {"ppm":0.01,"dbe":11}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: 中性精确质量 402.131467664 与 C21H22O8 精确质量 402.13147 完全吻合（<0.01 ppm），[M+H]+=403.1387 对应谱中 403.1365 峰。关键判别链：查 PMF 筛表（flavone 母核 222 + 每甲氧基 +30），6OCH3 flavone=C21H22O8=402（[M+H]+403），而 6OCH3 flavanone/chalcone=C21H24O8=404（[M+H]+405）不匹配——分子式直接锁定六甲氧基 flavone 系。DBE=11。

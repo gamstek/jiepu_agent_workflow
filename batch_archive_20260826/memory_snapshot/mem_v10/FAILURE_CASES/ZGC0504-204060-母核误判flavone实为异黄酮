@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.78, "scope": "黄酮苷元母核判别（C15H10O5，正离子 [M+H]+）", "last_used": 1787723612.9279895, "used_count": 8, "layer": "failure", "created_at": 1787709096.4255981, "field": "mother_core"}
+任务目标: 解析 ZGC0079-204060 MS/MS 谱（母离子 271.0599 [M+H]+），推断母核、取代基位置与 SMILES
+候选方案: -
+度量指标(JSON): {}
+成功标签: failed
+失败类型: analysis_error
+失败原因: 母核字段误判：预测为 isoflavone(genistein)，标准答案为黄酮醇(flavonol)。依据 m/z 215.0702=[M-2CO+H]+ 判定为异黄酮专属，但该碎片在正离子谱中并非异黄酮绝对专属，黄酮醇（如 galangin/kaempferol 类，C15H10O5）同样可经 2CO 丢失产生；同时未充分权衡 m/z 153.0182(1,3A+) 与 165.0183 的 A 环裂解证据对黄酮醇的兼容性，且忽略了 3-OH 黄酮醇可能的 3,5,7-三羟基取代（galangin）与 5,7,4'-三羟基（genistein）在 C15H10O5 下的歧义。取代基位置误判：预测 5,7,4'-trihydroxy，标准为 OH:3,5,7（galangin，A 环 5,7-二OH + C 环 3-OH，B 环无取代）。SMILES 误判：预测 genistein 结构，标准为 galangin（B 环无羟基）。分子式 C15H10O5 与取代基数量 3 正确。
+可复用经验: C15H10O5 黄酮苷元中，m/z 215.0702=[M-2CO+H]+ 不能单独作为异黄酮专属判别依据，黄酮醇（galangin 3,5,7-三OH）也经 2CO 丢失产生；判别母核须同时核对 1,3A+ 与 B 环碎片：黄酮醇 3-OH（galangin）B 环无取代时 m/z 119/105 类 B 环含氧碎片应弱，而异黄酮 4'-OH（genistein）B 环碎片应强。C15H10O5 下 genistein(5,7,4') 与 galangin(3,5,7) 为关键歧义对，须用 B 环含氧碎片强度判别。

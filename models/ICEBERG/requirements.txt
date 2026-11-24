@@ -1,0 +1,46 @@
+# ============================================================
+# ICEBERG 谱图预测（SMILES → MS/MS 谱图）依赖
+# 用途：输入 SMILES → 预测二级质谱谱图（仅推理，不含训练）
+# 验证环境：Python 3.12（原项目 .venv），CUDA 12.4
+#
+# 【重建环境请用同目录 requirements.lock.txt】
+#   该文件是从实际可用 venv 直接冻结的 143 个依赖精确版本，
+#   头部含 uv/pip 两条安装命令与 PyTorch cu124 源说明；
+#   本文件是分层说明版（版本区间 + 兼容性批注），供人工查阅与调参。
+#
+# 约束等级：
+#   [硬约束]  改了就大概率报错
+#   [较敏感]  建议保持范围内
+#   [宽松]    基本不影响
+# ============================================================
+
+# ---- 深度学习框架 ----
+torch>=2.4,<2.7               # 实测 2.6.0+cu124；需与 dgl/torch-scatter 的 CUDA 版本匹配
+dgl>=2.3,<2.6                 # [较敏感] GNN 图神经网络库（GGNN/PNA/GINE）；实测 2.5.0+cu124
+torch-scatter>=2.1,<2.2       # [较敏感] scatter 操作；实测 2.1.2+pt26cu124（需与 torch 版本匹配）
+pygmtools>=0.5,<0.7           # [较敏感] inten_model 图匹配；实测 0.6.0
+pytorch-lightning>=2.5,<3.0   # [较敏感] LightningModule 基类 + load_from_checkpoint；实测 2.6.5
+
+# ---- 科学计算 ----
+numpy>=2.0,<3.0               # 实测 2.5.2（注意：与 MS-BART 的 numpy<2.0 冲突，需独立环境）
+pandas>=2.2,<3.1              # 实测 3.0.5
+scipy>=1.13                    # 实测 1.18.0
+scikit-learn>=1.5              # 实测 1.9.0
+networkx>=3.0                  # 实测 3.6.1
+
+# ---- 化学/分子处理 ----
+rdkit>=2024.9,<2026.0         # 实测 2025.3.6
+
+# ---- 数据/工具 ----
+PyYAML>=6.0                    # args dump；实测 6.0.3
+tqdm>=4.66                     # 进度条；实测 4.70.0
+h5py>=3.10                     # PredSpecDB 写 HDF5；实测 3.16.0
+einops>=0.8                    # nn_utils 使用；实测 0.8.2
+packaging>=24.0                # nn_utils 版本判断；实测 26.3
+multiprocess>=0.70             # [注意] 是 multiprocess 不是标准库 multiprocessing；实测 0.70.19
+pathos>=0.3                    # [懒加载] parallel_utils 的 simple_parallel 用到；实测 0.3.5
+platformdirs>=4.0              # chem_utils 使用；实测 4.11.3
+
+# ---- 绘图（被 common/__init__ 的 import * 连带加载，非推理必需但会触发 import）----
+matplotlib>=3.8                # 实测 3.11.1
+seaborn>=0.13                  # 实测 0.13.2

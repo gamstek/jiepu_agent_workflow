@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.7, "scope": "PMF 位点异构体位置/SMILES 输出规范", "last_used": 1787713801.0515332, "used_count": 12, "layer": "failure", "created_at": 1787708291.6272333, "field": "substituent_position"}
+任务目标: 解析 ZGC0735-204060 的 MS/MS 谱（[M+H]+ 389.1224），推断分子式、母核、取代基位置与 SMILES
+候选方案: 对 PMF 位点异构体，位置字段应写候选集合（如 5-OH-6,7,8,3',4'-pentamethoxyflavone 等）并注明 MS/MS 不可分；SMILES 基于最可能候选给出并标注不确定性
+度量指标(JSON): {}
+成功标签: failed
+失败类型: analysis_error
+失败原因: 取代基位置字段误判为"无法确定（PMF 位点异构体 MS/MS 不可分，仅到 monohydroxy-pentamethoxyflavone 粒度）"且未列出任何候选位置；SMILES 字段误判为"无法确定"。标准答案：OH 在 5 位，OCH3 在 6,7,8,3',4' 位（5-hydroxy-6,7,8,3',4'-pentamethoxyflavone），SMILES=COC1=C(C=C(C=C1)C2=CC(=O)C3=C(C(=C(C(=C3O2)OC)OC)OC)O)OC。错误本质：虽然 PMF 位点异构体 MS/MS 通常不可分，但本谱标准答案给出了唯一确定位置，预测应至少列出候选集合（如 5-OH-6,7,8,3',4'-pentamethoxyflavone 等 monohydroxy-pentamethoxyflavone 位点异构体）并标注不可分原因，而非直接写"无法确定"且不列任何候选，导致位置与 SMILES 均无法与标准等价。
+可复用经验: 即使 PMF 位点异构体在 MS/MS 层面难以唯一确定，也必须列出候选位置集合（如 monohydroxy-pentamethoxyflavone 的 OH 在 5/6/7/8/3'/4' 各候选位点）并给出推断依据，禁止直接写"无法确定"而不列任何候选；SMILES 应基于最可能候选给出可规范化字符串并标注不确定性，而非留空。分子式/母核/取代基数量判对但位置与 SMILES 未列候选，整体仍会被判 false。

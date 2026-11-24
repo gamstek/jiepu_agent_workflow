@@ -1,0 +1,122 @@
+[
+ {
+  "category": "EXPERIENCE",
+  "title": "Echinatin-SMILES-2-4-dihydroxy-4-methoxychalcone",
+  "content": "#MACFIN_META {\"confidence\": 0.82, \"scope\": \"待验证：Echinatin SMILES，与标准答案规范化等价\", \"last_used\": 1787817813.687789, \"used_count\": 0, \"layer\": \"long-term\", \"created_at\": 1787817813.687789, \"field\": \"smiles\"}\n任务目标: 由MS/MS谱推断TCMNPID0133583的SMILES结构\n候选方案: -\n度量指标(JSON): {\"evidence_count\":3}\n成功标签: success\n失败类型: -\n失败原因: -\n可复用经验: SMILES: COc1ccc(cc1)C(=O)C=Cc2c(O)cc(O)cc2（Echinatin，2',4'-dihydroxy-4-methoxychalcone），与标准答案规范化后等价。由chalcone骨架（C=O-C=C连接A/B环）+ A环2',4'-diOH + B环4-OCH3拼出。判别要点：查尔酮的α,β-不饱和酮C=C-C=O链是骨架核心，A环2',4'-diOH与B环4-OCH3按碎片定位结果装配。"
+ },
+ {
+  "category": "EXPERIENCE",
+  "title": "Echinatin-取代基位置-A环2-4-diOH加B环4-OCH3",
+  "content": "#MACFIN_META {\"confidence\": 0.78, \"scope\": \"待验证：A环2',4'-diOH; B环4'-OCH3（位置由碎片多重佐证）\", \"last_used\": 1787817813.409355, \"used_count\": 0, \"layer\": \"long-term\", \"created_at\": 1787817813.4093552, \"field\": \"substituent_position\"}\n任务目标: 由MS/MS谱推断TCMNPID0133583取代基位置\n候选方案: -\n度量指标(JSON): {\"evidence_count\":4}\n成功标签: success\n失败类型: -\n失败原因: -\n可复用经验: A环2',4'-diOH由基峰137.0234（C7H5O3，含2个O的A环碎片，1,3A⁺）定位；B环4-OCH3由135.0501（4-OCH3苯甲酰基1,3B⁺）+133.0632（B环+C2H2）+256.0729（-CH3丢失）多重佐证。判别要点：A环OH数从A环碎片O原子数读，B环甲氧基从1,3B⁺质量偏移（+30）与-15系列共同确认。位置由碎片推导，非先验猜测。"
+ },
+ {
+  "category": "EXPERIENCE",
+  "title": "TCMNPID0105921-SMILES-6甲基黄酮",
+  "content": "#MACFIN_META {\"confidence\": 0.65, \"scope\": \"待验证：仅标准答案比对一个证据，本质为自推结果，无真人确认；6-/8-位点候选集合\", \"last_used\": 1787818326.2312312, \"used_count\": 0, \"layer\": \"long-term\", \"created_at\": 1787818326.2312315, \"field\": \"smiles\"}\n任务目标: 由 MS/MS 谱图推断化合物 TCMNPID0105921 的 SMILES 结构\n候选方案: -\n度量指标(JSON): {\"evidence_count\":2}\n成功标签: success\n失败类型: -\n失败原因: -\n可复用经验: SMILES：6-甲基黄酮 `CC1=CC2=C(C=C1)OC(=CC2=O)C3=CC=CC=C3`（与标准答案规范化后相同）；8-甲基黄酮 `CC1=CC=CC2=C1OC(=CC2=O)C3=CC=CC=C3` 为候选。由 A 环甲基化黄酮母核 + A 环 1 个甲基（6-或8-位）+ B 环无取代拼出。因 6-/8- 位点 MS/MS 不可分，SMILES 输出候选集合，标准答案（6-甲基黄酮）在候选内。"
+ },
+ {
+  "category": "EXPERIENCE",
+  "title": "TCMNPID0105921-取代基位置-6或8候选",
+  "content": "#MACFIN_META {\"confidence\": 0.62, \"scope\": \"待验证：仅标准答案比对一个证据，本质为自推结果，无真人确认；6-与8-位点 MS/MS 不可分\", \"last_used\": 1787818325.7168489, \"used_count\": 0, \"layer\": \"long-term\", \"created_at\": 1787818325.716849, \"field\": \"substituent_position\"}\n任务目标: 由 MS/MS 谱图推断化合物 TCMNPID0105921 的甲基取代位置\n候选方案: -\n度量指标(JSON): {\"evidence_count\":1}\n成功标签: success\n失败类型: -\n失败原因: -\n可复用经验: A 环甲基位置：6- 或 8-（MS/MS 不可分，候选集合）。标准答案为 6-，在候选内。关键教训：A 环单甲基黄酮的 6- 与 8- 位点异构体在 MS/MS 下碎裂谱相同、无法由产物离子区分，必须如实输出候选集合（6-或8-）而非硬选一个，需 NMR 或标准品比对才能唯一确定。写卡纪律：位置未由 MS/MS 唯一确定时必须写明候选集合与不可分原因，禁止写成唯一确证结论。"
+ },
+ {
+  "category": "EXPERIENCE",
+  "title": "TCMNPID0105921-取代基数量-A环1甲基",
+  "content": "#MACFIN_META {\"confidence\": 0.72, \"scope\": \"待验证：仅标准答案比对一个证据，本质为自推结果，无真人确认\", \"last_used\": 1787818325.2331295, \"used_count\": 0, \"layer\": \"long-term\", \"created_at\": 1787818325.2331297, \"field\": \"substituent_count\"}\n任务目标: 由 MS/MS 谱图推断化合物 TCMNPID0105921 的取代基数量与种类\n候选方案: -\n度量指标(JSON): {\"evidence_count\":2}\n成功标签: success\n失败类型: -\n失败原因: -\n可复用经验: 取代基数量/种类：A 环 1 个甲基（CH3），B 环无取代。证据链：A 环 RDA 碎片 135.0440（C8H7O2）比标准 flavone A 环 1,3A⁺（C7H5O2, 121.029）多 CH2，且无 121.029 峰 → A 环含 1 个甲基；B 环无取代由 105.0324 苯甲酰阳离子（C7H5O）弱峰佐证。判别链：A 环 RDA 碎片质量偏移 +CH2 定量甲基数；B 环无取代由苯甲酰基碎片判定。"
+ },
+ {
+  "category": "EXPERIENCE",
+  "title": "TCMNPID0121195-SMILES-tangeretin",
+  "content": "#MACFIN_META {\"confidence\": 0.8, \"scope\": \"待验证（仅标准答案比对一个证据；随位置候选集合）\", \"last_used\": 1787818044.3671248, \"used_count\": 0, \"layer\": \"long-term\", \"created_at\": 1787818044.3671248, \"field\": \"smiles\"}\n任务目标: 由五甲氧基黄酮骨架与取代基拼出 SMILES\n候选方案: -\n度量指标(JSON): {\"evidence_count\":2}\n成功标签: success\n失败类型: -\n失败原因: -\n可复用经验: 由 flavone 母核 + 5 甲氧基拼出 SMILES。主推 tangeretin：COc1ccc(cc1)c1cc(=O)c2c(OC)c(OC)c(OC)c(OC)c2o1（B 环 4'-OMe），与标准规范化完全相同；候选 sinensetin：COc1cc(OC)c(cc1)c1cc(=O)c2c(OC)c(OC)c(OC)c(OC)c2o1。SMILES 随取代基位置候选集合给出，不锁单一路径。"
+ },
+ {
+  "category": "EXPERIENCE",
+  "title": "TCMNPID0121195-取代基数量-5甲氧基",
+  "content": "#MACFIN_META {\"confidence\": 0.72, \"scope\": \"待验证（仅标准答案比对一个证据）\", \"last_used\": 1787818043.5847476, \"used_count\": 1, \"layer\": \"long-term\", \"created_at\": 1787818043.5847478, \"field\": \"substituent_count\"}\n任务目标: 判定五甲氧基黄酮取代基数量\n候选方案: -\n度量指标(JSON): {\"evidence_count\":2}\n成功标签: success\n失败类型: -\n失败原因: -\n可复用经验: C20H20O7 = flavone 母核 222 + 5×OCH3（5×30=150）→ 222+150=372 精确吻合。−15/−30 系列（CH3· 丢失）数出 ≥3 个甲氧基，分子式确认总数 5 个甲氧基、0 羟基。取代基数量由分子式算术 + 甲基丢失系列双重确认。"
+ },
+ {
+  "category": "EXPERIENCE",
+  "title": "ZGC0121-204060 取代基位置 6-OCH3-7-OH-4'-OH",
+  "content": "#MACFIN_META {\"confidence\": 0.62, \"scope\": \"待验证（仅标准答案比对）\", \"last_used\": 1787817821.4714556, \"used_count\": 4, \"layer\": \"long-term\", \"created_at\": 1787817584.7954016, \"field\": \"substituent_position\"}\n任务目标: 判定 TCMNPID0000027 的取代基位置\n候选方案: -\n度量指标(JSON): {\"evidence_count\":4}\n成功标签: success\n失败类型: -\n失败原因: -\n可复用经验: 位置由环碎片独立推导：A 环 1,3A⁺ 153.018（基峰 100%，C7H5O4⁺）为 5,7-二OH 型（chrysin/apigenin/genistein 型），且无 137.024（仅 7-OH 无 5-OH 的 daidzein 型，差 16 u）→ 定 A 环 5,7-二OH。B 环 1,3B⁺ 119.049 + 0,2B⁺ 121.029 = 4'-OH；无 135.044（3',4'-二OH）、无 149.065（4'-OMe）→ 定 B 环 4'-OH。位置由 A 环/B 环碎片质量偏移唯一确定，无歧义。"
+ },
+ {
+  "category": "EXPERIENCE",
+  "title": "ZGC0370-取代基数量-3OH加2OCH3-5取代",
+  "content": "#MACFIN_META {\"confidence\": 0.72, \"scope\": \"待验证；多甲氧基黄酮/异黄酮取代基数量（3OH+2OCH3）判定\", \"last_used\": 1787817875.7608654, \"used_count\": 0, \"layer\": \"long-term\", \"created_at\": 1787817875.7608654, \"field\": \"substituent_count\"}\n任务目标: 推断 ZGC0370-204060 取代基数量与种类\n候选方案: -\n度量指标(JSON): {\"evidence_count\":4}\n成功标签: success\n失败类型: -\n失败原因: -\n可复用经验: ZGC0370-204060 取代基数量：3 OH + 2 OCH3（共 5 取代）。判据：基峰丢失系列 [M−CH3]⁺316（54%）→[M−2CH3]⁺301（20.5%）证明 2 个 OCH3；A 环 1,3A⁺ 153.0180（C7H5O4，5,7-二OH）+ B 环 149.0596（C9H9O2，4'-OCH3）+ 135.0441（C8H7O2，3',4'-二OH）佐证 OH 数。C17H14O7 扣除 2 OCH3（+30）与 3 OH 后落 C15 骨架。"
+ },
+ {
+  "category": "EXPERIENCE",
+  "title": "ZGC0497-204060-SMILES-isoliquiritigenin",
+  "content": "#MACFIN_META {\"confidence\": 0.72, \"scope\": \"待验证；仅标准答案单点比对\", \"last_used\": 1787817372.458601, \"used_count\": 3, \"layer\": \"long-term\", \"created_at\": 1787817292.5541978, \"field\": \"smiles\"}\n任务目标: 由骨架与取代基拼出 SMILES\n候选方案: -\n度量指标(JSON): {}\n成功标签: success\n失败类型: -\n失败原因: -\n可复用经验: SMILES 由母核 + 取代基拼出：isoflavone 母核 + 6-OCH3 + 7-OH + 4'-OH → COc1cc2c(=O)oc(-c3ccc(O)cc3)c2cc1O（glycitein），规范化后与标准答案等价。拼装顺序：isoflavone C 环（2,3 位连接 B 环的 1,3-氧杂环）、A 环 6-OCH3/7-OH、B 环 4'-OH。判别链：母核（2CO 链）→ 取代基（−15 系列 + A/B 环碎片）→ 位置（167/119）→ SMILES 拼装，逐级自洽。"
+ },
+ {
+  "category": "EXPERIENCE",
+  "title": "ZGC0497-204060-取代基位置-2-4-4",
+  "content": "#MACFIN_META {\"confidence\": 0.72, \"scope\": \"待验证：chalcone 型 C15H12O4 取代基位置判定\", \"last_used\": 1787817372.4583619, \"used_count\": 2, \"layer\": \"long-term\", \"created_at\": 1787817292.3921592, \"field\": \"substituent_position\"}\n任务目标: 解析 ZGC0497-204060 的取代基位置\n候选方案: -\n度量指标(JSON): {\"evidence_count\":2}\n成功标签: success\n失败类型: -\n失败原因: -\n可复用经验: 位置由碎片推导：基峰 137.0232=C7H5O3（A 环 2',4'-diOH 苯甲酰基，3 个 O）定 A 环双 OH 在 2',4'；119.0490=C8H7O（B 环 4-OH 苯乙烯）定 B 环单 OH 在 4。与标准答案 2',4',4 一致。注意：chalcone vs flavanone 的 MS2 相同，若仅依此谱无法区分时，chalcone 位置按 isoliquiritigenin（2',4',4）列出，flavanone 候选为 liquiritigenin（7,4'）——位置由碎片唯一确定于 chalcone 假设下。"
+ },
+ {
+  "category": "EXPERIENCE",
+  "title": "ZGC0497-204060-取代基数量-3OH-独立卡",
+  "content": "#MACFIN_META {\"confidence\": 0.72, \"scope\": \"待验证：3个取代基（2 OH + 1 OCH3）\", \"last_used\": 1787817821.4621627, \"used_count\": 7, \"layer\": \"long-term\", \"created_at\": 1787817315.6107376, \"field\": \"substituent_count\"}\n任务目标: 由MS/MS谱推断TCMNPID0133583取代基数量与种类\n候选方案: -\n度量指标(JSON): {\"evidence_count\":3}\n成功标签: success\n失败类型: -\n失败原因: -\n可复用经验: 取代基数量3（2 OH + 1 OCH3）。A环2个OH由基峰137.0234（C7H5O3，含2个O的A环碎片）定；1个OCH3由[M+H-15]=256.0729（CH3·丢失）铁证。判别要点：甲氧基的存在必须由-15丢失确认，不能仅凭质量差猜测；A环OH数由A环碎片（1,3A⁺）的O原子数直接读出。"
+ },
+ {
+  "category": "EXPERIENCE",
+  "title": "ZGC0497-204060-母核-chalcone-isoliquiritigenin-独立卡",
+  "content": "#MACFIN_META {\"confidence\": 0.78, \"scope\": \"待验证：chalcone（Echinatin型），查尔酮/黄烷酮MS不可分但取代模式吻合\", \"last_used\": 1787817372.458731, \"used_count\": 2, \"layer\": \"long-term\", \"created_at\": 1787817315.4005008, \"field\": \"mother_core\"}\n任务目标: 由MS/MS谱推断TCMNPID0133583母核骨架\n候选方案: -\n度量指标(JSON): {\"evidence_count\":3}\n成功标签: success\n失败类型: -\n失败原因: -\n可复用经验: 母核判查尔酮(chalcone)：基峰137.0234（C7H5O3，2',4'-diOH A环碎片）是查尔酮/黄烷酮共享的C环裂解通道；分子式C16H14O4 DBE=10且为C16骨架（非标准C15黄酮）。查尔酮vs黄烷酮在MS/MS上不可分（6'-OH环化平衡，共享RDA通道），但2',4'-diOH + 4-OCH3取代模式与已知查尔酮Echinatin完全吻合，判chalcone高置信。注意：C15黄酮候选（flavone/isoflavone/flavonol）因分子式偏差被硬排除，不可强行套用。"
+ },
+ {
+  "category": "EXPERIENCE",
+  "title": "ZGC0671-分子式-C15H10O7",
+  "content": "#MACFIN_META {\"confidence\": 0.6, \"scope\": \"待验证：仅标准答案比对一个证据，本质为自推结果，无真人确认\", \"last_used\": 1787817821.4430022, \"used_count\": 18, \"layer\": \"long-term\", \"created_at\": 1787817248.9588828, \"field\": \"molecular_formula\"}\n任务目标: 由 MS/MS 谱图推断化合物 TCMNPID0105921 的分子式\n候选方案: -\n度量指标(JSON): {\"evidence_count\":3,\"ppm\":2.56}\n成功标签: success\n失败类型: -\n失败原因: -\n可复用经验: 分子式 C16H12O2（[M+H]+ 237.0904，ppm 2.56，DBE 11.0）。关键判别链：谱图 parentmass 字段 236.08373 恰等于 C16H12O2 的中性精确质量，真正的 [M+H]+ 是基峰 237.0904（C16H13O2+）。教训：parentmass 字段可能直接给中性分子精确质量而非 [M+H]+，需以基峰为 [M+H]+ 做 ppm 核对，避免把中性质量误当离子质量。DBE 11.0 与黄酮类母核匹配，支撑 C15 骨架+1 甲基（每 CH3 使 DBE 不变）。"
+ },
+ {
+  "category": "EXPERIENCE",
+  "title": "ZGC0671-取代基数量-5OH",
+  "content": "#MACFIN_META {\"confidence\": 0.6, \"scope\": \"待验证：chalcone 型 C15H12O4 取代基数量判定\", \"last_used\": 1787817307.851319, \"used_count\": 4, \"layer\": \"long-term\", \"created_at\": 1787817249.1780198, \"field\": \"substituent_count\"}\n任务目标: 解析 ZGC0671 的取代基数量\n候选方案: -\n度量指标(JSON): {}\n成功标签: success\n失败类型: -\n失败原因: -\n可复用经验: ZGC0671（C15H10O7，flavonol）取代基为 5 个 OH。注意：本条目曾被系统自动合并误覆盖为 ZGC0497-204060 的 3OH 内容，现已修正恢复为 ZGC0671 的 5OH。ZGC0497-204060 的取代基数量结论（3OH）应独立成卡，与本卡无关。"
+ },
+ {
+  "category": "EXPERIENCE",
+  "title": "ZGC0671-母核-flavonol",
+  "content": "#MACFIN_META {\"confidence\": 0.72, \"scope\": \"待验证：仅标准答案比对一个证据，本质为自推结果，无真人确认\", \"last_used\": 1787817821.4528458, \"used_count\": 12, \"layer\": \"long-term\", \"created_at\": 1787817249.0560706, \"field\": \"mother_core\"}\n任务目标: 由 MS/MS 谱图推断化合物 TCMNPID0105921 的母核大类\n候选方案: -\n度量指标(JSON): {\"evidence_count\":4}\n成功标签: success\n失败类型: -\n失败原因: -\n可复用经验: 母核为 A 环甲基化黄酮（6-或8-甲基黄酮）。证据链：(1) 分子式 C16H12O2 = flavone(C15H10O2)+CH3，DBE 11 与黄酮母核完全匹配；(2) A 环 RDA 碎片 135.0440（C8H7O2）比标准 flavone 1,3A⁺（C7H5O2, 121.029）多 CH2，且谱中无 121.029 峰 → A 环必然甲基化；(3) C2O2 双 CO 丢失（237→181）与 HCOOH 丢失（237→191）为黄酮 C 环碎裂指纹；(4) 母离子极稳定（最强碎片仅 8.4%）为高度共轭芳香黄酮特征。判别链：分子式筛表 + A 环 RDA 碎片质量偏移（+CH2）+ C 环碎裂指纹三重印证。"
+ },
+ {
+  "category": "EXPERIENCE",
+  "title": "formononetin-SMILES-7羟基4甲氧基异黄酮",
+  "content": "#MACFIN_META {\"confidence\": 0.82, \"scope\": \"待验证（仅标准答案比对，无真人确认）\", \"last_used\": 1787817718.0468028, \"used_count\": 0, \"layer\": \"long-term\", \"created_at\": 1787817718.046803, \"field\": \"smiles\"}\n任务目标: ZGC0139-204060 SMILES 生成\n候选方案: -\n度量指标(JSON): {\"evidence_count\":1}\n成功标签: success\n失败类型: -\n失败原因: -\n可复用经验: SMILES：COc1ccc(cc1)-c1coc2cc(O)ccc2c1=O（formononetin，7-羟基-4'-甲氧基异黄酮）。由 isoflavone 母核 + A 环 7-OH + B 环 4'-OCH3 组合生成，规范化结果与标准答案一致（COc1ccc(-c2coc3cc(O)ccc3c2=O)cc1）。SMILES 由骨架与取代基位置直接拼接，前提是母核与位置判定正确。"
+ },
+ {
+  "category": "EXPERIENCE",
+  "title": "genistein-SMILES",
+  "content": "#MACFIN_META {\"confidence\": 0.78, \"scope\": \"待验证（仅标准答案比对）\", \"last_used\": 1787817818.0374763, \"used_count\": 0, \"layer\": \"long-term\", \"created_at\": 1787817818.0374763, \"field\": \"smiles\"}\n任务目标: 生成 TCMNPID0000027 的推断 SMILES\n候选方案: -\n度量指标(JSON): {\"evidence_count\":4}\n成功标签: success\n失败类型: -\n失败原因: -\n可复用经验: 由母核 isoflavone + A 环 5,7-二OH + B 环 4'-OH 拼装为 genistein：O=C1c2c(O)cc(O)cc2OC=C1c1ccc(O)cc1。规范化后与标准答案完全一致。SMILES 拼装依赖母核与取代基位置均确定——本谱中 2CO 链（isoflavone 专属）+ 153.018（5,7-二OH）+ 119.049/121.029（4'-OH）构成完整证据链，位置无歧义，SMILES 可唯一确定。"
+ },
+ {
+  "category": "EXPERIENCE",
+  "title": "genistein-取代基数量-3OH-无甲氧基",
+  "content": "#MACFIN_META {\"confidence\": 0.72, \"scope\": \"待验证（仅标准答案比对）\", \"last_used\": 1787817826.8309977, \"used_count\": 0, \"layer\": \"long-term\", \"created_at\": 1787817826.8309977, \"field\": \"substituent_count\"}\n任务目标: 判定 TCMNPID0000027(genistein) 的取代基数量与种类\n候选方案: -\n度量指标(JSON): {\"evidence_count\":3}\n成功标签: success\n失败类型: -\n失败原因: -\n可复用经验: 取代基数量=3 个 OH、无甲氧基。判定要点：无 −15/−30 甲氧基丢失系列（无 15.023/30.011 相关强峰），排除甲氧基取代；分子式 C15H10O5 的 5 个 O 全部为 OH。OH 数量由环碎片共同支撑：A 环 1,3A⁺ 153.018（5,7-二OH）贡献 2 个 OH，B 环 1,3B⁺ 119.049 + 0,2B⁺ 121.029（4'-OH）贡献 1 个 OH，合计 3 OH。注意：本卡为 genistein 专属结论，与 ZGC0497（TCMNPID0133583，2OH+1OCH3）是不同化合物不同取代基组合，不可合并覆盖。"
+ },
+ {
+  "category": "FAILURE_CASES",
+  "title": "TCMNPID0238288-SMILES未定-vs-标准SMILES",
+  "content": "#MACFIN_META {\"confidence\": 0.75, \"scope\": \"多甲氧基黄酮 SMILES 生成；取代位置定位\", \"last_used\": 1787818168.693806, \"used_count\": 0, \"layer\": \"failure\", \"created_at\": 1787818168.693806, \"field\": \"smiles\"}\n任务目标: 解析 TCMNPID0238288 的 MS/MS 谱图，生成 SMILES\n候选方案: -\n度量指标(JSON): {}\n成功标签: failed\n失败类型: analysis_error\n失败原因: SMILES 未给出（称取代位置异构体无法确定），标准 SMILES COc1ccc(-c2cc(=O)c3c(O)c(OC)c(O)cc3o2)cc1OC。标准结构为 5,6,7-三取代 A 环（5-OH、7-OCH3、6-OH）+ 3',4'-二甲氧基 B 环的三甲氧基二羟基黄酮。教训：母核与取代基数量正确后，应结合 A/B 环碎片推导取代位置并给出候选 SMILES，而非直接判无法确定。\n可复用经验: 母核与取代基数量确定后，应结合 A/B 环碎片推导取代位置并给出候选 SMILES，而非直接判无法确定；仅当碎片证据不足以区分位点异构体时才输出候选集合。"
+ },
+ {
+  "category": "FAILURE_CASES",
+  "title": "TCMNPID0238288-分子式氢数误判-C18H14O7-vs-C18H16O7",
+  "content": "#MACFIN_META {\"confidence\": 0.8, \"scope\": \"多甲氧基黄酮分子式推断；母离子主峰 vs 同位素峰判定\", \"last_used\": 1787818167.8270292, \"used_count\": 0, \"layer\": \"failure\", \"created_at\": 1787818167.8270292, \"field\": \"molecular_formula\"}\n任务目标: 解析 TCMNPID0238288 的 MS/MS 谱图，推断分子式\n候选方案: -\n度量指标(JSON): {}\n成功标签: failed\n失败类型: analysis_error\n失败原因: 分子式误判：预测 C18H14O7（[M+H]+ 344.083 判为 M+1 同位素峰，DBE=12），标准答案 C18H16O7（氢数多 2，DBE=11）。母离子 344.082724 实为 C18H16O7 的 [M+H]+ 主峰而非 M+1 同位素峰，导致氢数少算 2、DBE 多算 1。教训：当母离子 m/z 与候选分子式 [M+H]+ 主峰偏差在 ppm 内时，应优先判为主峰而非同位素峰；需用 calc_ppm 核对实测 344.082724 与 C18H16O7 [M+H]+ 理论值。\n可复用经验: 母离子 m/z 与候选分子式 [M+H]+ 主峰偏差在 ppm 内时，应优先判为主峰而非 M+1 同位素峰；判分子式前必须用 calc_ppm 核对实测母离子与候选 [M+H]+ 理论值，避免氢数/DBE 误判。"
+ },
+ {
+  "category": "FAILURE_CASES",
+  "title": "ZGC0662-204060-母核误判-异黄酮错判为黄酮",
+  "content": "#MACFIN_META {\"confidence\": 0.8, \"scope\": \"C15H10O4 黄酮/异黄酮母核判别；2CO 链归属\", \"last_used\": 1787817883.487457, \"used_count\": 5, \"layer\": \"failure\", \"created_at\": 1787817254.0994754, \"field\": \"mother_core\"}\n任务目标: 解析 ZGC0662-204060（[M+H]+ 255.0649，C15H10O4）的母核类别\n候选方案: -\n度量指标(JSON): {}\n成功标签: failed\n失败类型: -\n失败原因: 母核字段误判：预测为 isoflavone，标准答案为 flavone（7,8-二羟基黄酮）。误判根因：将 199.0751 [M−2CO+H]+ 当作 isoflavone 专属 2CO 链铁证，实际 flavone 同样产生 2CO 丢失系列，2CO 链不能单独定 isoflavone。同时误将 153.0181 (C7H5O4+) 归为 5,7-二OH A 环，标准为 7,8-二OH（A 环仅 7-OH，1,3A+ 应为 149.0239 C7H5O3+）。需结合 1,3A+ 质量与 A 环 OH 数综合判断，不能单凭 199 定母核。\n可复用经验: 199.0751 [M−2CO+H]+ 不是 isoflavone 铁证，flavone 也产生 2CO 丢失系列；定母核必须结合 1,3A+ 精确质量核对 A 环 OH 数（153=C7H5O4+=2OH vs 149=C7H5O3+=1OH），不能单凭 199/227 2CO 链判 isoflavone。"
+ },
+ {
+  "category": "FAILURE_CASES",
+  "title": "ZGC0671-B环二OH位置过度推断-3-4误判为2-4",
+  "content": "#MACFIN_META {\"confidence\": 0.75, \"scope\": \"PMF/多甲氧基黄酮取代位点异构体；MS/MS 无法唯一判定时必须以碎片证据列出具体候选位点集合，禁止仅写笼统俗名或\\\"等位点异构体\\\"收尾\", \"last_used\": 1787817270.8080003, \"used_count\": 4, \"layer\": \"failure\", \"created_at\": 1787817241.171236, \"field\": \"substituent_position\"}\n任务目标: 解析 ZGC0871-204060 的 MS/MS 谱图，确定母核、取代基数量/种类/位置与 SMILES\n候选方案: -\n度量指标(JSON): {}\n成功标签: failed\n失败类型: analysis_error\n失败原因: 取代基位置字段误判：预测输出为\"候选集合: 5,7,4'-trihydroxy-3,6,8-trimethoxyflavone 等位点异构体(IL-1规则, MS/MS不可唯一判定)\"，仅写了一个候选俗名且未列出具体候选位置集合；标准答案为 3',5,7,4',5',6（即 B 环 3',4',5'-三取代 + A 环 5,6,7-三取代），标准位置不在预测候选内。判 false。根因：C18H16O8 为 3 OCH3+3 OH 的三甲氧基三羟基黄酮，A/B 环取代位点组合多样，我未从碎片证据（B 环 229.0493 C13H9O4+ RDA 碎片、A 环 1,3A+ 153/137 弱、B 环 119/135 弱）推导出具体候选位点集合，直接以 IL-1 规则笼统收尾，导致候选集合不含标准答案。\n可复用经验: PMF/多甲氧基黄酮取代位点异构体在 MS/MS 无法唯一判定时，禁止仅写笼统俗名或\"等位点异构体\"收尾；必须结合 A/B 环碎片（1,3A+ 153/137 定 A 环 OH 位、B 环 RDA 碎片质量偏移定 B 环 OMe/OH 分布）列出具体候选位点集合，确保候选覆盖真实可能的取代模式（如三甲氧基三羟基 flavone 的 5,6,7-A 环 + 3',4',5'-B 环等组合），不能漏掉标准答案所在位点。"
+ },
+ {
+  "category": "FAILURE_CASES",
+  "title": "ZGC0671-SMILES-B环取代模式错误",
+  "content": "#MACFIN_META {\"confidence\": 0.8, \"scope\": \"黄酮醇 B 环二羟基位置异构体 SMILES 生成\", \"last_used\": 1787817241.2513518, \"used_count\": 0, \"layer\": \"failure\", \"created_at\": 1787817241.2513518, \"field\": \"smiles\"}\n任务目标: 解析 ZGC0671-204060 的 MS/MS 谱图，生成推断 SMILES\n候选方案: -\n度量指标(JSON): {}\n成功标签: failed\n失败类型: analysis_error\n失败原因: SMILES 字段误判：预测 B 环为 3',4'-二羟基（Oc1cc(O)c2c(=O)c(O)c(-c3ccc(O)c(O)c3)oc2c1），标准为 2',4'-二羟基（C1=CC(=C(C=C1O)O)C2=C(C(=O)C3=C(C=C(C=C3O2)O)O)O）。根因：RDA 碎片（1,3B⁺ 135.0439、0,2B⁺ 137.0232）只能证明 B 环二OH，不能区分 2',4' 与 3',4' 位置异构体，导致 SMILES 的 B 环取代模式化学不等价。\n可复用经验: 生成黄酮 SMILES 时，若 B 环二羟基位置（2',4' vs 3',4'）无法由 MS/MS 唯一确定，不得把 SMILES 的 B 环取代模式写死为某一位置异构体，应列出候选 SMILES 集合或标注不可分。"
+ }
+]

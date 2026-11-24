@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.75, "scope": "C16H12O5 黄酮类 SMILES 结构生成", "last_used": 1787723392.3520093, "used_count": 1, "layer": "failure", "created_at": 1787709220.0351632, "field": "smiles"}
+任务目标: 由 MS/MS 谱生成 C16H12O5 候选 SMILES
+候选方案: -
+度量指标(JSON): {}
+成功标签: failed
+失败类型: analysis_error
+失败原因: SMILES 字段误判：预测=COc1cc(O)ccc1-c1oc2cc(O)ccc2cc1=O（flavone 骨架），标准=COC1=C(C=C(C=C1)C2=COC3=C(C2=O)C=CC(=C3)O)O（isoflavone 骨架，7-OH/3'-OH/4'-OCH3）。误判原因：SMILES 基于错误的 flavone 母核与未确定的取代基位置构建，骨架与取代位点均错，且无法规范化。
+可复用经验: SMILES 生成必须以正确的母核判别为前提：isoflavone 的 C 环是 2,3-不饱和-4-酮（C2 连 B 环、C3 为 sp2 且无 O），与 flavone（C2 连 B 环、C3 有 O）骨架不同。母核或取代基位置未唯一确定时，SMILES 应如实标注无法确定，不可基于错误骨架拼装。

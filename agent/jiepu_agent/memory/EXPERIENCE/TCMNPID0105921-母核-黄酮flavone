@@ -1,0 +1,2 @@
+#MACFIN_META {"confidence": 0.625, "scope": "待验证（标准答案比对单证据）；TCMNPID0105921 C16H12O2 低含氧黄酮（flavone 母核+CH3）", "last_used": 1788486955.7477715, "used_count": 1, "layer": "long-term", "created_at": 1787825885.921558, "field": "mother_core"}
+【化合物 TCMNPID0105921】母核为黄酮（flavone），标准 SMILES Cc1ccc2oc(-c3ccccc3)cc(=O)c2c1 即 6-甲基黄酮。分子式 C16H12O2=flavone 母核 C15H10O2(222)+1CH3(+14)，DBE=11 匹配黄酮稠环。105.0324 苯甲酰基(C7H5O)+135.0440(C8H7O2)是 B 环无取代黄酮特征，非多环芳香酮专属。教训：分子式筛表必须从母核基础式 C15H10O2 穷举，非 C15 排除黄酮前先核对 CH3/OH/OCH3 增量。与 ZGC0671（flavonol 五羟基黄酮醇）母核不同，独立成卡。

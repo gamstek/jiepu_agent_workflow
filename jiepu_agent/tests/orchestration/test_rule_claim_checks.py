@@ -1,0 +1,90 @@
+import json
+
+import pytest
+
+from macfin.orchestration.analysis_tools import peak_assignment_audit
+from macfin.orchestration.rule_checks import SOURCE,check_claims,unsupported_diagnostic_statement
+from macfin.orchestration.schemas import ReportSynthesis
+from macfin.orchestration.schemas import Evidence,CheckResult
+from macfin.orchestration.scoring import score_candidates
+from macfin.orchestration.reporting import validate_synthesis
+from test_real_integration import ModelTransport,service,spectrum
+
+
+def audit(*,formula="C7H5O4",mz="153.0182",claim=True,subtype="flavanone"):
+    assignment=dict(peak_id="p1",fragment_candidate_id="ff1",region="A_ring",channel="Synthetic DI-1 claim",
+        rule_refs=["rule-test"],rule_claims=[dict(rule_ref="rule-test",rule_key="DI-1")] if claim else [])
+    return peak_assignment_audit(peaks=[dict(peak_id="p1",mz=mz,relative_intensity_pct=100)],precursor_mz=257.0801,
+        computed_peak_ids=["p1"],fragments=[dict(candidate_id="ff1",peak_id="p1",formula_candidate_id="f1",
+            ion_formula=formula,charge=1,ppm_abs=0)],paths=[],assignments=[assignment],formula_candidate_id="f1",
+        allowed_rule_ids=["rule-test"],rule_sources={"rule-test":SOURCE},core_subtype=subtype)
+
+
+def test_explicit_rule_clause_checks_formula_polarity_core_and_region():
+    result=audit()
+    assert not result["unexplained_strong_peak_ids"]
+    assert result["rows"][0]["checks"][0]["status"]=="pass"
+
+
+def test_137_cannot_claim_the_153_double_hydroxy_rule():
+    result=audit(formula="C7H5O3",mz="137.0233")
+    assert result["unexplained_strong_peak_ids"]==["p1"]
+    assert "DI-1要求C7H5O4" in result["invalid_assignments"][0]
+    assert result["rows"][0]["assignment"] is None
+
+
+def test_file_citation_alone_is_unknown_without_becoming_a_family_rejection():
+    result=audit(claim=False)
+    assert result["rows"][0]["status"]=="proposed"
+    assert result["rows"][0]["checks"][0]["status"]=="unknown"
+    assert not result["invalid_assignments"]
+
+
+def test_wrong_core_fails_clause_and_unmapped_clause_stays_unknown():
+    assert audit(subtype="flavan-3-ol")["unexplained_strong_peak_ids"]==["p1"]
+    checks=check_claims(dict(peak_id="p1",rule_refs=["rule-test"],rule_claims=[dict(rule_ref="rule-test",rule_key="unmapped")]),
+        None,{"rule-test":SOURCE},"flavanone")
+    assert checks[0]["status"]=="unknown"
+
+
+@pytest.mark.parametrize("text,invalid",[
+    ("137.0232支持A环双羟基模式",True),
+    ("A环二OH可由137.0232确认",True),
+    ("137.0232不能确认A环双羟基",False),
+    ("153.0182是A环双羟基的候选线索",False),
+])
+def test_observed_citation_mismatch_has_a_narrow_guard(text,invalid):
+    assert unsupported_diagnostic_statement(text,["rule-test"],{"rule-test":SOURCE}) is invalid
+
+
+def test_s6_rejects_whole_structure_count_conflicting_with_tool_features(tmp_path):
+    remote=ModelTransport();run=service(tmp_path,remote);run.run(spectrum(),run_id="count-guard")
+    payload=json.loads(remote.calls[-1]["messages"][1]["content"])
+    raw=run.latest.validation_report.synthesis.model_dump(mode="json")
+    target=next(a for a in raw["candidate_assessments"] if a["target_kind"]=="structure")
+    target["supports"][0]["text"]="当前候选整体4个羟基"
+    with pytest.raises(ValueError,match="整体数量"):validate_synthesis(ReportSynthesis(**raw),payload)
+    target["supports"][0]["text"]="当前候选整体2个羟基"
+    validate_synthesis(ReportSynthesis(**raw),payload)
+
+
+def test_chemical_rule_points_require_checked_clause_not_only_file_citation(tmp_path):
+    run=service(tmp_path,ModelTransport());run.run(spectrum(),run_id="rule-score")
+    state=run.latest
+    baseline=score_candidates(state)[0]
+    assert baseline["dimensions"]["chemical_evidence"]["components"]["rule_support"]=="not_recorded"
+    proof=Evidence(evidence_id="synthetic-checked-rule",kind="rule",reference=SOURCE,description="Synthetic test-only clause")
+    structure=state.structure_candidates.candidates[0]
+    structure=structure.model_copy(update=dict(evidence_refs=structure.evidence_refs+(proof.evidence_id,)))
+    mod=state.modification_assessment.candidates[0];audit=mod.peak_audit
+    index=next(i for i,row in enumerate(audit.rows) if row.assignment)
+    rows=list(audit.rows);row=rows[index]
+    rows[index]=row.model_copy(update=dict(checks=(CheckResult(check_id="test-rule-check",target_id=row.peak_id,status="pass",
+        reason="Synthetic checked clause for scoring fixture",evidence_refs=(proof.evidence_id,)),)))
+    mod=mod.model_copy(update=dict(peak_audit=audit.model_copy(update=dict(rows=tuple(rows)))))
+    state=state.validated_update(evidence_registry=state.evidence_registry+(proof,),
+        structure_candidates=state.structure_candidates.model_copy(update=dict(candidates=(structure,))),
+        modification_assessment=state.modification_assessment.model_copy(update=dict(candidates=(mod,))))
+    checked=score_candidates(state)[0]
+    assert checked["dimensions"]["chemical_evidence"]["score"]==baseline["dimensions"]["chemical_evidence"]["score"]+30
+    assert checked["overall_score"]==pytest.approx(baseline["overall_score"]+6)

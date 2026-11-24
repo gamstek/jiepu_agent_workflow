@@ -1,0 +1,92 @@
+# Ch4.1–4.5 药物碎裂 I (图 4.1–4.5, PDF页≤233)
+
+来源: `result/extract_pipeline/final_database.json` (文字优先裁决, 87 图)
+格式: 图号 · 页码 · 类型 · 正文丢失 · m/z · 机制词 · 断裂标记 · SMILES · 裁决状态
+裁决: ✔正文 = 正文/图内标注为真值; VLM补充 = 补充标来源; ⚠n剔除 = n 条矛盾被剔除
+
+- **Fig 4.1** · p151 · 结构式 · 丢失 water(18Da) · m/z — | complementary ion | SMILES c1ccc2ccccc2c1 (conf 0.87) · ✔正文
+- **Fig 4.1** · p151 · 结构式 · 丢失 water(18Da) · m/z 43,57,60,74,98,116,130,183,188,201,218,244,260,261 | complementary ion · ✔正文
+- **Fig 未编号** · p152 · 标注谱图 · 丢失 — · m/z 43,72,98,116 | 断裂标记2 | SMILES CC(C)C.CCC(C)CC (conf 0.78) · ✔正文+VLM补充
+- **Fig 未编号** · p152 · 标注谱图 · 丢失 — · m/z 57,74 | SMILES CC.CCC(C)CC (conf 0.50) · ✔正文+VLM补充
+- **Fig 4.1** · p153 · 结构式 · 丢失 water(18Da) · m/z 181,219,248,335,378,405 | charge retention · ✔正文
+- **Fig 4.1** · p155 · 结构式 · 丢失 formic · m/z 255,283,301,343,359,409,419 | charge migration | SMILES Cc1ccccc1 (conf 0.88) · ✔正文
+- **Fig 4.1** · p156 · 结构式 · 丢失 formic · m/z 238,255,283,294,301,343,359,409,419 | charge migration · ✔正文
+- **Fig 4.1** · p156 · 结构式 · 丢失 formic · m/z 92,122,236,255,283,301,327,343,359,409,419 | charge migration | SMILES C=C(C)c1cc(C(=C)C)c(C)cc1C (conf 0.87) · ✔正文
+- **Fig 4.1** · p157 · 结构式 · 丢失 methanol(32Da), ethene(28Da), hydrogen, tert-butanol · m/z 70,75,92,103,116,122,172,182,208,216,218,236 | SMILES C=C(C)CC.C=C(C)CC.C=C(C)CC (conf 0.62) · ✔正文
+- **Fig 未编号** · p158 · 结构式 · 丢失 — · m/z 160 · ✔正文
+- **Fig 4.1** · p159 · 标注谱图 · 丢失 hydrogen, sulfur, HCN · m/z 78,126,152,160,190,205,224,239,269,296,303,330,390,418,436 · ✔正文
+- **Fig 4.1** · p160 · 结构式 · 丢失 hydrogen, sulfur, HCN · m/z 78,126,160,190,205,224,239,269,296,303,330 · ✔正文
+- **Fig 4.1** · p160 · 结构式 · 丢失 hydrogen, sulfur, HCN · m/z 78,126,160,190,205,224,239,269,295,296,303,330 | SMILES Cc1ccccc1I (conf 0.75) · ✔正文+VLM补充
+- **Fig 4.1** · p161 · 结构式 · 丢失 ammo-, both, HCl(36Da) · m/z 204,205,215,231,253,269,279,296,358,438 | SMILES C=C(C)c1cc(C(C)(C)C)c(C)cc1C.C=C(C)c1cc(C)c(C)cc1C (conf 0.70) · ✔正文
+- **Fig 4.1** · p161 · 结构式 · 丢失 ammo-, both, HCl(36Da) · m/z 204,205,215,231,279,296,358,438 | SMILES Cc1ccc(C)c(C)c1 (conf 0.80) · ✔正文
+- **Fig 4.1** · p162 · 标注谱图 · 丢失 ammo-, both, HCl(36Da) · m/z 78,122,127,170,204,205,206,215,231,234,274,279,290,296,338,353,358,438 · ✔正文
+- **Fig 4.1** · p163 · 标注谱图 · 丢失 HCl(36Da), iminosulfene(79Da) · m/z 78,127,141,170,183,189,190,206,264,274,280,290,308,317,337,344,345,349,353,355,364,381 | 断裂标记1 | SMILES C=C(C)C.C=C/C=C(C)\C(=C/C)CC.CC(C)C.Cc1cccc(C)c1 (conf 0.66) · ✔正文
+- **Fig 4.1** · p163 · 标注谱图 · 丢失 HCl(36Da), iminosulfene(79Da) · m/z 60,78,86,127,141,143,170,171,189,190,206,213,274,280,290,308,317,337,344,345,353,355,364,381 | SMILES C=C(C)C.C=C(C)C(=C)C(=C)C.CC.CC.CC(C)=C(C)C (conf 0.75) · ✔正文(2剔除)
+- **Fig 4.1** · p164 · 结构式 · 丢失 CO, CO · m/z 108,121,125,143,196,230,232,260,423,429,436 | charge retention,complementary ion,direct cleavage | SMILES Cc1ccc(-c2ccccc2)cc1 (conf 0.91) · ✔正文
+- **Fig 4.1** · p165 · 结构式 · 丢失 water(18Da), both · m/z 127,157,179,187,192,195,207,235,401,405,421,423,429 | SMILES c1ccccc1 (conf 0.80) · ✔正文
+- **Fig 4.1** · p165 · 标注谱图 · 丢失 water(18Da), both · m/z 71,142,186,192,195,200,207,221,228,235,247,271,388,401,405,409,423,429 | SMILES C=C/C=C/C.CCC (conf 0.72) · ✔正文
+- **Fig 未编号** · p166 · 标注谱图 · 丢失 — · m/z 141,196,205,233,248 | SMILES C=C(C)C.C=C(C)C.C=C(C)C=C(C)C.CCCC.CCCC.CCCC.CCCCC.Cc1ccc... (conf 0.78) · ✔正文
+- **Fig 4.1** · p167 · 标注谱图 · 丢失 ammonia(17Da), methanediimine(42Da) · m/z 58,60,130,144,145,156,188,199,210,231,317,409 | SMILES c1ccccc1 (conf 0.68) · ✔正文
+- **Fig 4.1** · p167 · 结构式 · 丢失 ammonia(17Da), methanediimine(42Da) · m/z 58,60,202,231,280,311,409,508,552 | SMILES C=C(C)/C(C)=C/C.CC=C(C)C (conf 0.71) · ✔正文(3剔除)
+- **Fig 4.1** · p168 · 结构式 · 丢失 ethanal(44Da) · m/z 58,99,100,163,197,202,280,283,299,311,329,377,429,445,475,508,550,552 | 断裂标记1 | SMILES C=C1C=CCC=C1C.CCCC.CCCC (conf 0.79) · ✔正文(2剔除)
+- **Fig 4.1** · p169 · 标注谱图 · 丢失 — · m/z 98,99,100,163,301,311,377,475 | h-rearrangement,charge retention,complementary ion,direct cleavage | SMILES C=C(C)c1cc(C)ccc1C.CCC(C)(C)C.CCC(C)(C)C.CCCCCC(C)CC (conf 0.82) · ✔正文
+- **Fig 4.1** · p170 · 标注谱图 · 丢失 ethene(28Da), ethanal(44Da) · m/z 58,72,86,100,145,173,201,279,282,310,345,373,429,473,489,547 | neutral loss | 断裂标记1 · ✔正文
+- **Fig 4.1** · p170 · 标注谱图 · 丢失 ethene(28Da), ethanal(44Da) · m/z 150,165,178,260,279,282,303,310,370,429,455,473,489 | neutral loss | SMILES C=C(C)C.C=C(C)C(C)C(C)c1ccc(C)cc1.C=C(C)CCC.Cc1ccccc1C.Cc... (conf 0.79) · ✔正文
+- **Fig 4.2** · p175 · 标注谱图 · 丢失 — · m/z 58,70,86,98,100,113,141,171,180,198,200,212,240,285,299,340 | charge retention | 断裂标记2 | SMILES CC=C(C)C.Cc1ccccc1C (conf 0.82) · ✔正文+VLM补充
+- **Fig 未编号** · p176 · 结构式 · 丢失 — · m/z — | 断裂标记1 | SMILES C/C=C/C(C)=C(C)C.CC=C(C)C (conf 0.82) · 
+- **Fig 4.2** · p177 · 标注谱图 · 丢失 carbon, water(18Da) · m/z 98,100,135,143,153,163,191,207,213,214,217,256,265,305,342,369,411 | SMILES CC.CC/C=C(/c1ccccc1C)c1cc(C)ccc1C (conf 0.82) · ✔正文
+- **Fig 4.2** · p178 · 标注谱图 · 丢失 carbon, water(18Da) · m/z 95,123,135,153,163,165,191,194,207,212,217,262,291,331,369,376,411 | SMILES c1ccccc1 (conf 0.75) · ✔正文
+- **Fig 未编号** · p179 · 标注谱图 · 丢失 — · m/z 84,192,227,270,296 | SMILES C=C(C)c1ccccc1C.CC.CC1CCCC1.Cc1ccc(C)c(C)c1 (conf 0.44) · ✔正文
+- **Fig 4.2** · p180 · 标注谱图 · 丢失 piperidine(85Da) · m/z 58,98,165,179,191,194,198,205,233,278,291,376 | SMILES C1=c2ccccc2=Cc2ccccc2C1 (conf 0.88) · ✔正文
+- **Fig 4.2** · p181 · 结构式 · 丢失 — · m/z 86,100,143,171,192,193,223,224,235,252,266,280,315,364 | charge retention | SMILES C=Cc1ccccc1CC (conf 0.80) · ✔正文
+- **Fig 4.2** · p182 · 标注谱图 · 丢失 water(18Da), ethene(28Da) · m/z 70,109,116,151,178,192,215,234,262,280,307,325 | SMILES C=C(c1ccc(C)cc1)c1ccc(C)cc1C (conf 0.89) · ✔正文
+- **Fig 4.2** · p183 · 标注谱图 · 丢失 morpholine(87Da) · m/z 44,70,91,109,111,114,116,123,139,159,163,182,192,215,260,269,278,325 | 断裂标记1 | SMILES CCCC (conf 0.87) · ✔正文
+- **Fig 4.2** · p184 · 结构式 · 丢失 either, ethanal(44Da), ben-, CO, fluorobenzonitrile(121Da), chlorobenzonitrile(137Da) · m/z 91,154,193,222,228,241,257,284,285,287,303,314,319 | SMILES C=C(CC)c1ccccc1 (conf 0.83) · ✔正文+VLM补充(3剔除)
+- **Fig 4.2** · p185 · 结构式 · 丢失 either, ethanal(44Da), ben-, CO, fluorobenzonitrile(121Da), chlorobenzonitrile(137Da) · m/z 91,140,154,165,193,207,208,222,226,228,241,243,257,271,284,287,303,314,319 | SMILES C=C(C)C/N=C(/c1ccccc1)c1cc(I)ccc1C (conf 0.87) · ✔正文
+- **Fig 4.2** · p187 · 结构式 · 丢失 water(18Da), ethene-, water(18Da) · m/z 104,138,163,166,194,206,214,231,239,241,269,283,287,301,305,321 | SMILES C=C(c1ccccc1)c1cc(I)ccc1I (conf 0.87) · ✔正文(5剔除)
+- **Fig 4.2** · p188 · 结构式 · 丢失 water(18Da), ethene-, water(18Da) · m/z 104,138,163,165,166,205,206,214,231,239,241,255,269,274,281,283,301,305,309,321 | SMILES C=C(c1ccccc1)c1ccccc1C (conf 0.85) · ✔正文
+- **Fig 4.2** · p189 · 标注谱图 · 丢失 HX, CO, CO, hydrogen, nitroxyl(31Da) · m/z 86,92,100,120,164,166,194,206,222,252,253,268,280,296,309 | SMILES c1ccccc1 (conf 0.85) · ✔正文
+- **Fig 4.2** · p190 · 结构式 · 丢失 nociception · m/z 58,72,86,92,100,120,164,235,237,241,242 | charge retention | SMILES C=C(/C=C/C)/C(=C\CC(C)C)CC.C=C(C)C.C=C(C)C.C=C(C)C.C=C(C)... (conf 0.68) · ✔正文
+- **Fig 4.2** · p191 · 结构式 · 丢失 propanal(58Da), formic, CO · m/z 54,78,96,101,102,104,113,116,141,159,174,182,185,203,208,222,225,227,251,253,265,274,291,338 | SMILES C=CC=C (conf 0.85) · ✔正文
+- **Fig 4.2** · p192 · 结构式 · 丢失 CO, methylamine(31Da) · m/z 91,104,105,119,126,145,162,176,182,185,204,219,225,227,234,253,291 | SMILES c1ccccc1 (conf 0.84) · ✔正文
+- **Fig 4.2** · p192 · 标注谱图 · 丢失 CO, methylamine(31Da) · m/z 91,99,104,105,112,119,126,145,176,182,185,204,225,227,234,253,291 · ✔正文
+- **Fig 未编号** · p195 · 标注谱图 · 丢失 — · m/z 43,93,110 | SMILES C1=CCC=C1.C=C(C)C.Cc1ccc(C)cc1.Cc1ccc(C)cc1.Cc1ccccc1.Cc1... (conf 0.86) · ✔正文
+- **Fig 4.3** · p196 · 标注谱图 · 丢失 ethenone(42Da), ammonia(17Da), carbon · m/z 43,59,65,92,93,110,121,137,139,152,163 | 断裂标记1 | SMILES C=C(C)C.C=C(C)C.C=C(C)c1ccccc1C.C=C(C)c1ccccc1C.C=C(C)c1c... (conf 0.73) · ✔正文
+- **Fig 4.3** · p197 · 结构式 · 丢失 water(18Da), HCOOH · m/z 78,92,106,107,108,137,154,155,183,211,249,255,283,301 · ✔正文
+- **Fig 4.3** · p198 · 标注谱图 · 丢失 both, HF, water(18Da) · m/z 77,92,93,105,116,120,164,177,178,179,180,196,197,200,209,214,216,217,237,240,242,243,245,253,281,283,296,297,371 | 断裂标记2 | SMILES C=C(C)c1ccccc1.CC(C)(C)c1ccccc1 (conf 0.83) · ✔正文
+- **Fig 4.3** · p200 · 结构式 · 丢失 phenyl, N-phenylformamide(121Da), water(18Da) · m/z 80,94,120,131,160,170,188,190,211,216,295,307,309,339,421,439 | SMILES CCCC(CC)c1ccccc1C.Cc1ccccc1 (conf 0.79) · ✔正文
+- **Fig 4.3** · p201 · 标注谱图 · 丢失 water(18Da) · m/z 92,93,95,105,120,121,131,133,147,150,160,164,170,186,188,190,204,211,231,250,306,307,323,332,336,338 | 断裂标记3 | SMILES [CH2+]C (conf 0.62) · ✔正文+VLM补充(1剔除)
+- **Fig 4.3** · p202 · 标注谱图 · 丢失 sulfur · m/z 80,99,118,121,125,131,144,164,168,186,192,195,208,210,216,233,234,250,266,270,271,272,273,306,313,315,330,334,336,370 | charge retention | SMILES C=C1Cc2ccccc2-c2ccccc21 (conf 0.90) · ✔正文(2剔除)
+- **Fig 4.4** · p205 · 标注谱图 · 丢失 sul- · m/z 57,74,92,107,108,156,171,173,270,272 | SMILES C=CC=[IH] (conf 0.70) · ✔正文
+- **Fig 4.4** · p205 · 标注谱图 · 丢失 sul- · m/z 57,74,92,100,108,156,169,171,225,270,272,288,350,352,364,369,376,395,412,494 | 断裂标记1 · ✔正文
+- **Fig 未编号** · p205 · 结构式 · 丢失 — · m/z — | SMILES C=C(C)C.CC.CC.CC.Cc1ccc(C)cc1 (conf 0.63) · VLM补充
+- **Fig 4.4** · p206 · 标注谱图 · 丢失 — · m/z 43,46,60,71,82,85,88,113,125,130,135,153,166,225,308,318,350,367,401 | complementary ion · ✔正文
+- **Fig 4.4** · p207 · 标注谱图 · 丢失 — · m/z 82,95,99,124,130,136,144,149,155,159,172,176,189,198,225,253,259,270,308,338,346,350,367,401 | complementary ion | SMILES c1ccccc1 (conf 0.88) · ✔正文
+- **Fig 4.4** · p209 · 标注谱图 · 丢失 iminosulfene(79Da), dimethylamine · m/z 85,111,119,121,130,139,154,155,159,176,189,207,224,233,259,270,274,276,315,316,332,361,362 | h-rearrangement | 断裂标记1 | SMILES C=C(C)c1ccc(C)cc1 (conf 0.80) · ✔正文
+- **Fig 4.4** · p209 · 结构式 · 丢失 iminosulfene(79Da), dimethylamine · m/z 130,155,159,176,189,224,259,270,315,332 | h-rearrangement | SMILES C=C(C)C(C)(C)Cc1cc(C)c(C)c(C)c1.CCC.CCC.Cc1cc(C)c(C)c(C)c... (conf 0.83) · ✔正文
+- **Fig 4.4** · p210 · 结构式 · 丢失 water(18Da), its, acetic, ethanal(44Da), iso-butene(56Da) · m/z 85,115,143,173,199,243,285,301,303,319,321,417,419,435 | SMILES CC1C=CC=CC1.CCc1ccccc1C (conf 0.78) · ✔正文+VLM补充(3剔除)
+- **Fig 4.4** · p211 · 标注谱图 · 丢失 water(18Da) · m/z 87,115,143,173,225,243,250,267,285,292,301,319,322,348,380,391,405,419,422,425,435,440,448,466,559 | 断裂标记2 | SMILES C=C/C=C/C(C)=C(\C)c1ccccc1C (conf 0.85) · ✔正文
+- **Fig 4.4** · p212 · 标注谱图 · 丢失 water(18Da), acetic, propene(42Da) · m/z 68,87,96,116,160,164,210,236,250,264,292,322,323,325,348,380,410,440,448 | SMILES C=C(C)/C(C)=C/C.C=C1C=CCC=C1.CCC (conf 0.72) · ✔正文
+- **Fig 4.4** · p212 · 标注谱图 · 丢失 water(18Da), acetic, propene(42Da) · m/z 87,133,167,210,236,250,264,292,322,348,380,410,440,448 | SMILES C=C(C)C.C=C(C)C.CCCC(C)CCC.CCCCC.CCCCC.Cc1ccc(C)c(C)c1.Cc... (conf 0.69) · ✔正文
+- **Fig 4.4** · p213 · 标注谱图 · 丢失 methylamine(31Da) · m/z 68,83,93,96,124,138,156,164,184,197,211,212,285,294,298,313,325 | complementary ion | 断裂标记1 | SMILES C=C(C)c1cc(C)c(C)cc1C.CCC.CCC.CCCC (conf 0.83) · ✔正文
+- **Fig 4.5** · p216 · 标注谱图 · 丢失 both, water(18Da), water(18Da) · m/z 57,74,134,151,152,153,170,208,226,304 | SMILES CC.CC.CC(C)(C)C.CCC(C)C (conf 0.58) · ✔正文+VLM补充(1剔除)
+- **Fig 4.5** · p216 · 结构式 · 丢失 both, water(18Da), water(18Da) · m/z 134,135,151,152,153,170,208,226,304 | SMILES CCC(C)c1cc(C)cc(C)c1.Cc1ccc(CC(C)C)cc1 (conf 0.83) · ✔正文
+- **Fig 4.5** · p218 · 标注谱图 · 丢失 — · m/z 58,130,167,168,181,196,201,202,215,240,241,245,256,271,291,304,330,344 | SMILES C=C/C=C\C=C(/C)C(CCC)c1ccccc1.CC/C=C/c1ccccc1.CCCC.CCCC.C... (conf 0.48) · ✔正文
+- **Fig 4.5** · p218 · 标注谱图 · 丢失 — · m/z 72,91,97,163,167,181,202,211,215,216,240,245,256,271,291,304,330,344 | SMILES C=C/C=C/C.C=C/C=C/CC(C)C (conf 0.75) · ✔正文
+- **Fig 4.5** · p218 · 标注谱图 · 丢失 — · m/z 167,181,202,215,240,245,256,271,282,291,294,304,330,344 | SMILES C=C/C=C\C1=C(C)C(=C2CCCCC2)c2ccc(C)cc2CC1 (conf 0.82) · ✔正文
+- **Fig 4.5** · p219 · 标注谱图 · 丢失 diethylamine, cyclohexene(84Da), water(18Da), propene(42Da) · m/z 91,98,100,116,124,142,163,167,171,173,181,183,189,245,253,308,318,326,340,358,368 | SMILES C=C(C)C(/C=C\C)c1ccccc1C (conf 0.85) · ✔正文
+- **Fig 4.5** · p220 · 结构式 · 丢失 diethylamine, cyclohexene(84Da), water(18Da), propene(42Da) · m/z 91,100,142,163,167,171,173,189,199,245,308,318,340,358,368 | SMILES C=C.C=C (conf 0.59) · ✔正文
+- **Fig 4.5** · p221 · 结构式 · 丢失 di-iso-propylmethylamine(115Da), ethene(28Da) · m/z 58,100,181,199,219,233,245,253,276 | SMILES C=CC=C (conf 0.89) · ✔正文
+- **Fig 4.5** · p221 · 结构式 · 丢失 di-iso-propylmethylamine(115Da), ethene(28Da) · m/z 58,86,100,181,199,206,251,253 | SMILES C=CC=C (conf 0.80) · ✔正文
+- **Fig 4.5** · p222 · 结构式 · 丢失 — · m/z 46,58,86,91,149,151,172,178,189,206,243,251,288,380 | SMILES C=CC=C (conf 0.79) · ✔正文
+- **Fig 4.5** · p223 · 结构式 · 丢失 water(18Da), methylamine(31Da), both · m/z 91,151,172,189,198,209,213,225,231,239,243,257,270,288,380 | SMILES CCC.Cc1ccc2c(c1C)C1(C=CC=CC1C)C=CC2 (conf 0.82) · ✔正文
+- **Fig 4.5** · p223 · 结构式 · 丢失 water(18Da), methylamine(31Da), both · m/z 91,151,172,189,213,231,239,243,257,270,288,380 · ✔正文
+- **Fig 4.5** · p224 · 结构式 · 丢失 iso-butene(56Da), iso-butene, water(18Da), ammonia(17Da), hydrazine(32Da) · m/z 56,57,84,139,152,160,181,195,198,227,238,288,294 · ✔正文
+- **Fig 4.5** · p225 · 标注谱图 · 丢失 iso-butene(56Da), iso-butene, water(18Da), ammonia(17Da), hydrazine(32Da) · m/z 56,57,70,84,91,98,112,114,119,132,139,152,160,181,188,195,197,198,227,238,249,261,279,288,294,336,381 | SMILES C/C=C1/CC(C)C(CC(C)CC)C(C)=C1CC (conf 0.86) · ✔正文
+- **Fig 4.5** · p227 · 标注谱图 · 丢失 water(18Da), either · m/z 86,88,130,297,321,358,363,381,384,445,528 | 断裂标记1 | SMILES C=C/C=C/C (conf 0.85) · ✔正文(2剔除)
+- **Fig 4.5** · p229 · 结构式 · 丢失 ethene(28Da), hydrogen · m/z 58,63,78,92,106,120,140,142,146,154,182,233,261,295,323 | charge retention | SMILES C=CCC.CCC.CCCCC.CCC[C+](C)(C)C (conf 0.75) · ✔正文
+- **Fig 4.5** · p230 · 标注谱图 · 丢失 either, carbon · m/z 122,132,165,168,185,194,196,229,230,246,273,304,305,503,657 | 断裂标记1 · ✔正文+VLM补充
+- **Fig 4.5** · p230 · 标注谱图 · 丢失 either, carbon · m/z 122,132,165,168,185,194,196,229,230,246,304,305,503,657 | SMILES [CH2-]C.[CH2-][CH2-] (conf 0.76) · ✔正文
+- **Fig 4.5** · p231 · 结构式 · 丢失 either, carbon · m/z 122,132,165,168,185,194,196,208,229,230,235,246,251,256,304,305,315,372,503,657 | SMILES Cc1cccc(C)c1C (conf 0.89) · ✔正文
+- **Fig 4.5** · p232 · 结构式 · 丢失 one, formic, dehydroglucuronic · m/z 195,207,275,286,303,319,321,495,569,854 | charge retention | SMILES c1ccccc1 (conf 0.87) · ✔正文
+- **Fig 4.5** · p232 · 标注谱图 · 丢失 one, formic, dehydroglucuronic · m/z 113,185,195,207,229,275,303,319,321,383,495,503 | charge retention · ✔正文

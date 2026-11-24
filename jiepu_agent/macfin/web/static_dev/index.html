@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>质谱解谱 Agent</title>
+  <style>
+    /* 对比页布局(内联,防缓存):卡片贴内容、图全宽、无留白 */
+    .spec-page { height: 100vh; padding: 0 18px 10px; overflow-y: auto; }
+    .sp-two { display: flex; flex-direction: column; gap: 12px; }
+    .sp-two .card { flex: 0 0 auto !important; display: block !important; padding: 10px 14px; }
+    .sp-two .card-head { margin-bottom: 6px; }
+    #sp-spec-obs, #sp-spec-pred, #sp-spec-mixed { display: block; width: 100%; border: 1px solid var(--line-2); border-radius: 10px; background: #fbfcfe; padding: 6px; }
+    #sp-spec-obs svg, #sp-spec-pred svg, #sp-spec-mixed svg { display: block; width: 100% !important; height: auto !important; }
+  </style>
+  <link rel="stylesheet" href="/static/ppt.css?v=1788766531" />
+</head>
+<body>
+  <div class="wrap">
+
+    <!-- 顶栏 -->
+    <header class="doc-head">
+      <h1>质谱解谱 <b>Agent</b></h1>
+      <span class="sub">400-Da 小分子天然产物(如黄酮类)自主解谱</span>
+      <span class="right refs">配色:前端设计.pdf · 流程:解谱Agent任务规划.docx</span>
+    </header>
+
+    <!-- 六步导航 -->
+    <nav id="steps" class="steps">
+      <button class="step active" data-step="1" type="button">1 谱图输入</button>
+      <button class="step" data-step="2" type="button">2 谱图预处理</button>
+      <button class="step" data-step="3" type="button">3 结构生成</button>
+      <button class="step" data-step="4" type="button">4 结构验证</button>
+      <button class="step" data-step="5" type="button">5 结构查看</button>
+      <button class="step" data-step="6" type="button">6 报告输出</button>
+    </nav>
+
+    <!-- ============ 1 谱图输入 ============ -->
+    <section id="view-1" class="view">
+      <div class="card">
+        <div class="card-head">
+          <h2><span class="step-badge">①</span>谱图输入</h2>
+          <span class="field-help" style="margin:0">拖入/选择谱图文件(mgf / mzML、txt),也可直接写文字;点击 📎 选择</span>
+        </div>
+        <div id="compose" class="compose-box">
+          <div id="file-list" class="attach-list"></div>
+          <textarea id="compose-input" class="compose-input" rows="2" placeholder="给解谱 Agent 写点什么…(可选:谱图来源、碰撞能量、UV / MS 等线索)"></textarea>
+          <p id="file-status" class="field-help"></p>
+          <div class="compose-tools">
+            <input id="file-input" type="file" accept=".mgf,.mzml,.mzML,.txt" hidden />
+            <button class="btn small primary" id="pick-file" type="button">📎 选择文件(mgf / mzML / txt)</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2><span class="step-badge">②</span>输入信息</h2>
+          <span class="field-help" style="margin-left:10px">分子式、补充信息、元素均可留空;缺 MS1 且预测失败时会提示补分子式</span>
+        </div>
+        <div style="margin-top:0">
+          <label class="field-label" for="formula-input">分子式</label>
+          <input id="formula-input" type="text" placeholder="例:C9H8O4" />
+          <p class="field-help">补充信息(谱图来源、碰撞能量、UV/MS 等)请在「① 谱图输入」的输入框填写。</p>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn primary" id="to-step2" type="button">解析谱图并进入预处理 →</button>
+      </div>
+    </section>
+
+    <!-- ============ 2 谱图预处理 ============ -->
+    <section id="view-2" class="view hidden">
+      <div id="s2-warn" class="banner-warn hidden"></div>
+
+      <div class="checks-card">
+        <div class="checks-strip">
+          <div class="ck"><span>MS1 是否存在</span><b id="chk-ms1">—</b></div>
+          <div class="ck"><span>MS2 峰数量(建议 &gt;5)</span><b id="chk-peaks">—</b></div>
+          <div class="ck"><span>预测分子式</span><b id="chk-formula">—</b></div>
+          <button class="btn soft small" id="predict-btn" type="button">MS1+MS2 联合预测分子式</button>
+          <span class="ck-state" id="s2-state">—</span>
+        </div>
+      </div>
+
+      <div class="card plot-card">
+        <div class="card-head">
+          <h2>MS1 / MS2 绘图</h2>
+          <div class="tabs" id="ms-tabs">
+            <button class="active" data-ms="1" type="button">MS1</button>
+            <button data-ms="2" type="button">MS2</button>
+          </div>
+        </div>
+        <div id="spectrum-plot" class="spectrum-plot" style="position:relative">
+          <div id="spec-tooltip" class="spec-tooltip hidden"></div>
+        </div>
+        <p class="field-help">鼠标悬停峰查看数据(m/z · 强度 · 相对基峰 · 排名);点击峰在图上钉住;分子式确定后按算法标注碎片离子子式。</p>
+      </div>
+
+      <div class="actions">
+        <button class="btn soft" id="back-step1" type="button">返回修改</button>
+        <button class="btn primary" id="to-step3" type="button">开始结构生成(推理过程实时可见)→</button>
+      </div>
+    </section>
+
+    <!-- ============ 3 结构生成 ============ -->
+    <section id="view-3" class="view hidden">
+      <div class="card">
+        <div class="card-head">
+          <h2><span class="step-badge">③</span>结构生成</h2>
+          <span class="field-help" style="margin:0">小模型(FRIGID)top5 ≈20s · 大模型推理(子式+化学知识)≈1min(再接入)</span>
+        </div>
+        <div id="gen-progress"></div>
+        <div id="gen-cands" class="cands"></div>
+        <p class="field-help" id="gen-note">小模型(FRIGID)top5 + 大模型推理结果已合并去重;候选暂时只展示,验证完成后可点击。</p>
+      </div>
+      <div class="actions">
+        <button class="btn soft" id="back-step2" type="button">返回</button>
+        <button class="btn primary" id="to-step4" type="button">进入结构验证 →</button>
+      </div>
+    </section>
+
+    <!-- ============ 4 结构验证 ============ -->
+    <section id="view-4" class="view hidden">
+      <div class="card">
+        <div class="card-head">
+          <h2><span class="step-badge">④</span>结构验证</h2>
+          <div class="ms-toolbar" style="margin:0 0 0 auto">
+            排序:<select id="sort-select">
+              <option value="score">可信度</option>
+              <option value="mw">分子量</option>
+            </select>
+          </div>
+        </div>
+        <div id="v4-cands" class="cands"></div>
+        <p class="field-help" id="v4-sub">可信度 = 大小模型加权(小模型取 tanimoto,大模型取综合分);GLACIER cosine 待接入;按可信度实时排序,算完允许点击查看。</p>
+      </div>
+      <div class="actions">
+        <button class="btn soft" id="back-step3" type="button">返回</button>
+      </div>
+    </section>
+
+    <!-- ============ 5 结构查看 ============ -->
+    <section id="view-5" class="view hidden">
+      <div class="card">
+        <div class="card-head">
+          <h2><span class="step-badge">⑤</span>结构查看</h2>
+          <span id="v5-badge" class="badge">候选结构 —</span>
+        </div>
+        <div id="v5-body"></div>
+      </div>
+      <div class="actions">
+        <button class="btn soft" id="back-step4" type="button">返回验证</button>
+        <button class="btn primary" id="to-step6" type="button">生成解谱报告 →</button>
+      </div>
+    </section>
+
+    <!-- ============ 6 报告输出 ============ -->
+    <section id="view-6" class="view hidden">
+      <div class="card">
+        <div class="card-head">
+          <h2><span class="step-badge">⑥</span>报告输出</h2>
+          <button class="btn soft small" id="copy-report" type="button" style="margin-left:auto">复制报告</button>
+        </div>
+        <div id="report-body"></div>
+      </div>
+      <div class="actions">
+        <button class="btn soft" id="back-step5" type="button">返回查看</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- 附件内容预览 -->
+  <div id="file-modal" class="ptable-modal hidden">
+    <div class="ptable-panel">
+      <div class="ptable-head">
+        <b id="file-modal-title">查看文件</b>
+        <span class="field-help" id="file-modal-meta"></span>
+        <button class="btn small" id="close-file-modal" type="button">✕ 关闭</button>
+      </div>
+      <pre id="file-modal-body" class="file-modal-body"></pre>
+    </div>
+  </div>
+
+  <!-- 会话推理过程 -->
+  <div id="session-modal" class="ptable-modal hidden">
+    <div class="ptable-panel">
+      <div class="ptable-head">
+        <b id="session-modal-title">会话推理过程</b>
+        <span class="field-help" id="session-modal-meta"></span>
+        <button class="btn small" id="close-session-modal" type="button">✕ 关闭</button>
+      </div>
+      <div id="session-events" class="session-events"></div>
+    </div>
+  </div>
+
+
+  <!-- 碎片结构大图 -->
+  <div id="frag-modal" class="ptable-modal hidden">
+    <div class="ptable-panel">
+      <div class="ptable-head">
+        <b id="frag-modal-title">碎片结构</b>
+        <span class="field-help" id="frag-modal-meta"></span>
+        <button class="btn small" id="close-frag-modal" type="button">✕ 关闭</button>
+      </div>
+      <div id="frag-modal-body" style="display:flex;justify-content:center;padding:8px"></div>
+      <p class="field-help" id="frag-modal-note"></p>
+    </div>
+  </div>
+
+  <!-- 六维雷达放大 -->
+  <div id="radar-modal" class="ptable-modal hidden">
+    <div class="ptable-panel">
+      <div class="ptable-head">
+        <b>六维评分雷达(放大)</b>
+        <span class="field-help">中心=综合置信度;●暂缺=该维度无数据/模型未接入</span>
+        <button class="btn small" id="close-radar-modal" type="button">✕ 关闭</button>
+      </div>
+      <div id="radar-big" style="display:flex;justify-content:center"></div>
+      <div id="radar-dims" class="radar-dims"></div>
+    </div>
+  </div>
+
+  <!-- 全屏:预测谱 vs 实测谱(上下两谱) -->
+  <div id="spec-page" class="spec-page hidden">
+    <div class="sp-head">
+      <b>📈 预测谱 vs 实测谱</b><span id="sp-title" class="field-help" style="margin:0 10px"></span>
+      <button class="btn small" id="close-spec-page" type="button">✕ 关闭</button>
+    </div>
+    <div class="sp-two">
+      <div class="card" style="margin-top:0">
+        <div class="card-head"><h2>实测谱(原始 MS2)</h2><span class="field-help">点击/悬停峰 → 下方预测谱对应峰高亮</span></div>
+        <div id="sp-spec-obs" style="border:1px solid var(--line-2);border-radius:10px;background:#fbfcfe;padding:8px"></div>
+      </div>
+      <div class="card" style="margin-top:0">
+        <div class="card-head"><h2>预测谱(ICEBERG)</h2><span id="sp-pred-meta" class="field-help"></span></div>
+        <div id="sp-spec-pred" style="border:1px solid var(--line-2);border-radius:10px;background:#fffdf8;padding:8px"></div>
+      </div>
+      <div class="card" style="margin-top:0">
+        <div class="card-head"><h2>混合对比(实测蓝 · 预测红 · 同坐标叠加)</h2><span class="field-help">悬停/点击峰查看数据</span></div>
+        <div id="sp-spec-mixed" style="border:1px solid var(--line-2);border-radius:10px;background:#fbfcfe;padding:8px"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/ppt.js?v=1788766531"></script>
+</body>
+</html>

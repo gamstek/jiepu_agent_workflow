@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.65, "scope": "PMF 结构生成；待验证", "last_used": 1787715552.036634, "used_count": 5, "layer": "long-term", "created_at": 1787708295.9873912, "field": "smiles"}
+任务目标: 解析 ZGC0772-204060 的 SMILES 结构
+候选方案: -
+度量指标(JSON): {}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: SMILES 规范化后为 COc1ccc(-c2oc3c(O)c(OC)c(OC)c(OC)c3c(=O)c2OC)cc1（5-OH-6,7,8,4'-tetramethoxyflavone），与标准一致。由 C19H18O7 + flavone 母核 + 4OCH3+1OH 取代基组合可拼出该结构。

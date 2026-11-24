@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.78, "scope": "待验证（标准答案比对确认 5,7,3',4'）", "last_used": 1787820773.1973581, "used_count": 1, "layer": "long-term", "created_at": 1787820773.1973584, "field": "substituent_position"}
+任务目标: 由 MS/MS 碎片定位 Eriodictyol 的 4 个 OH 位置
+候选方案: -
+度量指标(JSON): {"evidence_count":3}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: 位置由碎片推导：A 环 5,7-二OH——基峰 1,3A⁺ 153.0183（C7H5O4，A 环 5,7-二OH + C 环 4-酮氧）主导；B 环 3',4'-二OH——0,4B⁺ 163.0392（B 环 catechol + C2）、0,4B⁺−CO 135.0443、1,2B⁺ 123.0440。三碎片互证 B 环邻二酚（catechol）结构。位置由碎片唯一确定，无歧义。

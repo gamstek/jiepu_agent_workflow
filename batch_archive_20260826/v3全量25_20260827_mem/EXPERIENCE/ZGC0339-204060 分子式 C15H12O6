@@ -1,0 +1,11 @@
+#MACFIN_META {"confidence": 0.8, "scope": "待验证", "last_used": 1787826158.5511663, "used_count": 0, "layer": "long-term", "created_at": 1787825341.0490682, "field": "molecular_formula"}
+任务目标: 由 MS/MS 谱推断黄酮苷元分子式（多化合物证据）
+候选方案: -
+度量指标(JSON): {"ppm":0.05,"dbe":10}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: 
+【化合物证据1 - ZGC0339-204060】母离子 [M+H]+ 289.0705 对应中性分子 C15H12O6（理论 [M+H]+ 289.07066，偏差 0.57 ppm，DBE=10）。判别链：先按筛表枚举 C15 黄酮骨架——flavanone/chalcone 224 (C15H12O4) + 2×OH = C15H12O6，DBE=10 落在 flavanone 类范围上界。排除卤素（M+2 同位素 0.012 无 Cl/Br 特征）、排除 N（标称质量 288 为偶数，符合偶数 N 规则）。
+【化合物证据2 - TCMNPID0073853】parentmass 288.0634 精确匹配 C15H12O6（288.06339，偏差 0.05 mDa），[M+H]+ 289.0671 为母离子；DBE=10 是饱和 C 环黄酮类（flavanone/chalcone）判据，直接硬排除需 DBE=11 的 flavone/flavonol/isoflavone。m/z 288 黄酮苷元优先考虑 C15H12O6（flavanone/chalcone 型，如 Eriodictyol/naringenin/butin），而非 C15H10O6（flavone 型）。
+两化合物均为 C15H12O6 flavanone 型，DBE=10 判据一致，方法论可复用。

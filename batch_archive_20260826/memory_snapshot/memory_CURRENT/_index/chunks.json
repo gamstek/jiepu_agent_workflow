@@ -1,0 +1,57 @@
+[
+ {
+  "category": "CONVERSATION",
+  "title": "ZGC0367-204060 解析过程记录",
+  "content": "#MACFIN_META {\"confidence\": 0.7, \"scope\": \"\", \"last_used\": 1787709188.04426, \"used_count\": 0, \"layer\": \"short-term\", \"created_at\": 1787709188.0442603}\n化合物 ZGC0367-204060，[M+H]+ 285.0757，推断分子式 C16H12O5（0.53 ppm，DBE=11）。母核 flavone（黄酮），单甲氧基二羟基。关键碎片：270.0522（-CH3 甲氧基）、253.0495（-CH3OH）、225.0546（-CH3OH-CO）、137.0234（C7H5O3+，A 环单羟基 rC1,4^A）、134.0363（C8H6O2+，B 环 rC1,4^B）。A 环单 OH，B 环 OH+OCH3。位置未由 MS/MS 唯一确定：候选 7,4'-dihydroxy-3'-methoxyflavone 与 7,3'-dihydroxy-4'-methoxyflavone（MS/MS 不可分）。本卡仅确证母核 flavone 与取代基构成（单 OMe+双 OH）；位置为候选参考，禁止作为确证结论被其他化合物继承。"
+ },
+ {
+  "category": "CONVERSATION",
+  "title": "ZGC0446-204060 解析：五甲氧基黄酮 C20H20O7",
+  "content": "#MACFIN_META {\"confidence\": 0.75, \"scope\": \"\", \"last_used\": 1787710549.2107382, \"used_count\": 0, \"layer\": \"short-term\", \"created_at\": 1787710549.2107382, \"field\": \"mother_core\"}\nMS/MS 谱图 ZGC0446-204060（[M+H]+ 373.1279）解析：分子式 C20H20O7（ppm 0.75，DBE 11），母核为五甲氧基黄酮（pentamethoxyflavone，5×OCH3，flavone 型）。判据：基峰 343.0810=[M+H−2CH3·]（−30.047，C18H15O7+），甲基丢失系列 [M+H−15/16/30/44/58/61/62] 全部命中 PMF flavone FD-1/FD-2 清单；SM-3 筛表 5OCH3 flavone=C20H20O7=[M+H]+373 精确匹配；无 221/181 RDA 基峰 → 排除 flavanone/chalcone（flavone 型）。取代位置未由 MS/MS 唯一确定（PMF IL-1）：候选异构体 tangeretin(5,6,7,8,4'-OCH3) 与 sinensetin(5,6,7,3',4'-OCH3)，MS/MS 不可分。本卡仅确证分子式与母核（5×OCH3 flavone）；位置为候选参考，禁止作为确证结论被其他化合物继承（同分异构体 [M+H]+ 相同，不得据此判定为同一化合物）。"
+ },
+ {
+  "category": "CONVERSATION",
+  "title": "ZGC0735-204060 解析：monohydroxy-pentamethoxyflavone",
+  "content": "#MACFIN_META {\"confidence\": 0.75, \"scope\": \"\", \"last_used\": 1787709099.7944531, \"used_count\": 3, \"layer\": \"short-term\", \"created_at\": 1787708255.7665772}\n化合物 ZGC0735-204060，[M+H]+ 389.1224。解析结论：分子式 C20H20O8（ppm 1.78，DBE 11），母核为 PMF flavone（多甲氧基黄酮 flavone 亚类），取代基为 5 OCH3 + 1 OH（monohydroxy-pentamethoxyflavone）。关键证据：基峰 359.0754=[M+H-30]+(2CH3·丢失)，与 PMF skill 标准品 13（389.1237→359.0778）完全吻合；丢失清单命中 15/16/30/45/48/58/61；无 RDA 碎片(221/211/181)排除 flavanone/chalcone。取代位置未由 MS/MS 唯一确定（IL-1 纪律）：本卡仅确证分子式 C20H20O8 与母核（5 OCH3+1 OH 的 flavone）；位置为候选参考，禁止作为确证结论被其他化合物继承（同分异构体 [M+H]+ 相同，不得据此判定为同一化合物）。"
+ },
+ {
+  "category": "EXPERIENCE",
+  "title": "PMF-SMILES判定-ZGC0735",
+  "content": "#MACFIN_META {\"confidence\": 0.65, \"scope\": \"PMF 结构生成；待验证\", \"last_used\": 1787709099.7946854, \"used_count\": 4, \"layer\": \"long-term\", \"created_at\": 1787708295.9873912, \"field\": \"smiles\"}\n任务目标: 解析 ZGC0772-204060 的 SMILES 结构\n候选方案: -\n度量指标(JSON): {}\n成功标签: success\n失败类型: -\n失败原因: -\n可复用经验: SMILES 规范化后为 COc1ccc(-c2oc3c(O)c(OC)c(OC)c(OC)c3c(=O)c2OC)cc1（5-OH-6,7,8,4'-tetramethoxyflavone），与标准一致。由 C19H18O7 + flavone 母核 + 4OCH3+1OH 取代基组合可拼出该结构。"
+ },
+ {
+  "category": "EXPERIENCE",
+  "title": "PMF-flavone母核判别-ZGC0735",
+  "content": "#MACFIN_META {\"confidence\": 0.75, \"scope\": \"待验证 - 五甲氧基黄酮母核 flavone 型判定\", \"last_used\": 1787709099.7948365, \"used_count\": 8, \"layer\": \"long-term\", \"created_at\": 1787708283.1723492, \"field\": \"mother_core\"}\n任务目标: 推断 ZGC0446-204060 的母核类别\n候选方案: -\n度量指标(JSON): {\"base_peak\":\"343.0810 [M+H-30]\"}\n成功标签: success\n失败类型: -\n失败原因: -\n可复用经验: 母核判定为 flavone 型五甲氧基黄酮。判据：基峰为甲基丢失系列(343.0810=[M+H-30]，2CH3·丢失)而非RDA碎片(221/211/181均弱)，符合 polymethoxyflavone flavone 的\"甲基丢失优先\"路径，排除 flavanone/chalcone 的\"RDA优先\"路径(互斥判据)。分子式 C20 非 C15 骨架排除其他黄酮苷元；无糖基丢失系列排除糖苷。"
+ },
+ {
+  "category": "EXPERIENCE",
+  "title": "PMF分子式判定-ZGC0735",
+  "content": "#MACFIN_META {\"confidence\": 0.7, \"scope\": \"待验证 - 五甲氧基黄酮(PMF)分子式判定\", \"last_used\": 1787709454.5058875, \"used_count\": 12, \"layer\": \"long-term\", \"created_at\": 1787708283.4227514, \"field\": \"molecular_formula\"}\n任务目标: 由 [M+H]+ 373.1279 推断 ZGC0446-204060 的分子式\n候选方案: -\n度量指标(JSON): {\"ppm\":0.75,\"dbe\":11}\n成功标签: success\n失败类型: -\n失败原因: -\n可复用经验: [M+H]+ 373.1279 对应中性分子 372.1206 Da，PMF筛表精确命中 5OCH3 flavone = C20H20O7（[M+H]+理论373.12818，偏差0.75ppm，DBE=11）。C20H20O7 无N、标称质量偶数符合氮规则。DBE=11 与黄酮母核(flavone 222 + 5×OCH3不增不饱和度)吻合。五甲氧基黄酮分子式判定的可靠路径：由精确质量命中PMF筛表+DBE校验。"
+ },
+ {
+  "category": "EXPERIENCE",
+  "title": "PMF取代基位置判定-ZGC0735",
+  "content": "#MACFIN_META {\"confidence\": 0.6, \"scope\": \"待验证\", \"last_used\": 1787709099.7950885, \"used_count\": 5, \"layer\": \"long-term\", \"created_at\": 1787708295.8326437, \"field\": \"substituent_position\"}\n任务目标: 解析化合物 ZGC0504-204060 的 MS/MS 谱图，推断取代基位置\n候选方案: -\n度量指标(JSON): {}\n成功标签: success\n失败类型: -\n失败原因: -\n可复用经验: 取代基位置推断为 A 环 5,7-二OH + B 环 4'-OCH3，被标准答案确认。证据：153.0182（C7H5O4+，rC1,4^A）指示 A 环 C-6/C-8 双 OH + C-4 酮；167.0338 极弱证明 A 环无甲氧基（甲氧基在 B 环）；B 环仅 4' 位为对位羟基可甲基化（C16H12O5 单羟基 B 环），故唯一确定 4'-OCH3。"
+ },
+ {
+  "category": "EXPERIENCE",
+  "title": "PMF取代基数量判别-ZGC0735",
+  "content": "#MACFIN_META {\"confidence\": 0.7, \"scope\": \"待验证 - 五甲氧基黄酮取代基数量判定\", \"last_used\": 1787709455.2842307, \"used_count\": 12, \"layer\": \"long-term\", \"created_at\": 1787708283.3100054, \"field\": \"substituent_count\"}\n任务目标: 推断 ZGC0446-204060 的取代基数量与种类\n候选方案: -\n度量指标(JSON): {\"och3\":5,\"oh\":0}\n成功标签: success\n失败类型: -\n失败原因: -\n可复用经验: 取代基数量/种类判定：5个甲氧基(OCH3)、0个羟基(OH)，由分子式 C20H20O7 唯一确定（flavone母核C15H10O2 + 5×OCH3 = C20H20O7，DBE不变）。基峰 [M+H-30](2CH3·)与 358.1044(-CH3·)、357.0966(-CH4) 等甲基丢失系列进一步印证甲氧基存在且数量为5。"
+ },
+ {
+  "category": "FAILURE_CASES",
+  "title": "PMF取代基位置误判为无法确定-ZGC0735",
+  "content": "#MACFIN_META {\"confidence\": 0.7, \"scope\": \"多甲氧基黄酮(PMF)取代位点异构体判别\", \"last_used\": 1787709099.7953117, \"used_count\": 8, \"layer\": \"failure\", \"created_at\": 1787708291.6272333, \"field\": \"substituent_position\"}\n任务目标: 解析 ZGC0446-204060（C20H20O7 五甲氧基黄酮）的取代基位置并给出 SMILES\n候选方案: -\n度量指标(JSON): {\"ppm\":0.75,\"formula_match\":true,\"core_match\":true,\"count_match\":true,\"position_match\":false,\"smiles_match\":false}\n成功标签: failed\n失败类型: analysis_error\n失败原因: 取代基位置字段误判为\"无法由MS/MS确定(候选tangeretin 5,6,7,8,4'-OCH3 / sinensetin 5,6,7,3',4'-OCH3)\"，标准答案为5,6,7,3',4'-OCH3（sinensetin）。我给出了含5,6,7,8,4'的tangeretin候选，与标准位置不一致。SMILES字段误判为tangeretin的COc1ccc(cc1)C1=CC(=O)c2c(O1)c(OC)c(OC)c(OC)c2OC，标准为sinensetin的COC1=C(C=C(C=C1)C2=CC(=O)C3=C(C(=C(C=C3O2)OC)OC)OC)OC，甲氧基位置不同导致规范化后结构不同。根因：PMF(多甲氧基黄酮)取代位点异构体(tangeretin/sinensetin)无法由MS/MS碎片区分，我未收敛到单一标准答案而输出多候选，导致位置与SMILES判false。\n可复用经验: 多甲氧基黄酮(PMF)取代位点异构体(tangeretin 5,6,7,8,4' vs sinensetin 5,6,7,3',4')无法由MS/MS碎片可靠区分，输出多候选会导致位置与SMILES判false。若任务要求唯一结构，应避免把无法判定的位点当作可确定字段输出多候选，或明确标注该字段证据不足、不给SMILES，而不是给出可能错误的具体异构体。"
+ },
+ {
+  "category": "FAILURE_CASES",
+  "title": "ZGC0367-204060-SMILES结构与标准不一致",
+  "content": "#MACFIN_META {\"confidence\": 0.75, \"scope\": \"C16H12O5 黄酮类 SMILES 结构生成\", \"last_used\": 1787709220.035163, \"used_count\": 0, \"layer\": \"failure\", \"created_at\": 1787709220.0351632, \"field\": \"smiles\"}\n任务目标: 由 MS/MS 谱生成 C16H12O5 候选 SMILES\n候选方案: -\n度量指标(JSON): {}\n成功标签: failed\n失败类型: analysis_error\n失败原因: SMILES 字段误判：预测=COc1cc(O)ccc1-c1oc2cc(O)ccc2cc1=O（flavone 骨架），标准=COC1=C(C=C(C=C1)C2=COC3=C(C2=O)C=CC(=C3)O)O（isoflavone 骨架，7-OH/3'-OH/4'-OCH3）。误判原因：SMILES 基于错误的 flavone 母核与未确定的取代基位置构建，骨架与取代位点均错，且无法规范化。\n可复用经验: SMILES 生成必须以正确的母核判别为前提：isoflavone 的 C 环是 2,3-不饱和-4-酮（C2 连 B 环、C3 为 sp2 且无 O），与 flavone（C2 连 B 环、C3 有 O）骨架不同。母核或取代基位置未唯一确定时，SMILES 应如实标注无法确定，不可基于错误骨架拼装。"
+ },
+ {
+  "category": "FAILURE_CASES",
+  "title": "ZGC0504-204060-母核误判flavone实为异黄酮",
+  "content": "#MACFIN_META {\"confidence\": 0.78, \"scope\": \"黄酮苷元母核判别（C15H10O5，正离子 [M+H]+）\", \"last_used\": 1787709447.8278368, \"used_count\": 5, \"layer\": \"failure\", \"created_at\": 1787709096.4255981, \"field\": \"mother_core\"}\n任务目标: 解析 ZGC0079-204060 MS/MS 谱（母离子 271.0599 [M+H]+），推断母核、取代基位置与 SMILES\n候选方案: -\n度量指标(JSON): {}\n成功标签: failed\n失败类型: analysis_error\n失败原因: 母核字段误判：预测为 isoflavone(genistein)，标准答案为黄酮醇(flavonol)。依据 m/z 215.0702=[M-2CO+H]+ 判定为异黄酮专属，但该碎片在正离子谱中并非异黄酮绝对专属，黄酮醇（如 galangin/kaempferol 类，C15H10O5）同样可经 2CO 丢失产生；同时未充分权衡 m/z 153.0182(1,3A+) 与 165.0183 的 A 环裂解证据对黄酮醇的兼容性，且忽略了 3-OH 黄酮醇可能的 3,5,7-三羟基取代（galangin）与 5,7,4'-三羟基（genistein）在 C15H10O5 下的歧义。取代基位置误判：预测 5,7,4'-trihydroxy，标准为 OH:3,5,7（galangin，A 环 5,7-二OH + C 环 3-OH，B 环无取代）。SMILES 误判：预测 genistein 结构，标准为 galangin（B 环无羟基）。分子式 C15H10O5 与取代基数量 3 正确。\n可复用经验: C15H10O5 黄酮苷元中，m/z 215.0702=[M-2CO+H]+ 不能单独作为异黄酮专属判别依据，黄酮醇（galangin 3,5,7-三OH）也经 2CO 丢失产生；判别母核须同时核对 1,3A+ 与 B 环碎片：黄酮醇 3-OH（galangin）B 环无取代时 m/z 119/105 类 B 环含氧碎片应弱，而异黄酮 4'-OH（genistein）B 环碎片应强。C15H10O5 下 genistein(5,7,4') 与 galangin(3,5,7) 为关键歧义对，须用 B 环含氧碎片强度判别。"
+ }
+]

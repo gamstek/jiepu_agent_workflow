@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.85, "scope": "待验证（仅标准答案比对一个证据）", "last_used": 1787820889.57104, "used_count": 0, "layer": "long-term", "created_at": 1787820889.57104, "field": "smiles"}
+任务目标: 由骨架+取代基拼出 genistein SMILES
+候选方案: -
+度量指标(JSON): {"evidence_count":3}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: SMILES = Oc1ccc(cc1)-c1coc2cc(O)cc(O)c2c1=O（isoflavone 骨架 + 5,7,4'-三OH），规范化后与标准答案完全一致。由母核 isoflavone + A 环 5,7-二OH + B 环 4'-OH 拼出，每处取代基均有对应诊断碎片支撑。

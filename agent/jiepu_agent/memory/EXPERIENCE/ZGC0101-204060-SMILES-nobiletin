@@ -1,0 +1,10 @@
+#MACFIN_META {"confidence": 0.65, "scope": "待验证：仅标准答案比对一个证据，自推结果，无真人确认", "last_used": 1788486955.7479107, "used_count": 1, "layer": "long-term", "created_at": 1787824831.3160236, "field": "smiles"}
+任务目标: 由 MS/MS 谱图推断六甲氧基 flavone 的 SMILES 结构（多化合物证据）
+候选方案: -
+度量指标(JSON): {"canonical_match":true}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: 六甲氧基 flavone SMILES 组装：由 flavone 骨架（C15H10O2）+ A 环 5,6,7,8-四甲氧基 + B 环 3',4'-二甲氧基 拼出 nobiletin（5,6,7,8,3',4'-hexamethoxyflavone）。SMILES 由骨架+取代基位置拼出，位置证据链见 substituent_position 卡。
+【化合物证据1 - ZGC0101-204060】COc1cc(ccc1OC)c1oc(=O)c2c(OC)c(OC)c(OC)c(OC)c2c1，与标准答案规范化后相同。
+【化合物证据2 - TCMNPID0122612】COc1ccc(-c2oc3c(OC)c(OC)c(OC)c(OC)c3cc2OC)cc1OC，与标准答案均为 nobiletin 的合法化学等价表示。注意位置未由 MS/MS 唯一确定，此 SMILES 对应 nobiletin 候选；若位置改为其他六甲氧基 flavone 位点异构体则 SMILES 需相应调整。

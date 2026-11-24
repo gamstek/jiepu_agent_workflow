@@ -1,0 +1,41 @@
+[Batch] 解析到 25 条，待运行 25 条；web=http://127.0.0.1:8000 并发=3 模式=multi
+[1/25] ZGC0671-204060#1 -> ok | match=False | learning=completed (90.716s)
+[2/25] ZGC0152-204060#1 -> ok | match=True | learning=completed (100.746s)
+[3/25] ZGC0497-204060#1 -> ok | match=True | learning=completed (138.511s)
+[4/25] ZGC0101-204060#1 -> ok | match=True | learning=completed (107.983s)
+[5/25] ZGC0235-204060#1 -> ok | match=True | learning=completed (120.738s)
+[6/25] ZGC0531-204060#1 -> ok | match=True | learning=completed (116.725s)
+[16:47:35] SMILES Parse Error: syntax error while parsing: 
+[16:47:35] SMILES Parse Error: Failed parsing SMILES '无法唯一确定；候选集合见' for input: '无法唯一确定；候选集合见'
+[7/25] ZGC0734-204060#1 -> ok | match=None | learning=not_needed (94.951s)
+[8/25] ZGC0662-204060#1 -> ok | match=False | learning=completed (147.539s)
+[16:48:45] SMILES Parse Error: syntax error while parsing: trihydroxy-trimethoxyflavone各位置异构体
+[16:48:45] SMILES Parse Error: Failed parsing SMILES '无法唯一确定；候选为trihydroxy-trimethoxyflavone各位置异构体' for input: '无法唯一确定；候选为trihydroxy-trimethoxyflavone各位置异构体'
+[9/25] ZGC0871-204060#1 -> ok | match=False | learning=completed (156.03s)
+[10/25] ZGC0121-204060#1 -> ok | match=False | learning=completed (131.022s)
+[11/25] ZGC0139-204060#1 -> ok | match=True | learning=completed (120.86s)
+[16:51:31] SMILES Parse Error: syntax error while parsing: 
+[16:51:31] SMILES Parse Error: Failed parsing SMILES '无法确定' for input: '无法确定'
+[12/25] ZGC0207-204060#1 -> ok | match=False | learning=completed (268.197s)
+[13/25] ZGC0339-204060#1 -> ok | match=True | learning=completed (105.087s)
+[14/25] ZGC0370-204060#1 -> ok | match=False | learning=completed (165.841s)
+[16:54:39] SMILES Parse Error: syntax error while parsing: pinocembrin:
+[16:54:39] SMILES Parse Error: Failed parsing SMILES 'pinocembrin:' for input: 'pinocembrin:'
+[15/25] TCMNPID0000027#1 -> ok | match=True | learning=completed (109.076s)
+[16/25] ZGC0645-204060#1 -> ok | match=True | learning=completed (177.942s)
+[17/25] TCMNPID0032995#1 -> ok | match=True | learning=completed (92.035s)
+[18/25] TCMNPID0031357#1 -> ok | match=True | learning=completed (106.666s)
+  [learn] TCMNPID0133583 触发 409，压缩会话后重试
+[19/25] TCMNPID0133583#1 -> ok | match=False | learning=completed (278.805s)
+[20/25] TCMNPID0105921#1 -> ok | match=True | learning=completed (175.423s)
+[21/25] TCMNPID0122612#1 -> ok | match=True | learning=completed (123.153s)
+[17:01:33] SMILES Parse Error: syntax error while parsing: 
+[17:01:33] SMILES Parse Error: Failed parsing SMILES '无法唯一确定' for input: '无法唯一确定'
+[22/25] TCMNPID0015216#1 -> ok | match=True | learning=completed (129.033s)
+[23/25] TCMNPID0121195#1 -> ok | match=True | learning=completed (319.075s)
+[24/25] TCMNPID0073853#1 -> ok | match=True | learning=completed (120.305s)
+[17:04:20] SMILES Parse Error: syntax error while parsing: (取代位置异构体)
+[17:04:20] SMILES Parse Error: Failed parsing SMILES '无法唯一确定(取代位置异构体)' for input: '无法唯一确定(取代位置异构体)'
+[25/25] TCMNPID0238288#1 -> ok | match=False | learning=completed (312.486s)
+[Done] JSONL: /root/gamstek/agent/jiepu_agent/result/batch_全量25_20260827/results.jsonl
+[Done] CSV:   /root/gamstek/agent/jiepu_agent/result/batch_全量25_20260827/results.csv

@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.7, "scope": "待验证：quercetin 结构场景", "last_used": 1787820237.7259657, "used_count": 2, "layer": "long-term", "created_at": 1787820237.7259657, "field": "smiles"}
+任务目标: 由分子式+母核+取代基拼出 SMILES
+候选方案: -
+度量指标(JSON): {"evidence_count":3}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: C15H10O7 + flavonol 母核 + 3,5,7,3',4'-五OH 拼出 quercetin SMILES：Oc1cc(O)c2c(c1)oc(-c1ccc(O)c(O)c1)c(O)c2=O（2-(3,4-dihydroxyphenyl)-3,5,7-trihydroxy-4H-chromen-4-one）。SMILES 由骨架+取代基位置拼装，规范化后与标准一致。

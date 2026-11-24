@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.7, "scope": "待验证：仅标准答案比对，无真人确认", "last_used": 1787820793.1141384, "used_count": 17, "layer": "long-term", "created_at": 1787708283.4227514, "field": "molecular_formula"}
+任务目标: 由母离子精确质量推断黄酮类化合物分子式
+候选方案: -
+度量指标(JSON): {"ppm":2.86,"dbe":10,"evidence_count":2}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: 母离子 [M+H]+ 257.0801 → 中性质量 256.0728，匹配 C15H12O4（精确质量 256.0736，ppm 2.86，DBE 10）。无 N 满足氮规则（偶数标称质量）。C15H12O4 为黄酮家族（flavanone/chalcone 母核 224 + 2 OH，或查尔酮骨架 1 O + 3 OH）的合理分子式，是唯一通过枚举与 DBE 校验的黄酮候选。

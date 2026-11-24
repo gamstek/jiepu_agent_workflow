@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.72, "scope": "待验证；多甲氧基黄酮/异黄酮取代基数量（3OH+2OCH3）判定", "last_used": 1787817875.7608654, "used_count": 0, "layer": "long-term", "created_at": 1787817875.7608654, "field": "substituent_count"}
+任务目标: 推断 ZGC0370-204060 取代基数量与种类
+候选方案: -
+度量指标(JSON): {"evidence_count":4}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: ZGC0370-204060 取代基数量：3 OH + 2 OCH3（共 5 取代）。判据：基峰丢失系列 [M−CH3]⁺316（54%）→[M−2CH3]⁺301（20.5%）证明 2 个 OCH3；A 环 1,3A⁺ 153.0180（C7H5O4，5,7-二OH）+ B 环 149.0596（C9H9O2，4'-OCH3）+ 135.0441（C8H7O2，3',4'-二OH）佐证 OH 数。C17H14O7 扣除 2 OCH3（+30）与 3 OH 后落 C15 骨架。

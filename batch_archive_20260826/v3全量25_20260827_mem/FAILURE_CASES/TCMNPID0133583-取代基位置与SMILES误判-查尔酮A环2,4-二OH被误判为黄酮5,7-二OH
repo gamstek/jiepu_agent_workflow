@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.8, "scope": "查尔酮 vs 黄烷酮 A 环碎片同 m/z 陷阱；母核候选含查尔酮时的 A 环编号联动", "last_used": 1787825664.785316, "used_count": 0, "layer": "failure", "created_at": 1787825664.7853165, "field": "substituent_position"}
+任务目标: 解析 TCMNPID0133583 [M+H]+270.0892 的母核、取代基位置与 SMILES
+候选方案: -
+度量指标(JSON): {}
+成功标签: failed
+失败类型: analysis_error
+失败原因: 取代基位置字段误判：预测 A 环为 5,7-二OH 或 5-OH-7-OMe（黄酮 A 环编号），标准答案为查尔酮 A 环 2',4-二OH（4'-OCH3-2',4-二羟基查尔酮，SMILES COc1ccc(/C=C/C(=O)c2ccc(O)cc2O)cc1）。SMILES 字段误判为黄烷酮结构，标准为查尔酮开链结构。根因：基峰 137.0234=C7H5O3 被误归为黄酮 A 环 5-OH-7-OMe 型，而查尔酮 A 环 2',4-二OH 同样产生 m/z 137 的 C7H5O3 碎片——跨母核同 m/z 陷阱，未意识到查尔酮 A 环 2',4-二OH 与黄酮 A 环 5-OH-7-OMe 都给出 137。母核虽标注了 flavanone or chalcone 候选集合（Judge 判 true），但位置与 SMILES 仍按黄烷酮优先定案，未把查尔酮 A 环编号 2',4-二OH 纳入候选。
+可复用经验: 当母核候选集合含查尔酮时，A 环碎片 m/z 137 (C7H5O3) 存在跨母核同 m/z 陷阱：黄酮 A 环 5-OH-7-OMe 与查尔酮 A 环 2',4-二OH 都产生 137。位置归属必须与母核编号体系联动——查尔酮 A 环用 2',4 编号（非黄酮 5,7），若母核候选含查尔酮，A 环位置候选必须同时列出查尔酮编号（2',4-二OH）与黄酮编号（5,7-二OH/5-OH-7-OMe），禁止只按黄烷酮编号定案。强峰 161.0599=C10H9O2 归属 B 环 4'-OMe 正确，但 A 环位置因跨母核陷阱判错。

@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.75, "scope": "待验证：多甲氧基黄酮位点异构体（MS/MS 不可分）", "last_used": 1787821314.0264356, "used_count": 0, "layer": "long-term", "created_at": 1787821314.0264356, "field": "substituent_position"}
+任务目标: 由 MS/MS 谱图推断化合物 TCMNPID0121195 的取代基位置
+候选方案: -
+度量指标(JSON): {"candidates":2,"position_ambiguous":true}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: 多甲氧基黄酮（PMF）取代位置无法由 MS/MS 唯一确定（PMF skill IL-1）。5 甲氧基 flavone（C20H20O7）候选异构体含 tangeretin（5,6,7,8,4'-OCH3）与 sinensetin（5,6,7,3',4'-OCH3）等，谱中无足够 RDA/诊断碎片区分 A/B 环甲氧基分布。必须如实输出候选集合 + 不可分原因，禁止硬判唯一位置。标准答案 tangeretin 5,6,7,8,4' 落在候选集合内。写卡纪律：位置未唯一确定时禁止写成唯一确证结论。

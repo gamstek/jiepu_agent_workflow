@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.68, "scope": "待验证", "last_used": 1787562271.048124, "used_count": 0, "layer": "long-term", "created_at": 1787562271.048124, "field": "smiles"}
+任务目标: 从 MS-MS 谱图推断化合物 ZGC0772-204060 的 SMILES 结构
+候选方案: -
+度量指标(JSON): {}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: 基于 C19H18O7 分子式、flavone 母核、4OCH3+1OH 取代基拼出的 SMILES 与标准答案规范化后相同。标准 SMILES：COC1=CC=C(C=C1)C2=CC(=O)C3=C(C(=C(C(=C3O2)OC)OC)OC)O（OH:5; OCH3:6,7,8,4'）。说明多甲氧基黄酮的 SMILES 骨架可由分子式+母核+取代基计数可靠拼出，但具体取代位点需额外证据。

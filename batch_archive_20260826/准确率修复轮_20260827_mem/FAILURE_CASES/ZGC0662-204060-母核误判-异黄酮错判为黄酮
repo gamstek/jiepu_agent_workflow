@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.8, "scope": "C15H10O4 黄酮/异黄酮母核判别；2CO 链归属", "last_used": 1787817883.487457, "used_count": 5, "layer": "failure", "created_at": 1787817254.0994754, "field": "mother_core"}
+任务目标: 解析 ZGC0662-204060（[M+H]+ 255.0649，C15H10O4）的母核类别
+候选方案: -
+度量指标(JSON): {}
+成功标签: failed
+失败类型: -
+失败原因: 母核字段误判：预测为 isoflavone，标准答案为 flavone（7,8-二羟基黄酮）。误判根因：将 199.0751 [M−2CO+H]+ 当作 isoflavone 专属 2CO 链铁证，实际 flavone 同样产生 2CO 丢失系列，2CO 链不能单独定 isoflavone。同时误将 153.0181 (C7H5O4+) 归为 5,7-二OH A 环，标准为 7,8-二OH（A 环仅 7-OH，1,3A+ 应为 149.0239 C7H5O3+）。需结合 1,3A+ 质量与 A 环 OH 数综合判断，不能单凭 199 定母核。
+可复用经验: 199.0751 [M−2CO+H]+ 不是 isoflavone 铁证，flavone 也产生 2CO 丢失系列；定母核必须结合 1,3A+ 精确质量核对 A 环 OH 数（153=C7H5O4+=2OH vs 149=C7H5O3+=1OH），不能单凭 199/227 2CO 链判 isoflavone。

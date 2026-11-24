@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.68, "scope": "5-羟基-6,7,8,3',4'-五甲氧基黄酮SMILES，待验证", "last_used": 1787544174.5042074, "used_count": 0, "layer": "long-term", "created_at": 1787544174.5042074, "field": "smiles"}
+任务目标: 给出ZGC0735的SMILES
+候选方案: -
+度量指标(JSON): {}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: 标准SMILES：COC1=C(C=C(C=C1)C2=CC(=O)C3=C(C(=C(C(=C3O2)OC)OC)OC)O)OC，对应5-羟基-6,7,8,3',4'-五甲氧基黄酮（C20H20O8）。B环3',4'二甲氧基、A环5-OH+6,7,8三甲氧基。SMILES需与取代基位置推断一致，位置确定后才能给出正确SMILES。

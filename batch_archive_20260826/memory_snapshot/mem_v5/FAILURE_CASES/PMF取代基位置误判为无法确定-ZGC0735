@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.7, "scope": "正离子 [M+H]+ 黄酮 B 环甲氧基 3'/4' 位置判别", "last_used": 1787712287.549514, "used_count": 23, "layer": "failure", "created_at": 1787708291.6272333, "field": "substituent_position"}
+任务目标: 解析化合物 ZGC0563-204060（[M+H]+=301.0703）的 B 环甲氧基取代位置
+候选方案: -
+度量指标(JSON): {"field":"substituent_position","standard":"OCH3-4' OH-3'","predicted":"OCH3-3' OH-4'"}
+成功标签: failed
+失败类型: analysis_error
+失败原因: 取代基位置字段误判：将 B 环甲氧基位置倾向判为 3'-OCH3（chrysoeriol，4'-OH+3'-OCH3），标准答案实为 OCH3 在 4'、OH 在 3'（diosmetin）。正离子谱中 m/z 269（-CH3OH）与 m/z 258（[M+H-CH3-CO]+）强峰不足以区分 B 环 3'/4' 甲氧基位置，被过度解读为倾向 3'-OCH3。SMILES 随之错误（B 环取代基位置不同）。
+可复用经验: 正离子 [M+H]+ 谱中 m/z 269（-CH3OH）与 m/z 258（[M+H-CH3-CO]+）强峰不能唯一区分黄酮 B 环 3'/4' 甲氧基位置，不可据此倾向判为 3'-OCH3。B 环甲氧基位置需负离子 m/z 256 丰度判别（chrysoeriol 36% vs diosmetin 10%）或 RT/NMR/NOESY 确证；正离子证据不足时应如实标注"无法确定"，而非给出倾向性结论。

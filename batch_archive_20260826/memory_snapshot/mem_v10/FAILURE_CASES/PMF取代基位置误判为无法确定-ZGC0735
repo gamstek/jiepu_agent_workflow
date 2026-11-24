@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.6, "scope": "PMF 位点异构体判别，MS/MS 不足以唯一确定取代位点", "last_used": 1787723612.9283564, "used_count": 15, "layer": "failure", "created_at": 1787708291.6272333, "field": "substituent_position"}
+任务目标: 解析 ZGC0772-204060（[M+H]+ 359.1123）的取代基位置与 SMILES
+候选方案: -
+度量指标(JSON): {}
+成功标签: failed
+失败类型: analysis_error
+失败原因: 取代基位置字段误判：预测仅笼统写"A环3取代+B环2取代，具体位点MS/MS不可分"，未列候选集合；标准答案为 OH:5; OCH3:6,7,8,4'。SMILES 字段误判：预测 COc1ccc(cc1)-c1oc2c(OC)c(OC)c(OC)cc2c(=O)c1O，标准为 COC1=CC=C(C=C1)C2=CC(=O)C3=C(C(=C(C(=C3O2)OC)OC)OC)O。分子式 C19H18O7、母核 flavone、取代基数量 4OCH3+1OH 均正确。
+可复用经验: PMF 位点异构体：标准答案确证为 5-OH-6,7,8,4'-tetramethoxyflavone（OH:5; OCH3:6,7,8,4'）。MS/MS 证据可支撑 A环3O+B环2O 分布，但不足以唯一确定具体位点，预测时应列出候选集合（如 5,6,7,8,4' 与 5,6,7,3',4' 等）并写明不可分原因，不能只写笼统分布。

@@ -1,0 +1,1601 @@
+{
+  "$defs": {
+    "CandidateAssessment": {
+      "additionalProperties": false,
+      "properties": {
+        "target_id": {
+          "minLength": 1,
+          "title": "Target Id",
+          "type": "string"
+        },
+        "target_kind": {
+          "enum": [
+            "formula",
+            "scaffold",
+            "modification",
+            "structure"
+          ],
+          "title": "Target Kind",
+          "type": "string"
+        },
+        "confidence_level": {
+          "enum": [
+            "strong",
+            "medium",
+            "weak",
+            "insufficient"
+          ],
+          "title": "Confidence Level",
+          "type": "string"
+        },
+        "model_self_rating_pct": {
+          "anyOf": [
+            {
+              "maximum": 100.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Model Self Rating Pct"
+        },
+        "supports": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/EvidenceStatement"
+          },
+          "maxItems": 4,
+          "title": "Supports",
+          "type": "array"
+        },
+        "cautions": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/EvidenceStatement"
+          },
+          "maxItems": 4,
+          "title": "Cautions",
+          "type": "array"
+        },
+        "uncertainty": {
+          "maxLength": 800,
+          "minLength": 1,
+          "title": "Uncertainty",
+          "type": "string"
+        },
+        "confidence_source": {
+          "const": "model_self_assessment",
+          "default": "model_self_assessment",
+          "title": "Confidence Source",
+          "type": "string"
+        },
+        "calibrated": {
+          "const": false,
+          "default": false,
+          "title": "Calibrated",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "target_id",
+        "target_kind",
+        "confidence_level",
+        "uncertainty"
+      ],
+      "title": "CandidateAssessment",
+      "type": "object"
+    },
+    "CheckResult": {
+      "additionalProperties": false,
+      "properties": {
+        "check_id": {
+          "minLength": 1,
+          "title": "Check Id",
+          "type": "string"
+        },
+        "target_id": {
+          "minLength": 1,
+          "title": "Target Id",
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/$defs/CheckStatus"
+        },
+        "reason": {
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        },
+        "evidence_refs": {
+          "default": [],
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Evidence Refs",
+          "type": "array"
+        },
+        "failure_scope": {
+          "default": "candidate",
+          "enum": [
+            "candidate",
+            "proposal",
+            "family",
+            "structure"
+          ],
+          "title": "Failure Scope",
+          "type": "string"
+        }
+      },
+      "required": [
+        "check_id",
+        "target_id",
+        "status",
+        "reason"
+      ],
+      "title": "CheckResult",
+      "type": "object"
+    },
+    "CheckStatus": {
+      "enum": [
+        "pass",
+        "fail",
+        "unknown",
+        "not_run",
+        "unavailable"
+      ],
+      "title": "CheckStatus",
+      "type": "string"
+    },
+    "CoreComposition": {
+      "additionalProperties": false,
+      "properties": {
+        "option_id": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Option Id"
+        },
+        "core_formula": {
+          "minLength": 1,
+          "title": "Core Formula",
+          "type": "string"
+        },
+        "modifications": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Modification"
+          },
+          "title": "Modifications",
+          "type": "array"
+        }
+      },
+      "required": [
+        "core_formula"
+      ],
+      "title": "CoreComposition",
+      "type": "object"
+    },
+    "ElementDelta": {
+      "additionalProperties": false,
+      "properties": {
+        "element": {
+          "pattern": "^[A-Z][a-z]?$",
+          "title": "Element",
+          "type": "string"
+        },
+        "count": {
+          "title": "Count",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "element",
+        "count"
+      ],
+      "title": "ElementDelta",
+      "type": "object"
+    },
+    "EvidenceStatement": {
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "maxLength": 1200,
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        },
+        "evidence_refs": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Evidence Refs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "text",
+        "evidence_refs"
+      ],
+      "title": "EvidenceStatement",
+      "type": "object"
+    },
+    "ExperienceBackendCall": {
+      "additionalProperties": false,
+      "properties": {
+        "tool": {
+          "enum": [
+            "semantic_search_memory",
+            "search_memory",
+            "read_memory"
+          ],
+          "title": "Tool",
+          "type": "string"
+        },
+        "status": {
+          "minLength": 1,
+          "title": "Status",
+          "type": "string"
+        },
+        "reason": {
+          "default": "",
+          "title": "Reason",
+          "type": "string"
+        },
+        "keyword": {
+          "default": "",
+          "title": "Keyword",
+          "type": "string"
+        },
+        "category": {
+          "default": "",
+          "title": "Category",
+          "type": "string"
+        },
+        "title": {
+          "default": "",
+          "title": "Title",
+          "type": "string"
+        },
+        "hit_count": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Hit Count"
+        }
+      },
+      "required": [
+        "tool",
+        "status"
+      ],
+      "title": "ExperienceBackendCall",
+      "type": "object"
+    },
+    "ExperienceHit": {
+      "additionalProperties": false,
+      "properties": {
+        "category": {
+          "minLength": 1,
+          "title": "Category",
+          "type": "string"
+        },
+        "title": {
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "path": {
+          "minLength": 1,
+          "title": "Path",
+          "type": "string"
+        },
+        "sha256": {
+          "minLength": 1,
+          "title": "Sha256",
+          "type": "string"
+        },
+        "metadata_json": {
+          "title": "Metadata Json",
+          "type": "string"
+        },
+        "experience_kind": {
+          "enum": [
+            "failure_experience",
+            "historical_answer",
+            "general_experience"
+          ],
+          "title": "Experience Kind",
+          "type": "string"
+        },
+        "excerpt": {
+          "title": "Excerpt",
+          "type": "string"
+        },
+        "truncated": {
+          "title": "Truncated",
+          "type": "boolean"
+        },
+        "validation_status": {
+          "const": "unverified_historical_claim",
+          "title": "Validation Status",
+          "type": "string"
+        },
+        "smiles_checks": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/ExperienceSmilesCheck"
+          },
+          "title": "Smiles Checks",
+          "type": "array"
+        }
+      },
+      "required": [
+        "category",
+        "title",
+        "path",
+        "sha256",
+        "metadata_json",
+        "experience_kind",
+        "excerpt",
+        "truncated",
+        "validation_status"
+      ],
+      "title": "ExperienceHit",
+      "type": "object"
+    },
+    "ExperienceRetrieval": {
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "enum": [
+            "disabled",
+            "read_only"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "disabled",
+            "unavailable",
+            "matched",
+            "no_match",
+            "partial",
+            "error"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "snapshot_sha256": {
+          "minLength": 1,
+          "title": "Snapshot Sha256",
+          "type": "string"
+        },
+        "root": {
+          "minLength": 1,
+          "title": "Root",
+          "type": "string"
+        },
+        "hits": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/ExperienceHit"
+          },
+          "title": "Hits",
+          "type": "array"
+        },
+        "backend_calls": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/ExperienceBackendCall"
+          },
+          "title": "Backend Calls",
+          "type": "array"
+        },
+        "limitation": {
+          "minLength": 1,
+          "title": "Limitation",
+          "type": "string"
+        },
+        "reason": {
+          "default": "",
+          "title": "Reason",
+          "type": "string"
+        },
+        "evidence_refs": {
+          "default": [],
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Evidence Refs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "mode",
+        "status",
+        "snapshot_sha256",
+        "root",
+        "limitation"
+      ],
+      "title": "ExperienceRetrieval",
+      "type": "object"
+    },
+    "ExperienceSmilesCheck": {
+      "additionalProperties": false,
+      "properties": {
+        "smiles": {
+          "minLength": 1,
+          "title": "Smiles",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "parseable",
+            "invalid"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "scope": {
+          "minLength": 1,
+          "title": "Scope",
+          "type": "string"
+        }
+      },
+      "required": [
+        "smiles",
+        "status",
+        "scope"
+      ],
+      "title": "ExperienceSmilesCheck",
+      "type": "object"
+    },
+    "FormulaLossCandidate": {
+      "additionalProperties": false,
+      "properties": {
+        "candidate_id": {
+          "minLength": 1,
+          "title": "Candidate Id",
+          "type": "string"
+        },
+        "observation_id": {
+          "minLength": 1,
+          "title": "Observation Id",
+          "type": "string"
+        },
+        "formula_candidate_id": {
+          "minLength": 1,
+          "title": "Formula Candidate Id",
+          "type": "string"
+        },
+        "from_fragment_id": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "From Fragment Id"
+        },
+        "to_fragment_id": {
+          "minLength": 1,
+          "title": "To Fragment Id",
+          "type": "string"
+        },
+        "loss_formula": {
+          "minLength": 1,
+          "title": "Loss Formula",
+          "type": "string"
+        },
+        "exact_mass": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Exact Mass"
+        },
+        "error_mda": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Error Mda"
+        },
+        "library_match_status": {
+          "$ref": "#/$defs/ObservationStatus"
+        },
+        "evidence_refs": {
+          "default": [],
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Evidence Refs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "candidate_id",
+        "observation_id",
+        "formula_candidate_id",
+        "to_fragment_id",
+        "loss_formula",
+        "exact_mass",
+        "error_mda",
+        "library_match_status"
+      ],
+      "title": "FormulaLossCandidate",
+      "type": "object"
+    },
+    "FragmentRelationships": {
+      "additionalProperties": false,
+      "properties": {
+        "paths": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/LossPath"
+          },
+          "title": "Paths",
+          "type": "array"
+        },
+        "branch_peak_ids": {
+          "default": [],
+          "items": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": "Branch Peak Ids",
+          "type": "array"
+        },
+        "convergence_peak_ids": {
+          "default": [],
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Convergence Peak Ids",
+          "type": "array"
+        },
+        "ambiguous_endpoint_pairs": {
+          "default": [],
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "anyOf": [
+                  {
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              {
+                "minLength": 1,
+                "type": "string"
+              }
+            ],
+            "type": "array"
+          },
+          "title": "Ambiguous Endpoint Pairs",
+          "type": "array"
+        },
+        "scope": {
+          "minLength": 1,
+          "title": "Scope",
+          "type": "string"
+        },
+        "evidence_refs": {
+          "default": [],
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Evidence Refs",
+          "type": "array"
+        },
+        "formula_loss_candidates": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/FormulaLossCandidate"
+          },
+          "title": "Formula Loss Candidates",
+          "type": "array"
+        }
+      },
+      "required": [
+        "scope"
+      ],
+      "title": "FragmentRelationships",
+      "type": "object"
+    },
+    "LossPath": {
+      "additionalProperties": false,
+      "properties": {
+        "precursor_hypothesis_id": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Precursor Hypothesis Id"
+        },
+        "path_id": {
+          "minLength": 1,
+          "title": "Path Id",
+          "type": "string"
+        },
+        "peak_ids": {
+          "items": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": "Peak Ids",
+          "type": "array"
+        },
+        "loss_ids": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Loss Ids",
+          "type": "array"
+        },
+        "possible_loss_formulas": {
+          "items": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "title": "Possible Loss Formulas",
+          "type": "array"
+        },
+        "net_loss_da": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Net Loss Da"
+        },
+        "repeated_loss_formulas": {
+          "default": [],
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Repeated Loss Formulas",
+          "type": "array"
+        },
+        "formula_candidate_ids": {
+          "default": [],
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Formula Candidate Ids",
+          "type": "array"
+        },
+        "edge_evidence_kinds": {
+          "default": [],
+          "items": {
+            "enum": [
+              "library_match",
+              "formula_difference"
+            ],
+            "type": "string"
+          },
+          "title": "Edge Evidence Kinds",
+          "type": "array"
+        }
+      },
+      "required": [
+        "path_id",
+        "peak_ids",
+        "loss_ids",
+        "possible_loss_formulas",
+        "net_loss_da"
+      ],
+      "title": "LossPath",
+      "type": "object"
+    },
+    "Modification": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "count": {
+          "minimum": 1,
+          "title": "Count",
+          "type": "integer"
+        },
+        "element_deltas": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/ElementDelta"
+          },
+          "title": "Element Deltas",
+          "type": "array"
+        },
+        "position_candidates": {
+          "default": [],
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Position Candidates",
+          "type": "array"
+        },
+        "evidence_refs": {
+          "default": [],
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Evidence Refs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "name",
+        "count"
+      ],
+      "title": "Modification",
+      "type": "object"
+    },
+    "ObservationStatus": {
+      "enum": [
+        "available",
+        "missing_input",
+        "no_match",
+        "unavailable",
+        "error",
+        "not_run"
+      ],
+      "title": "ObservationStatus",
+      "type": "string"
+    },
+    "PeakAssignment": {
+      "additionalProperties": false,
+      "description": "A proposed interpretation, never an observed mechanism.",
+      "properties": {
+        "peak_id": {
+          "minLength": 1,
+          "title": "Peak Id",
+          "type": "string"
+        },
+        "fragment_candidate_id": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "碎片式候选ID，如ff17；必须属于当前分子式和当前峰",
+          "title": "Fragment Candidate Id"
+        },
+        "path_id": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "连续丢失路径ID，形如path-...；没有对应路径则省略",
+          "title": "Path Id"
+        },
+        "loss_candidate_id": {
+          "anyOf": [
+            {
+              "pattern": "^floss-[0-9a-f]{12}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "补充丢失组成候选的candidate_id，必须以floss-开头；这里不能填loss3等观测ID",
+          "title": "Loss Candidate Id"
+        },
+        "loss_observation_id": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "事实卡质量差观测ID，例如loss3；与floss-组成候选、path-路径ID区分",
+          "title": "Loss Observation Id"
+        },
+        "region": {
+          "default": "unknown",
+          "enum": [
+            "core",
+            "A_ring",
+            "B_ring",
+            "modification",
+            "unknown"
+          ],
+          "title": "Region",
+          "type": "string"
+        },
+        "channel": {
+          "minLength": 1,
+          "title": "Channel",
+          "type": "string"
+        },
+        "explanation_basis": {
+          "default": "rule_hypothesis",
+          "description": "composition_relation表示已核对的前体到碎片或碎片间元素差量，须提供floss候选及目标碎片ID、region=unknown；前体仅支持声明[M+H]+/[M-H]-，不确认机制、环来源或位点",
+          "enum": [
+            "rule_hypothesis",
+            "composition_relation"
+          ],
+          "title": "Explanation Basis",
+          "type": "string"
+        },
+        "rule_refs": {
+          "default": [],
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Rule Refs",
+          "type": "array"
+        },
+        "rule_claims": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/RuleClaim"
+          },
+          "title": "Rule Claims",
+          "type": "array"
+        },
+        "evidence_refs": {
+          "default": [],
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Evidence Refs",
+          "type": "array"
+        },
+        "confidence_level": {
+          "anyOf": [
+            {
+              "enum": [
+                "strong",
+                "medium",
+                "weak"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confidence Level"
+        }
+      },
+      "required": [
+        "peak_id",
+        "channel"
+      ],
+      "title": "PeakAssignment",
+      "type": "object"
+    },
+    "PeakAudit": {
+      "additionalProperties": false,
+      "properties": {
+        "target_id": {
+          "minLength": 1,
+          "title": "Target Id",
+          "type": "string"
+        },
+        "strong_threshold_pct": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "default": "3",
+          "title": "Strong Threshold Pct"
+        },
+        "rows": {
+          "items": {
+            "$ref": "#/$defs/PeakAuditRow"
+          },
+          "title": "Rows",
+          "type": "array"
+        },
+        "unexplained_strong_peak_ids": {
+          "default": [],
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Unexplained Strong Peak Ids",
+          "type": "array"
+        },
+        "evidence_refs": {
+          "default": [],
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Evidence Refs",
+          "type": "array"
+        },
+        "annotation_errors": {
+          "default": [],
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Annotation Errors",
+          "type": "array"
+        }
+      },
+      "required": [
+        "target_id",
+        "rows"
+      ],
+      "title": "PeakAudit",
+      "type": "object"
+    },
+    "PeakAuditRow": {
+      "additionalProperties": false,
+      "properties": {
+        "peak_id": {
+          "minLength": 1,
+          "title": "Peak Id",
+          "type": "string"
+        },
+        "relative_intensity_pct": {
+          "anyOf": [
+            {
+              "maximum": 100.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Relative Intensity Pct"
+        },
+        "is_strong": {
+          "title": "Is Strong",
+          "type": "boolean"
+        },
+        "status": {
+          "enum": [
+            "precursor",
+            "proposed",
+            "composition_supported",
+            "unexplained",
+            "not_computed"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "assignment": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PeakAssignment"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "checks": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/CheckResult"
+          },
+          "title": "Checks",
+          "type": "array"
+        },
+        "evidence_layers": {
+          "$ref": "#/$defs/PeakEvidenceLayers"
+        }
+      },
+      "required": [
+        "peak_id",
+        "relative_intensity_pct",
+        "is_strong",
+        "status"
+      ],
+      "title": "PeakAuditRow",
+      "type": "object"
+    },
+    "PeakEvidenceLayers": {
+      "additionalProperties": false,
+      "properties": {
+        "ion_formula": {
+          "$ref": "#/$defs/CheckStatus",
+          "default": "unknown"
+        },
+        "element_difference": {
+          "$ref": "#/$defs/CheckStatus",
+          "default": "unknown"
+        },
+        "rule_applicability": {
+          "$ref": "#/$defs/CheckStatus",
+          "default": "unknown"
+        },
+        "mechanism": {
+          "$ref": "#/$defs/CheckStatus",
+          "default": "unknown"
+        },
+        "region": {
+          "$ref": "#/$defs/CheckStatus",
+          "default": "unknown"
+        },
+        "position": {
+          "$ref": "#/$defs/CheckStatus",
+          "default": "unknown"
+        }
+      },
+      "title": "PeakEvidenceLayers",
+      "type": "object"
+    },
+    "RejectedCandidate": {
+      "additionalProperties": false,
+      "properties": {
+        "candidate_id": {
+          "minLength": 1,
+          "title": "Candidate Id",
+          "type": "string"
+        },
+        "reason": {
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        },
+        "evidence_refs": {
+          "default": [],
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Evidence Refs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "candidate_id",
+        "reason"
+      ],
+      "title": "RejectedCandidate",
+      "type": "object"
+    },
+    "RuleClaim": {
+      "additionalProperties": false,
+      "properties": {
+        "rule_ref": {
+          "minLength": 1,
+          "title": "Rule Ref",
+          "type": "string"
+        },
+        "rule_key": {
+          "minLength": 1,
+          "title": "Rule Key",
+          "type": "string"
+        }
+      },
+      "required": [
+        "rule_ref",
+        "rule_key"
+      ],
+      "title": "RuleClaim",
+      "type": "object"
+    },
+    "ScaffoldCandidate": {
+      "additionalProperties": false,
+      "properties": {
+        "candidate_id": {
+          "minLength": 1,
+          "title": "Candidate Id",
+          "type": "string"
+        },
+        "formula_candidate_id": {
+          "minLength": 1,
+          "title": "Formula Candidate Id",
+          "type": "string"
+        },
+        "family_id": {
+          "minLength": 1,
+          "title": "Family Id",
+          "type": "string"
+        },
+        "subtype": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Subtype"
+        },
+        "core_formula": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Core Formula"
+        },
+        "core_smiles": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Core Smiles"
+        },
+        "possible_modifications": {
+          "default": [],
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Possible Modifications",
+          "type": "array"
+        },
+        "tool_verdict": {
+          "default": "not_run",
+          "enum": [
+            "support",
+            "weak",
+            "reject",
+            "not_run"
+          ],
+          "title": "Tool Verdict",
+          "type": "string"
+        },
+        "applicability": {
+          "default": "needs_review",
+          "enum": [
+            "applicable",
+            "not_applicable",
+            "needs_review"
+          ],
+          "title": "Applicability",
+          "type": "string"
+        },
+        "model_objection": {
+          "default": "",
+          "title": "Model Objection",
+          "type": "string"
+        },
+        "applicability_checks": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/CheckResult"
+          },
+          "title": "Applicability Checks",
+          "type": "array"
+        },
+        "evidence_refs": {
+          "default": [],
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Evidence Refs",
+          "type": "array"
+        },
+        "evaluation_checks": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/CheckResult"
+          },
+          "title": "Evaluation Checks",
+          "type": "array"
+        },
+        "composition_options": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/CoreComposition"
+          },
+          "title": "Composition Options",
+          "type": "array"
+        },
+        "peak_assignments": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/PeakAssignment"
+          },
+          "title": "Peak Assignments",
+          "type": "array"
+        },
+        "analysis": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CandidateAssessment"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "candidate_id",
+        "formula_candidate_id",
+        "family_id"
+      ],
+      "title": "ScaffoldCandidate",
+      "type": "object"
+    },
+    "TemplateCoverage": {
+      "additionalProperties": false,
+      "properties": {
+        "formula_candidate_id": {
+          "minLength": 1,
+          "title": "Formula Candidate Id",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "covered",
+            "out_of_scope"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "template_count": {
+          "minimum": 0,
+          "title": "Template Count",
+          "type": "integer"
+        },
+        "reason": {
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        },
+        "evidence_refs": {
+          "default": [],
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Evidence Refs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "formula_candidate_id",
+        "status",
+        "template_count",
+        "reason"
+      ],
+      "title": "TemplateCoverage",
+      "type": "object"
+    },
+    "UnresolvedQuestion": {
+      "additionalProperties": false,
+      "properties": {
+        "question": {
+          "minLength": 1,
+          "title": "Question",
+          "type": "string"
+        },
+        "missing_evidence": {
+          "default": [],
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Missing Evidence",
+          "type": "array"
+        }
+      },
+      "required": [
+        "question"
+      ],
+      "title": "UnresolvedQuestion",
+      "type": "object"
+    },
+    "WorkflowError": {
+      "additionalProperties": false,
+      "properties": {
+        "error_type": {
+          "minLength": 1,
+          "title": "Error Type",
+          "type": "string"
+        },
+        "message": {
+          "minLength": 1,
+          "title": "Message",
+          "type": "string"
+        },
+        "retryable": {
+          "default": false,
+          "title": "Retryable",
+          "type": "boolean"
+        },
+        "tool_call_id": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tool Call Id"
+        }
+      },
+      "required": [
+        "error_type",
+        "message"
+      ],
+      "title": "WorkflowError",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "0.1",
+      "default": "0.1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "attempt_id": {
+      "minLength": 1,
+      "title": "Attempt Id",
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "completed",
+        "partial",
+        "failed"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "input_refs": {
+      "default": [],
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "title": "Input Refs",
+      "type": "array"
+    },
+    "evidence_refs": {
+      "default": [],
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "title": "Evidence Refs",
+      "type": "array"
+    },
+    "rule_refs": {
+      "default": [],
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "title": "Rule Refs",
+      "type": "array"
+    },
+    "rejected": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/RejectedCandidate"
+      },
+      "title": "Rejected",
+      "type": "array"
+    },
+    "unresolved": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/UnresolvedQuestion"
+      },
+      "title": "Unresolved",
+      "type": "array"
+    },
+    "errors": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/WorkflowError"
+      },
+      "title": "Errors",
+      "type": "array"
+    },
+    "experience_retrieval": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ExperienceRetrieval"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "requested_rule_topics": {
+      "default": [],
+      "items": {
+        "enum": [
+          "pmf_fragmentation",
+          "glycoside_fragmentation",
+          "galloyl_composition",
+          "basic_fragmentation",
+          "scaffold_comparison",
+          "position_limits"
+        ],
+        "type": "string"
+      },
+      "title": "Requested Rule Topics",
+      "type": "array"
+    },
+    "stage_id": {
+      "const": "S3",
+      "default": "S3",
+      "title": "Stage Id",
+      "type": "string"
+    },
+    "candidates": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/ScaffoldCandidate"
+      },
+      "title": "Candidates",
+      "type": "array"
+    },
+    "alternative_family_ids": {
+      "default": [],
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "title": "Alternative Family Ids",
+      "type": "array"
+    },
+    "fragment_relationships": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/FragmentRelationships"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "peak_audits": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/PeakAudit"
+      },
+      "title": "Peak Audits",
+      "type": "array"
+    },
+    "template_coverage": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/TemplateCoverage"
+      },
+      "title": "Template Coverage",
+      "type": "array"
+    }
+  },
+  "required": [
+    "attempt_id",
+    "status"
+  ],
+  "title": "ScaffoldAssessment",
+  "type": "object"
+}

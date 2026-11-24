@@ -1,0 +1,11 @@
+#MACFIN_META {"confidence": 0.74, "scope": "待验证（标准答案比对确认，非真人确认）；C15 黄酮骨架分子式推断", "last_used": 1787825721.4465866, "used_count": 0, "layer": "long-term", "created_at": 1787825525.8994908, "field": "molecular_formula"}
+任务目标: 由 parentmass 推断 C15 黄酮骨架分子式（方法论，多化合物证据）
+候选方案: -
+度量指标(JSON): {"evidence_count":2,"ppm":0}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: 【方法论】C15 黄酮骨架分子式由 parentmass 精确质量枚举 + DBE 校验确定。parentmass 可能标注为 [M]+ 或 [M+H]+，须先判明加合类型再推中性质量，避免混淆。
+【化合物证据1 - TCMNPID0000027 genistein】parentmass 270.05282（[M+H]+ 271.0601）→ 中性 270.05282 → C15H10O5（DBE 11，ppm<1）。C15 黄酮筛表命中：C15H10O5 = apigenin/genistein/galangin 三候选，靠母核判别离子区分。
+【化合物证据2 - TCMNPID0032995 luteolin】parentmass 286.0477 实为 [M]+ 分子离子（C15H10O6 精确质量 286.04774，0 ppm），碎片 287.053 为 [M+H]+（理论 287.0550）。黄酮 ESI 下可同时产生 [M]+ 与 [M+H]+，parentmass 标 [M]+ 时须区分，避免把 287.053 误当 parentmass 的 [M+H]+ 而错推分子式。C15H10O6 = 4OH 取代 flavone/flavonol 型骨架，DBE=11。
+两化合物 O 数不同（5/6），结论不同但方法论可复用。

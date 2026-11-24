@@ -1,0 +1,397 @@
+﻿record_key,compound,parentmass,ionization,peak_count,session_id,status,elapsed_seconds,error,predicted_molecular_formula,predicted_mother_core,predicted_substituent_count,predicted_substituent_position,predicted_smiles,match_molecular_formula,match_mother_core,match_substituent_count,match_substituent_position,match_smiles,compared_field_count,match_overall,judge_status,judge_reason,judge_error,judge_output,learning_status,learning_error,model_output,learning_output,reference_smiles,reference_mother_core,reference_substituent_count,reference_substituent_position
+ZGC0388-204060#1,ZGC0388-204060,373.1283,[M+H]+,100,20260826120206652852,ok,188.794,,C20H20O7,"pentamethoxyflavone (5,6,7,8,4'-五甲氧基黄酮, tangeretin)",5 OCH3 (B环1个: 4'-OCH3; A环4个),"B环4'-OCH3已确认; A环5,6,7,8-四甲氧基为最可能(MS/MS无法唯一确定)",COc1ccc(cc1)-c1oc2c(OC)c(OC)c(OC)c(OC)c2cc1=O,True,True,True,False,False,5,False,completed,"分子式均为C20H20O7，一致；母核预测为五甲氧基黄酮（tangeretin），标准为黄酮，黄酮类母核一致；取代基数量均为5个OCH3，一致；取代基位置预测为5,6,7,8,4'，标准为5,7,8,3',4'，位置不同，判false；SMILES预测无法规范化，但根据化学结构判断两者取代基位置不同，不等价，判false。因此overall为false。",,"{
+  ""field_matches"": [
+    {""field"": ""molecular_formula"", ""match"": true, ""difference"": """"},
+    {""field"": ""mother_core"", ""match"": true, ""difference"": """"},
+    {""field"": ""substituent_count"", ""match"": true, ""difference"": """"},
+    {""field"": ""substituent_position"", ""match"": false, ""difference"": ""预测位置为 5,6,7,8,4'（A环5,6,7,8-四甲氧基，B环4'-OCH3），标准位置为 5,7,8,3',4'（A环5,7,8-三甲氧基，B环3',4'-二甲氧基）。预测的6位和4'位与标准不符，且标准含3'位而预测未含。""},
+    {""field"": ""smiles"", ""match"": false, ""difference"": ""预测SMILES无法规范化，但按化学结构判断：预测为5,6,7,8,4'-五甲氧基黄酮（tangeretin），标准为5,7,8,3',4'-五甲氧基黄酮，两者取代基位置不同，化学结构不等价。""}
+  ],
+  ""overall_match"": false,
+  ""reason"": ""分子式均为C20H20O7，一致；母核预测为五甲氧基黄酮（tangeretin），标准为黄酮，黄酮类母核一致；取代基数量均为5个OCH3，一致；取代基位置预测为5,6,7,8,4'，标准为5,7,8,3',4'，位置不同，判false；SMILES预测无法规范化，但根据化学结构判断两者取代基位置不同，不等价，判false。因此overall为false。""
+}",completed,,"确认：若 B 环有 2 个甲氧基（sinensetin 型 3',4'-二甲氧基），1,3B+ 应为 193.0865（C11H13O3）。谱中**无 193.0865**，只有 193 附近无峰。这确认 **B 环只有 1 个甲氧基**。
+
+因此 B 环 = 4'-OCH3（单甲氧基），A 环 = 4 个甲氧基（5,6,7,8-四甲氧基），即 **tangeretin（5,6,7,8,4'-五甲氧基 flavone）**。
+
+让我完成最终报告。让我确认 153.0183 的归属作为 A 环碎片的合理性，并最终定案。
+
+**最终证据链完整。** 让我输出结论。
+
+---
+
+## 解谱报告：ZGC0388-204060
+
+### 第 1 步：推断分子式
+
+**C20H20O7**，[M+H]+ = 373.1283（理论 373.12818，**ppm 0.32**），**DBE = 11**
+
+分子式枚举（neutral mass 372.12，5 ppm）中，C20H20O7 是唯一化学合理的多酚类候选；其余候选均为含 P/S/N 的奇异组合，与谱图特征不符。C19H16O8（[M+H]+ 373.09179）偏差 97.85 ppm 直接排除。同位素峰型 M+1 = 21.8%（20 C）、M+2 = 2.2%（无 Cl/Br/S）与 C20H20O7 吻合。
+
+### 第 2 步：推断母核
+
+**五甲氧基 flavone（pentamethoxyflavone）**，置信度 **高（~85%）**。
+
+裁决依据（evaluate_structure_hypotheses + PMF skill 交叉验证）：
+- 母离子非 C15 骨架（DBE=11），标准黄酮亚类（flavone/flavonol/isoflavone/flavanone/chalcone）全部 REJECT；
+- **基峰 343.0812 = [M+H−30]+**（2CH3· 丢失）→ PMF flavone 的 DPI 特征（FD-1）；
+- **[M+H−15]+ 358.1046、[M+H−16]+ 357.0968（CH4，二甲氧基醚）、[M+H−45]+ 328.0577** 全部命中 PMF flavone 丢失清单（FD-2）；
+- **无 RDA 基峰 221.0813** → 排除 flavanone/chalcone（FR-2/CR-1）；
+- C20H20O7 在 SM-3 筛表唯一对应 **5OCH3 flavone**（flavanone 5OCH3 = 375）。
+
+### 第 3 步：取代基
+
+**5 个甲氧基（OCH3）**，数量置信度高。
+
+- **B 环 4'-OCH3（1 个甲氧基）**：由 **163.0754 = C10H11O2**（1,3B+，B 环甲氧基 + C 环 C3 部分，精确 163.0759）确认；若 B 环 2 甲氧基应有 193.0865（C11H13O3）而谱中无 → 单甲氧基 B 环。
+- **A 环 4 个甲氧基**：153.0183（C7H5O4）与 165.0547（C9H9O3）为 A 环 RDA 碎片（含甲氧基的 A 环碎片/脱甲氧基次级碎片）。
+- **具体取代位点**：MS/MS 无法唯一确定（PMF skill IL-1 纪律）。最可能 **5,6,7,8,4'**（tangeretin），因 B 环单甲氧基（4'）已确认，A 环 4 甲氧基最合理分布为 5,6,7,8。
+
+### 第 4 步：分子式核对
+
+推断结构 C20H20O7（flavone C15H10O2 + 5×OCH3）与第 1 步分子式**完全一致**，DBE=11 匹配，**核对通过**。
+
+### 推断 SMILES
+
+**tangeretin（5,6,7,8,4'-五甲氧基 flavone）**：
+`COc1ccc(cc1)-c1oc2c(OC)c(OC)c(OC)c(OC)c2cc1=O`
+
+### 逐峰证据
+
+| m/z | 归属 | 证据 |
+|-----|------|------|
+| 373.1283 (100%) | [M+H]+ C20H20O7 | 母离子，ppm 0.32 |
+| 343.0812 (72%) | [M+H−30]+ C18H15O7（2CH3·） | **基峰**，PMF flavone DPI |
+| 358.1046 (6.7%) | [M+H−15]+ C19H18O7（CH3·） | PMF flavone DPI |
+| 357.0968 (7.7%) | [M+H−16]+ C19H16O7（CH4） | 二甲氧基醚特征 |
+| 328.0577 (2.5%) | [M+H−45]+ C17H12O7（3CH3·） | PMF flavone DPI |
+| 315.0862 (12.9%) | C17H15O6 | 次级丢失碎片 |
+| 163.0754 (6%) | C10H11O2（1,3B+） | **B 环 4'-OCH3 证据** |
+| 153.0183 (12.5%) | C7H5O4（A 环 RDA） | A 环碎片 |
+| 165.0547 (4.5%) | C9H9O3（A 环 RDA） | A 环碎片 |
+
+### 不确定性
+
+1. 取代位点（5,6,7,8,4' vs 其他五甲氧基 flavone 位置异构体）MS/MS 无法唯一确定——B 环单甲氧基（4'）已由 1,3B+ 163 确认，A 环 4 甲氧基分布为最合理推断。
+2. 153.0183（A 环 5,7-二OH 形式）与 A 环全甲氧基的表面矛盾，解释为 PMF flavone 裂解中 A 环甲氧基丢失的次级碎片——不影响母核判定。
+
+**结论：tangeretin（5,6,7,8,4'-五甲氧基 flavone），C20H20O7，置信度中高。**
+
+<batch_result>{""molecular_formula"":""C20H20O7"",""mother_core"":""pentamethoxyflavone (5,6,7,8,4'-五甲氧基黄酮, tangeretin)"",""substituent_count"":""5 OCH3 (B环1个: 4'-OCH3; A环4个)"",""substituent_position"":""B环4'-OCH3已确认; A环5,6,7,8-四甲氧基为最可能(MS/MS无法唯一确定)"",""smiles"":""COc1ccc(cc1)-c1oc2c(OC)c(OC)c(OC)c(OC)c2cc1=O""}</batch_result>","失败卡已合并进既有条目 `PMF取代基位置误判为无法确定-ZGC0735`。
+
+现在检查我是否在上一轮检索/读取过记忆（旧卡）且其结论被标准答案比对判定。回顾上一轮：我并未调用任何记忆检索工具（semantic_search_memory / search_memory / read_memory），只调用了 skill 工具和计算工具。因此没有需要 update_memory 反馈的旧卡。
+
+不过，从工具返回信息看，本次写入的卡被合并进了 ZGC0735 系列条目。这些是本次新写入的，不属于""上一轮读取的旧卡""，无需反馈。
+
+让我确认一下是否有相关的既有记忆需要反馈——检查是否有 ZGC0735 相关的旧卡被我上一轮依赖过：
+
+上一轮我并未实际检索记忆库（没有调用记忆检索工具），因此按纪律第 (4) 条，无旧卡需要 update_memory 反馈。
+
+## 学习报告
+
+### 失败卡写入（FAILURE_CASES）
+
+**标题**：ZGC0388-204060 取代基位置误判为 tangeretin 5,6,7,8,4'（标准为 sinensetin 5,7,8,3',4'）
+- **success_label**: failed
+- **failure_type**: analysis_error
+- **failure_reason**: 取代基位置误判——预测 B 环 4'-OCH3（单甲氧基）+ A 环 5,6,7,8-四甲氧基（tangeretin 5,6,7,8,4'）；标准为 B 环 3',4'-二甲氧基 + A 环 5,7,8-三甲氧基（sinensetin 5,7,8,3',4'）。根因：把 163.0754 归属为 B 环单甲氧基 1,3B+，并用""无 193.0865""排除双甲氧基 B 环——但标准答案 B 环为双甲氧基仍给出该碎片，说明该判据不可靠。
+- **reusable_lesson**: 五甲氧基黄酮取代基位置 MS/MS 不可唯一确定，应如实标注候选集合（tangeretin vs sinensetin）与""不可分""原因，禁止锁定单一位置。
+- **confidence**: 80（归因明确）
+- **field**: substituent_position
+
+⚠️ 工具返回：该卡**合并进既有条目** `PMF取代基位置误判为无法确定-ZGC0735`，未新建独立卡。
+
+### 正确字段经验卡写入（EXPERIENCE）
+
+三个正确字段（分子式、母核、取代基数量）各调用一次 write_experience_card，均**合并进既有 ZGC0735 系列条目**：
+- 分子式 C20H20O7 → 合并进 `PMF分子式判定-ZGC0735`（field=molecular_formula, conf 82）
+- 母核五甲氧基 flavone → 合并进 `PMF-flavone母核判别-ZGC0735`（field=mother_core, conf 80）
+- 取代基数量 5 OCH3 → 合并进 `PMF取代基数量判别-ZGC0735`（field=substituent_count, conf 78）
+
+取代基位置字段判 false，按纪律**不写**正确经验卡（该字段证据已被标准答案否定）。
+
+### 记忆反馈（update_memory）
+
+上一轮解析**未检索/读取任何记忆旧卡**（未调用 semantic_search_memory / search_memory / read_memory），仅调用 skill 与计算工具，因此按纪律第 (4) 条**无旧卡需要 update_memory 反馈**。
+
+### 关键教训总结
+
+本次核心失败在于**过度依赖单一碎片判据锁定取代基位置**：把 163.0754 当作 B 环单甲氧基的可靠专属证据，并用""无 193.0865""排除双甲氧基 B 环——这两条判据均被标准答案（B 环 3',4'-二甲氧基）证伪。正确做法是承认 PMF 位点异构体（tangeretin vs sinensetin）MS/MS 不可唯一区分，输出候选集合而非锁定单一结构。",COC1=C(C=C(C=C1)C2=CC(=O)C3=C(O2)C(=C(C=C3OC)OC)OC)OC,黄酮,5×OCH3,"OCH3: 5,7,8,3′,4′"
+ZGC0446-204060#1,ZGC0446-204060,373.1279,[M+H]+,100,20260826120515462541,ok,116.898,,C20H20O7,flavone (pentamethoxyflavone),"5 OCH3, 0 OH","无法由MS/MS判定(候选tangeretin 5,6,7,8,4'-OCH3)","COc1ccc(cc1)-c1oc2c(OC)c(OC)c(OC)c(OC)c2c(=O)c1 (tangeretin候选,位置未确证)",True,True,True,False,False,5,False,completed,"分子式均为C20H20O7，一致；母核预测为flavone，标准为黄酮，语义一致；取代基数量均为5个OCH3，一致；取代基位置预测候选为5,6,7,8,4'，标准为5,6,7,3',4'，标准不在候选内，不一致；SMILES规范化后不同，不一致。",,"{
+  ""field_matches"": [
+    {""field"": ""molecular_formula"", ""match"": true, ""difference"": """"},
+    {""field"": ""mother_core"", ""match"": true, ""difference"": """"},
+    {""field"": ""substituent_count"", ""match"": true, ""difference"": """"},
+    {""field"": ""substituent_position"", ""match"": false, ""difference"": ""预测位置为候选tangeretin 5,6,7,8,4'-OCH3，标准位置为5,6,7,3',4'-OCH3，标准位置不在预测候选内""},
+    {""field"": ""smiles"", ""match"": false, ""difference"": ""预测SMILES规范化后为COc1ccc(-c2cc(=O)c3c(OC)c(OC)c(OC)c(OC)c3o2)cc1，标准SMILES规范化后为COc1ccc(-c2cc(=O)c3c(OC)c(OC)c(OC)cc3o2)cc1OC，两者不同""}
+  ],
+  ""overall_match"": false,
+  ""reason"": ""分子式均为C20H20O7，一致；母核预测为flavone，标准为黄酮，语义一致；取代基数量均为5个OCH3，一致；取代基位置预测候选为5,6,7,8,4'，标准为5,6,7,3',4'，标准不在候选内，不一致；SMILES规范化后不同，不一致。""
+}",completed,,"C20H20O7 精确质量 372.1209，DBE 11.0，与 [M+H]+ 373.1279 完全吻合（ppm 0.75）。flavone 母核 DBE=11，五甲氧基取代不改变 DBE。✓
+
+现在我已完整走完四步协议，形成最终结论。
+
+---
+
+## 解谱结论：ZGC0446-204060
+
+### 1. 推断分子式
+
+**C20H20O7**（DBE = 11，[M+H]+ 理论 373.12818，实测 373.1279，**ppm 0.75**）
+
+- 精确质量 372.1209，与实测母离子完全吻合
+- 依据 PMF 筛表（SM-3）：[M+H]+ = 373 对应 **flavone 5OCH3（C20H20O7）**（flavanone/chalcone 的 5OCH3 为 C20H22O7，[M+H]+ 375，不匹配）
+- DBE=11 与 flavone 母核（C15H10O2 的 DBE=11）完全一致，5 个 OCH3 取代不改变 DBE
+
+### 2. 母核候选及置信度
+
+**flavone（五甲氧基黄酮 pentamethoxyflavone）— 置信度高（~0.85）**
+
+| 候选母核 | 判定 | 证据 |
+|---------|------|------|
+| **flavone** ✓ | **采纳** | 基峰为母离子 + 甲基丢失系列 [M+H-15]+ 358.1044、[M+H-30]+ 343.0810（强峰50%）、[M+H-45]+ 328.0939；无 RDA 碎片 |
+| flavanone/chalcone | 排除 | 无 RDA 碎片 221.0808/211.0601/181.0495（谱中 181.0131 非 RDA，差 37 mDa）；PMF 规则 FR-1：flavanone/chalcone 基峰应为 RDA 碎片而非甲基丢失系列 |
+| flavonol | 排除 | **无 0,2A⁺ 165.0187**（3-OH 缺失判据，硬性规则）；谱中 165.0546 非该通道（差 36 mDa） |
+| isoflavone | 排除 | 无 [M-2CO+H]⁺ 专属通道（199.0756/215.0705/229.0861 均缺失；谱中 199.0237 差 52 mDa 非该通道） |
+
+**关键判据（PMF skill FD-1/FR-1）**：甲基丢失优先路径 + 无 RDA 碎片 = flavone；RDA 优先 + 基峰 221/211/181 = flavanone/chalcone。本谱基峰为母离子（100%），其次 [M+H-2CH₃]⁺ 343.0810（50%）等甲基丢失系列，无 RDA 碎片 → **flavone**。
+
+### 3. 取代基数量/种类/位置
+
+- **数量**：5 个甲氧基（OCH₃），0 个羟基
+- **种类**：全部为甲氧基（C20H20O7 = flavone 母核 C15H10O2 + 5×OCH3）
+- **位置**：**无法由 MS/MS 唯一判定**（PMF 规则 IL-1：取代位置异构体 MS 不可分）。已知候选为 **tangeretin（5,6,7,8,4'-pentamethoxyflavone）**，但位置仅为候选，非确证。
+
+### 4. 推断 SMILES
+
+位置无法由 MS/MS 唯一确定，按候选 tangeretin 给出：
+`COc1ccc(cc1)-c1oc2c(OC)c(OC)c(OC)c(OC)c2c(=O)c1`（tangeretin 5,6,7,8,4'-OCH3，候选）
+
+### 5. 逐峰证据与不确定性
+
+**母离子区（丢失系列，全部匹配 PMF flavone FD-2 清单）**
+- 373.1280 (100%)：母离子 [M+H]+
+- 358.1044 (6.4%)：C19H17O7+，[M+H-CH3·]+（丢失 15.023，FD-2）
+- 357.0966 (18.8%)：C19H17O7+，[M+H-CH4]+（丢失 16.031，FD-2）
+- 355.0812 (2.0%)：C19H15O7+，[M+H-H2O]+（丢失 18.011，FD-2）
+- **343.0810 (50.2%)**：C18H15O7+，[M+H-2CH3·]+（丢失 30.047，FD-1 强峰特征）← 甲基丢失系列核心证据
+- 339.0862 (10.5%)：C19H15O6+，[M+H-34]+
+- 329.1017 (21.8%)：[M+H-44]+（HCO·+CH3·，FD-2）
+- 327.0861 (15.0%)：C18H15O6+，[M+H-46]+（H2O+CO，FD-2）
+- 315.0860 (19.1%)：[M+H-58]+（2CH3·+CO）
+- 313.0704 (7.6%)：[M+H-60]+
+- 312.0990 (17.3%)：[M+H-61]+（H2O+CO+CH3·，FD-2）
+- 311.0912 (8.8%)：C18H15O5+，[M+H-62]+
+
+**A 环碎片**
+- 153.0182 (11.3%)：C7H5O4+（1,3A+ 型，A 环含 2 个 O 取代）
+
+**不确定性**
+- 取代位置（5,6,7,8,4' vs 其他）无法由 MS/MS 判定，tangeretin 仅为候选（IL-1 纪律）
+- 未检出任何 RDA 碎片（221/211/181），flavanone/chalcone 排除证据充分
+- 未检出 0,2A⁺ 165.0187，flavonol（3-OH）排除证据充分
+
+<batch_result>{""molecular_formula"":""C20H20O7"",""mother_core"":""flavone (pentamethoxyflavone)"",""substituent_count"":""5 OCH3, 0 OH"",""substituent_position"":""无法由MS/MS判定(候选tangeretin 5,6,7,8,4'-OCH3)"",""smiles"":""COc1ccc(cc1)-c1oc2c(OC)c(OC)c(OC)c(OC)c2c(=O)c1 (tangeretin候选,位置未确证)""}</batch_result>","三张正确经验卡均已合并进既有条目。现在检查第 (4) 步：本次解析中我是否检索/读取过旧卡。回溯上一轮，我主要依据内置 skill（polyphenol-class-scoring-ms2、flavonoid-pmf-msms 等）的化学规则，未从记忆库读取具体旧卡结论用于结构判定，因此无旧卡结论需要 update_memory 反馈。失败卡已写入（合并进 'PMF取代基位置误判为无法确定-ZGC0735'）。
+
+## 记忆工具返回结果报告
+
+**失败卡（FAILURE_CASES）：**
+- 标题：`ZGC0446-取代基位置-SMILES-仅列单一候选致标准答案缺失`（已合并进既有条目 `PMF取代基位置误判为无法确定-ZGC0735`）
+- failure_type：analysis_error
+- failure_reason：取代基位置误判为""无法判定(候选tangeretin 5,6,7,8,4')""，只列单一候选；标准答案为 5,6,7,3',4'（sinensetin），不在候选内；SMILES 随之错误。根因：PMF 位点异构体 MS/MS 不可分时未穷举同 m/z 候选。
+- confidence：80（归因明确）
+
+**正确经验卡（EXPERIENCE，均合并进既有条目）：**
+- 分子式 `ZGC0446-分子式-C20H20O7` → 合并进 `PMF分子式判定-ZGC0735`，field=molecular_formula，conf 78，ppm 0.75
+- 母核 `ZGC0446-母核-flavone五甲氧基黄酮` → 合并进 `PMF-flavone母核判别-ZGC0735`，field=mother_core，conf 80
+- 取代基数量 `ZGC0446-取代基数量-5个OCH3` → 合并进 `PMF取代基数量判别-ZGC0735`，field=substituent_count，conf 78
+
+**update_memory：** 未调用——本次解析未从记忆库读取旧卡具体结论用于结构判定（仅用内置 skill 化学规则），故无旧卡结论需要反馈。
+
+**核心教训回顾：** 本次错误的本质是 PMF 位点异构体（tangeretin 5,6,7,8,4' 与 sinensetin 5,6,7,3',4'，同为 C20H20O7/[M+H]+ 373.1279）在 MS/MS 下不可分时，我只列了一个""常见""候选，违反穷举纪律，导致标准答案不在候选内。后续遇到 PMF 位点异构体必须写成完整候选集合，SMILES 也须按候选集合输出。",COC1=C(C=C(C=C1)C2=CC(=O)C3=C(C(=C(C=C3O2)OC)OC)OC)OC,黄酮,5×OCH3,"OCH3: 5,6,7,3′,4′"
+ZGC0735-204060#1,ZGC0735-204060,389.1224,[M+H]+,100,20260826120712344186,ok,100.518,,C20H20O8,"flavone (monohydroxy-pentamethoxyflavone, PMF)",5 OCH3 + 1 OH,无法确定（PMF 位点异构体 MS/MS 不可分，仅到 monohydroxy-pentamethoxyflavone 粒度）,无法确定（取代位置未定，候选为 monohydroxy-pentamethoxyflavone 位点异构体）,True,True,True,False,False,5,False,completed,"分子式：预测 C20H20O8 与标准 C20H20O8 组成相同，判 true。母核：预测 flavone 与标准 黄酮 为同一母核，判 true。取代基数量：预测 5 OCH3 + 1 OH 与标准 1×OH; 5×OCH3 总数量均为 6，判 true。取代基位置：预测仅写无法确定且未列出任何候选位置，标准为 OH:5; OCH3:6,7,8,3',4'，按规则未列候选即判 false。SMILES：预测无法确定，未提供具体 SMILES，标准 SMILES 可规范化，预测无法与标准等价，判 false。overall 因位置和 SMILES 为 false，故为 false。",,"{
+  ""field_matches"": [
+    {""field"": ""molecular_formula"", ""match"": true, ""difference"": """"},
+    {""field"": ""mother_core"", ""match"": true, ""difference"": """"},
+    {""field"": ""substituent_count"", ""match"": true, ""difference"": """"},
+    {""field"": ""substituent_position"", ""match"": false, ""difference"": ""预测位置未定（仅到 monohydroxy-pentamethoxyflavone 粒度，未列出具体候选位置），标准位置为 OH:5; OCH3:6,7,8,3',4'，预测未提供任何候选位置，无法与标准匹配。""},
+    {""field"": ""smiles"", ""match"": false, ""difference"": ""预测 SMILES 无法确定（未提供具体结构），标准 SMILES 为 COc1ccc(-c2cc(=O)c3c(O)c(OC)c(OC)c(OC)c3o2)cc1OC，预测未给出可比较的 SMILES。""}
+  ],
+  ""overall_match"": false,
+  ""reason"": ""分子式：预测 C20H20O8 与标准 C20H20O8 组成相同，判 true。母核：预测 flavone 与标准 黄酮 为同一母核，判 true。取代基数量：预测 5 OCH3 + 1 OH 与标准 1×OH; 5×OCH3 总数量均为 6，判 true。取代基位置：预测仅写无法确定且未列出任何候选位置，标准为 OH:5; OCH3:6,7,8,3',4'，按规则未列候选即判 false。SMILES：预测无法确定，未提供具体 SMILES，标准 SMILES 可规范化，预测无法与标准等价，判 false。overall 因位置和 SMILES 为 false，故为 false。""
+}",completed,,"碎片归属确认：
+- **315.0495 = C16H10O7 + H（1.36 ppm）✓** = [M+H-74]
+- **331.0807 = C17H14O7 + H（1.6 ppm）✓** = [M+H-58]
+- **330.0729 = C17H13O7 + H（1.53 ppm）✓** = [M+H-59]
+
+所有关键碎片都精确归属到 PMF flavone 的丢失系列。证据链完整，我可以给出最终结论了。
+
+## 解析结论
+
+### 第 1 步：定分子式
+- [M+H]+ = 389.1224 → 中性分子 388.1151 Da
+- **C20H20O8**（exact mass 388.11582，**1.78 ppm**，**DBE 11.0**）
+- 无 N（偶数标称质量 388，符合氮规则），无卤素同位素证据
+- 落在 PMF 筛表 SM-3：**5OCH3 + 1OH flavone（[M+H]+ 389）** ✓
+
+### 第 1.5 步：碎片离子式枚举（关键碎片全部归属）
+| 碎片 m/z | 离子式 | 丢失 | ppm |
+|---|---|---|---|
+| 374.0990 | C19H17O8+H | -15 CH3· | 1.65 |
+| 373.0911 | C19H16O8+H | -16 CH4 | 1.86 |
+| 359.0754 (基峰) | C18H14O8+H | -30 2CH3· | 2.07 |
+| 357.0964 | C19H16O7+H | -32 CH3OH | 1.34 |
+| 341.0650 | C18H12O7+H | -48 2CH3·+H2O | 1.70 |
+| 331.0807 | C17H14O7+H | -58 | 1.60 |
+| 330.0729 | C17H13O7+H | -59 | 1.53 |
+| 315.0495 | C16H10O7+H | -74 | 1.36 |
+| 313.0700 | C17H12O6+H | -76 | 2.12 |
+| 165.0182 | C8H4O4+H | A环RDA | 0.21 |
+
+**基峰系列 = [M+H-15]/[M+H-30]/[M+H-48]**（-CH3·、-2CH3·、-2CH3·+H2O），完全符合 PMF flavone 的 FD-1/FD-2 丢失清单（-15/-16/-30/-32/-48 全部命中）。
+
+### 第 2 步：定母核（flavone，高置信）
+- **甲基丢失优先路径**：基峰为 -15/-30/-48 系列（FD-1），**无 RDA 碎片 221.081/181.050/211.061** → 符合 FD-4 判据，**flavone** ✓
+- 排除 flavanone/chalcone（FR-4 互斥路径：RDA 优先才判 flavanone/chalcone，本谱无 RDA 基峰）
+- 排除普通 flavone/flavonol 苷元（分子式 C20H20O8 非 C15 骨架，是 PMF 多甲氧基场景）
+- 165.0182 极弱（0.07%）且是 A 环含甲氧基的 RDA 碎片，非 flavonol 3-OH 专属证据
+
+### 第 3 步：定取代基
+- **5 个 OCH3 + 1 个 OH**（C20H20O8 = C15H10O2 母核 + 5×CH2O + 1×O，元素守恒验证 ✓）
+- 即 **monohydroxy-pentamethoxyflavone**（Table 4 类别 #26）
+- **位置不可由 MS/MS 判定**（PMF IL-1 规则）——只能到 ""M-羟基-N-甲氧基"" 粒度
+
+### 第 4 步：分子式核对
+- 累加结构：flavone C15H10O2 + 5OCH3 + 1OH = C20H20O8 ✓ 与第 1 步分子式完全一致，**通过**
+
+### 不确定性
+- 取代位置无法确定（PMF 位点异构体 MS/MS 不可分）
+- 具体是哪种 monohydroxy-pentamethoxyflavone 位点异构体（如 5-OH-6,7,8,3',4'-pentamethoxyflavone 等）无法由本谱区分
+
+<batch_result>{""molecular_formula"":""C20H20O8"",""mother_core"":""flavone (monohydroxy-pentamethoxyflavone, PMF)"",""substituent_count"":""5 OCH3 + 1 OH"",""substituent_position"":""无法确定（PMF 位点异构体 MS/MS 不可分，仅到 monohydroxy-pentamethoxyflavone 粒度）"",""smiles"":""无法确定（取代位置未定，候选为 monohydroxy-pentamethoxyflavone 位点异构体）""}</batch_result>","四张卡均已合并进既有条目。现在处理第 (4) 步——检查是否有检索/读取过旧卡需要反馈。本次解析我没有检索读取记忆库旧卡，因此无需 update_memory 反馈。
+
+## 记忆工具返回结果报告
+
+**失败卡（FAILURE_CASES）**：已合并进既有条目 `PMF取代基位置误判为无法确定-ZGC0735`，正文保留新卡内容。failure_type=analysis_error，success_label=failed，confidence=80（归因明确：位置与 SMILES 未列候选导致无法与标准等价，且标准答案明确给出 OH:5; OCH3:6,7,8,3',4'）。
+
+**正确字段经验卡（EXPERIENCE，均标注""待验证""）**：
+1. `PMF分子式判定-ZGC0735` — field=molecular_formula，C20H20O8（1.78 ppm，DBE 11），confidence=85
+2. `PMF-flavone母核判别-ZGC0735` — field=mother_core，flavone（FD-1 甲基丢失优先 + 无 RDA 基峰），confidence=82
+3. `PMF取代基数量判别-ZGC0735` — field=substituent_count，5 OCH3 + 1 OH（元素守恒 + SM-3 档位），confidence=80
+
+**未写卡字段**：取代基位置（substituent_position）与 SMILES（smiles）——Judge 判为 false，属错误预测，不写成功经验（已由失败卡覆盖）。
+
+**update_memory**：本次未检索/读取任何旧卡，无反馈对象，跳过。
+
+**学习要点总结**：本次核心教训是——即使 PMF 位点异构体在 MS/MS 层面不可唯一确定，也必须列出候选位置集合（如 5-OH-6,7,8,3',4'-pentamethoxyflavone 等 monohydroxy-pentamethoxyflavone 位点异构体）并给出最可能候选的 SMILES（标注不确定性），而非直接写""无法确定""不列任何候选。分子式/母核/取代基数量三项判对但位置与 SMILES 留空，整体仍被判 false。",COC1=C(C=C(C=C1)C2=CC(=O)C3=C(C(=C(C(=C3O2)OC)OC)OC)O)OC,黄酮,1×OH; 5×OCH3,"OH: 5; OCH3: 6,7,8,3′,4′"
+ZGC0677-204060#1,ZGC0677-204060,285.0755,[M+H]+,84,20260826120852864924,ok,116.888,,C16H12O5,"flavone (wogonin, 5,7-diOH-8-OMe)",1 OCH3 + 2 OH,"8-OCH3, 5,7-diOH (A环); B环无取代",COc1c(O)c(O)cc2oc(=O)c(-c3ccccc3)cc12,True,True,True,True,True,5,True,completed,"分子式：预测C16H12O5与标准C16H12O5组成相同，判true。母核：预测flavone与标准黄酮为同一母核，判true。取代基数量：预测1 OCH3+2 OH共3个，标准2×OH+1×OCH3共3个，数量一致，判true。取代基位置：预测8-OCH3,5,7-diOH，标准OH:5,7;OCH3:8，位置完全对应，判true。SMILES：两侧规范化后均为COc1c(O)cc(O)c2c(=O)cc(-c3ccccc3)oc12，等价，判true。所有字段均一致，overall_match为true。",,"{
+  ""field_matches"": [
+    {""field"": ""molecular_formula"", ""match"": true, ""difference"": """"},
+    {""field"": ""mother_core"", ""match"": true, ""difference"": """"},
+    {""field"": ""substituent_count"", ""match"": true, ""difference"": """"},
+    {""field"": ""substituent_position"", ""match"": true, ""difference"": """"},
+    {""field"": ""smiles"", ""match"": true, ""difference"": """"}
+  ],
+  ""overall_match"": true,
+  ""reason"": ""分子式：预测C16H12O5与标准C16H12O5组成相同，判true。母核：预测flavone与标准黄酮为同一母核，判true。取代基数量：预测1 OCH3+2 OH共3个，标准2×OH+1×OCH3共3个，数量一致，判true。取代基位置：预测8-OCH3,5,7-diOH，标准OH:5,7;OCH3:8，位置完全对应，判true。SMILES：两侧规范化后均为COc1c(O)cc(O)c2c(=O)cc(-c3ccccc3)oc12，等价，判true。所有字段均一致，overall_match为true。""
+}",not_needed,,"所有计算完成，结论明确。让我整理最终报告。
+
+## 解析报告：ZGC0677-204060
+
+### 1. 推断分子式
+
+**C16H12O5**，[M+H]+ 理论 285.07575，实测 285.0755，偏差 **0.88 ppm**，**DBE = 11**。
+
+分子式枚举（中性质量 284.0682，容差 5 ppm）唯一化学合理候选为 C16H12O5（DBE=11，与黄酮母核一致）；其余候选（C15H6N7、H2N19O 等）违反黄酮元素组成或价键规则，全部排除。
+
+### 2. 推断母核
+
+**flavone（黄酮）**，具体为 **wogonin（5,7-二羟基-8-甲氧基黄酮）**，置信度高。
+
+**母核裁决（跨打分表 S4/S5/S9 逐候选穷举核对）：**
+
+C16H12O5 同 m/z 异构体候选：genkwanin（flavone）、acacetin（flavone）、biochanin A（isoflavone）、wogonin（flavone）、norwogonin 相关。逐候选核对专属通道：
+
+| 候选类 | 专属通道 | 谱中状态 | 判定 |
+|--------|---------|---------|------|
+| **flavonol**（galangin 型） | 0,2A+ **165.0187**（3-OH） | **缺失**（165.9934 偏差 -25 mDa，非此通道） | **排除** |
+| **isoflavone**（biochanin A） | [M-2CO+H]+ **229.0861** | **缺失** | **排除** |
+| **flavone**（wogonin） | 270.0519 基峰 + RDA 全抑制 + 199.04/224.05 | **命中** | **确证** |
+
+**关键证据链：**
+- **基峰 270.0519（80.3%）** = [M+H-CH3·]+（C15H10O5+，3.42 ppm）——甲氧基黄酮的 -CH3· 强丢失
+- **RDA 完全抑制**（1,3A+ 153.0186 与 167.0339 均缺失）——这是 wogonin 的典型特征（DART skill：wogonin MS2 只有 m/z 270.05，RDA 全被抑制）
+- **199.0387** = [M-CH3-C3H3O2+H]+（C12H7O3+，4.1 ppm）——wogonin MS3 专属诊断离子
+- **224.0466** = [M-CH3-H2O-CO+H]+（C14H8O3+，3.0 ppm）——wogonin MS3 专属诊断离子
+- **105.0334**（C6H5CO+ 苯甲酰基）——B 环无取代，与 wogonin 的 B 环 C6H5 一致
+
+> 注：evaluate_structure_hypotheses 工具因""黄酮苷元必须 C15""的硬编码将全部候选 REJECT，这是工具的固有限制——本化合物为 C16 甲氧基黄酮（C15 母核 + 1 OMe + 2 OH），不适用该 C15 约束；工具还把 270.0519 误归为 cannflavin 通道（巧合质量匹配，本谱无 prenyl 特征），已按 skill 规则人工纠正为 -CH3· 丢失。
+
+### 3. 推断取代基
+
+- **1 个甲氧基（-OCH3）**：位于 **C-8**（A 环）
+- **2 个羟基（-OH）**：位于 **C-5、C-7**（A 环）
+- **B 环无取代**（苯环，105 苯甲酰基证据）
+
+即 **5,7-二羟基-8-甲氧基黄酮**（wogonin，汉黄芩素）。
+
+### 4. 推断 SMILES
+
+**`COc1c(O)c(O)cc2oc(=O)c(-c3ccccc3)cc12`**
+
+（C16H12O5，DBE=11，与推断分子式完全一致）
+
+### 5. 逐峰证据与不确定性
+
+| 实测 m/z | 归属 | 证据 |
+|---------|------|------|
+| 285.0755 (100%) | [M+H]+ C16H13O5+ | 母离子，0.88 ppm |
+| 270.0519 (80.3%) | [M+H-CH3·]+ C15H10O5+ | 甲氧基丢失，3.42 ppm，基峰 |
+| 269.0441 | [M+H-CH4]+ | 甲氧基相关 CH4 丢失 |
+| 242.0571 | [M+H-CH3·-CO]+ | -CH3· 后脱 CO |
+| 224.0466 | [M-CH3-H2O-CO+H]+ C14H8O3+ | wogonin MS3 诊断离子，3.0 ppm |
+| 199.0387 | [M-CH3-C3H3O2+H]+ C12H7O3+ | wogonin MS3 诊断离子，4.1 ppm |
+| 168.0052 | A 环高度氧化碎片 C7H4O5+ | 5,7-diOH-8-OMe A 环 |
+| 137.0231 | A 环碎片 C7H5O3+ | A 环含氧碎片 |
+| 105.0334 | C6H5CO+ 苯甲酰基 | B 环无取代 |
+
+**不确定性说明：**
+- 取代位置（5,7-diOH-8-OMe）主要依据 wogonin 的 MS3 诊断离子指纹（199.04/224.05）与 RDA 全抑制特征判定，置信度高；但 MS/MS 无法绝对排除其他 8-OMe 位置异构体（如 5,7-diOH-6-OMe = norwogonin 8-OMe 异构体），需标准品或 NMR 最终确证。
+- 本谱为单碰撞能数据（非 20/40/60 eV 三能量），未能利用三能量演变趋势交叉验证，但 -CH3· 基峰 + RDA 抑制 + 双 MS3 诊断离子的证据链已足够强。
+
+---
+
+<batch_result>{""molecular_formula"":""C16H12O5"",""mother_core"":""flavone (wogonin, 5,7-diOH-8-OMe)"",""substituent_count"":""1 OCH3 + 2 OH"",""substituent_position"":""8-OCH3, 5,7-diOH (A环); B环无取代"",""smiles"":""COc1c(O)c(O)cc2oc(=O)c(-c3ccccc3)cc12""}</batch_result>",,COC1=C(C=C(C2=C1OC(=CC2=O)C3=CC=CC=C3)O)O,黄酮,2×OH; 1×OCH3,"OH: 5,7; OCH3: 8"
+ZGC0563-204060#1,ZGC0563-204060,301.0703,[M+H]+,48,20260826121049751228,ok,75.83,,C16H12O6,flavone (diosmetin/chrysoeriol 型甲氧基黄酮),3 OH + 1 OCH3,"A环 5,7-diOH；B环 1 OH + 1 OCH3 (3' 或 4'，正离子谱不可分)",diosmetin: COc1ccc(cc1O)c2cc(=O)c3c(O)cc(O)cc3o2 或 chrysoeriol: COc1cc(ccc1O)c2cc(=O)c3c(O)cc(O)cc3o2,True,True,True,True,True,5,True,completed,"分子式：预测C16H12O6与标准C16H12O6组成相同，判true。母核：预测flavone与标准黄酮为同一母核，判true。取代基数量：预测3 OH+1 OCH3共4个，标准3×OH+1×OCH3共4个，数量一致，判true。取代基位置：预测A环5,7-diOH，B环1 OH+1 OCH3（3'或4'不可分），标准为OH:5,7,3'，OCH3:4'；预测候选含标准位置（3'和4'均被覆盖），判true。SMILES：预测diosmetin SMILES与标准SMILES规范化后均为COc1ccc(-c2cc(=O)c3c(O)cc(O)cc3o2)cc1O，化学等价，判true。",,"{
+  ""field_matches"": [
+    {""field"": ""molecular_formula"", ""match"": true, ""difference"": """"},
+    {""field"": ""mother_core"", ""match"": true, ""difference"": """"},
+    {""field"": ""substituent_count"", ""match"": true, ""difference"": """"},
+    {""field"": ""substituent_position"", ""match"": true, ""difference"": """"},
+    {""field"": ""smiles"", ""match"": true, ""difference"": """"}
+  ],
+  ""overall_match"": true,
+  ""reason"": ""分子式：预测C16H12O6与标准C16H12O6组成相同，判true。母核：预测flavone与标准黄酮为同一母核，判true。取代基数量：预测3 OH+1 OCH3共4个，标准3×OH+1×OCH3共4个，数量一致，判true。取代基位置：预测A环5,7-diOH，B环1 OH+1 OCH3（3'或4'不可分），标准为OH:5,7,3'，OCH3:4'；预测候选含标准位置（3'和4'均被覆盖），判true。SMILES：预测diosmetin SMILES与标准SMILES规范化后均为COc1ccc(-c2cc(=O)c3c(O)cc(O)cc3o2)cc1O，化学等价，判true。""
+}",not_needed,,"我已给出完整结论，以下是最终判定，不再重复推理过程。
+
+## 最终结论：ZGC0563-204060
+
+**C16H12O6 甲氧基黄酮（flavone 类），diosmetin/chrysoeriol 型。母核判定高置信，甲氧基位置（3'/4'）正离子谱不可唯一确定。**
+
+### 证据链（已核验，直接引用结果）
+
+**分子式**：C16H12O6，[M+H]+ 301.0703 对理论 301.0707，**1.21 ppm，DBE=11**。枚举唯一合理黄酮候选（其余含 7/19 N 排除）。
+
+**母核裁决**（跨 S4/S5/S9 三表逐候选核对）：
+- **flavone 确认**：S4 表 diosmetin 四通道全命中——[M+H]+ 301.0713✓、[M-CH3]+ 286.0477✓（实测 286.0468，41%）、[M-CO]+ 258.0526✓（实测 258.0520，31.7%）、1,3A+ 153.0186✓（实测 153.0180）
+- **flavonol 排除**：0,2A+ **165.0187 缺失** = 无 3-OH → 指向 flavone（未用""3-OH 甲基化""圆场）
+- **isoflavone 排除**：[M-2CO+H]+ 系列不匹配（229 为 C13H9O4+，非 isoflavone 的 229.0861）
+- **flavanone/chalcone 排除**：DBE=11 与饱和 C 环 DBE=10 不符
+
+**取代基**：1 个甲氧基（286 = [M-CH3]+ 强峰证明）+ 3 个羟基。A 环 5,7-diOH（1,3A+ 153.0180 = C7H5O4+，无 +14 增量 → 甲氧基不在 A 环）；B 环 1 OH + 1 OCH3。
+
+**逐峰归属**（>3% 强峰全部覆盖）：301.0703（[M+H]+）、286.0468（[M-CH3]+，C15H10O6，3.28 ppm）、258.0520（[M-CH3-CO]+，C14H10O5，3.19 ppm）、229.0493（[M-CH3-CO-CHO]+，C13H9O4，3.42 ppm）、153.0180（1,3A+，C7H5O4，5.12 ppm）、149.0595（B 环 C9H9O2，5.06 ppm）、203.0334（无匹配，判噪声，0.04%）。
+
+### 不确定性（如实标注）
+**3'-OCH3（chrysoeriol）vs 4'-OCH3（diosmetin）**：同分子式、同 [M+H]+，正离子谱碎裂几乎相同，无法唯一区分。flavone-methoxy-regioisomers 的 256 离子丰度判别（36% vs 10%）为**负离子 [M-H]-** 数据，不可搬用于本正离子谱。需 RT 比对/标准品/NMR 确证。
+
+<batch_result>{""molecular_formula"":""C16H12O6"",""mother_core"":""flavone (diosmetin/chrysoeriol 型甲氧基黄酮)"",""substituent_count"":""3 OH + 1 OCH3"",""substituent_position"":""A环 5,7-diOH；B环 1 OH + 1 OCH3 (3' 或 4'，正离子谱不可分)"",""smiles"":""diosmetin: COc1ccc(cc1O)c2cc(=O)c3c(O)cc(O)cc3o2 或 chrysoeriol: COc1cc(ccc1O)c2cc(=O)c3c(O)cc(O)cc3o2""}</batch_result>",,COC1=C(C=C(C=C1)C2=CC(=O)C3=C(C=C(C=C3O2)O)O)O,黄酮,3×OH; 1×OCH3,"OH: 5,7,3′; OCH3: 4′"

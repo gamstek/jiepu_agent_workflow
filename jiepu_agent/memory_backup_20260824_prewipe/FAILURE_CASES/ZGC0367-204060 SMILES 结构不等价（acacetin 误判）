@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.65, "scope": "C16H12O5 甲氧基黄酮/异黄酮结构推断", "last_used": 1787536640.1427472, "used_count": 0, "layer": "failure", "created_at": 1787536640.1427474, "field": "smiles"}
+任务目标: 由 MS/MS 谱推断 C16H12O5 化合物的 SMILES 结构
+候选方案: -
+度量指标(JSON): {"predicted":"COc1ccc(cc1)c1cc(=O)c2c(O)cc(O)cc2o1","standard":"COC1=C(C=C(C=C1)C2=COC3=C(C2=O)C=CC(=C3)O)O"}
+成功标签: failed
+失败类型: analysis_error
+失败原因: SMILES 错误：预测 acacetin（5,7-二OH-4'-OCH3 黄酮）SMILES，标准为 7,3'-二OH-4'-OCH3 异黄酮，规范化后结构不等价。根因是母核（黄酮 vs 异黄酮）与取代基位置（5,7,4' vs 7,3',4'）均判错，导致拼出的 SMILES 必然错误。母核与位置错则 SMILES 必错，属级联失败。
+可复用经验: SMILES 推断是母核与取代基位置的级联结果：母核（黄酮 vs 异黄酮）或取代基位置任一项判错，SMILES 必然不等价。故 SMILES 置信度不应高于其依赖的母核与位置字段；当母核或位置证据不足时，SMILES 应标注无法确定，而非基于错误前提拼出确定结构。

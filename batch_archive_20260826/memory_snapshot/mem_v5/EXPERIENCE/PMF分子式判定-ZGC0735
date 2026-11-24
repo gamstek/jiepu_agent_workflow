@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.7, "scope": "待验证；C15H10O5 苷元分子式判定", "last_used": 1787712287.549304, "used_count": 26, "layer": "long-term", "created_at": 1787708283.4227514, "field": "molecular_formula"}
+任务目标: 由 [M+H]+ 271.0599 推断分子式
+候选方案: -
+度量指标(JSON): {}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: [M+H]+ 271.0599 → 中性质量 270.0526 Da，5 ppm 内唯一黄酮类候选 C15H10O5（理论 270.05282，偏差 0.74 ppm，DBE=11）。该分子式同时兼容 isoflavone 与 flavonol 苷元，分子式核对通过不能区分母核类别。

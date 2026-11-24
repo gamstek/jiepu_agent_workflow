@@ -1,0 +1,4 @@
+#MACFIN_META {"confidence": 0.78, "scope": "待验证（仅标准答案比对，无真人确认）", "last_used": 1787825509.4273534, "used_count": 2, "layer": "long-term", "created_at": 1787824917.6683936, "field": "mother_core"}
+任务目标: 判定 ZGC0235-204060 (C16H12O5) 的母核骨架
+成功标签: success
+可复用经验: ZGC0235-204060 (C16H12O5) 母核为 flavone（acacetin 型），与 ZGC0671 flavonol 不同。通用判别链：① 筛表 C16H12O5 = C15H10O5 骨架 +1 甲氧基，同 m/z 候选 acacetin(flavone)/biochanin A(isoflavone)；② C 环不饱和：无 [M+H-18]+ 脱水峰 + 基峰为中性丢失(CH3+CO)而非 RDA → 排除 flavanone/chalcone；③ 判别离子：isoflavone 专属 [M-2CO+H]+ 229.086 缺失 → 排除 isoflavone；基峰 242.0575=[M+H-CH3-CO]+（43 丢失）为 flavone 型特征（genkwanin 型），genistein(isoflavone) 无 43 丢失。判别要点：甲氧基 flavone 与 isoflavone 同分子式，区分只认 isoflavone 2CO 链(199/215/229)存在与否 + flavone 型 CH3+CO 43 丢失；本卡与 ZGC0671 卡为不同化合物，不合并。

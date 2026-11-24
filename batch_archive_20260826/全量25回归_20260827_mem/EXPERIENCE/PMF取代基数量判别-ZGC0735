@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.7, "scope": "待验证；五羟基黄酮取代基数量判定（分子式推得）", "last_used": 1787709455.2842307, "used_count": 13, "layer": "long-term", "created_at": 1787708283.3100054, "field": "substituent_count"}
+任务目标: 解析 ZGC0671-204060 的取代基数量
+候选方案: -
+度量指标(JSON): {}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: C15H10O7 = 黄酮母核 C15H10O2 + 5×OH（O 增 5，H 不变），取代基为 5 个羟基。

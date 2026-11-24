@@ -1,0 +1,270 @@
+{
+  "$defs": {
+    "CandidateAssessment": {
+      "additionalProperties": false,
+      "properties": {
+        "target_id": {
+          "minLength": 1,
+          "title": "Target Id",
+          "type": "string"
+        },
+        "target_kind": {
+          "enum": [
+            "formula",
+            "scaffold",
+            "modification",
+            "structure"
+          ],
+          "title": "Target Kind",
+          "type": "string"
+        },
+        "confidence_level": {
+          "enum": [
+            "strong",
+            "medium",
+            "weak",
+            "insufficient"
+          ],
+          "title": "Confidence Level",
+          "type": "string"
+        },
+        "model_self_rating_pct": {
+          "anyOf": [
+            {
+              "maximum": 100.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Model Self Rating Pct"
+        },
+        "supports": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/EvidenceStatement"
+          },
+          "maxItems": 4,
+          "title": "Supports",
+          "type": "array"
+        },
+        "cautions": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/EvidenceStatement"
+          },
+          "maxItems": 4,
+          "title": "Cautions",
+          "type": "array"
+        },
+        "uncertainty": {
+          "maxLength": 800,
+          "minLength": 1,
+          "title": "Uncertainty",
+          "type": "string"
+        },
+        "confidence_source": {
+          "const": "model_self_assessment",
+          "default": "model_self_assessment",
+          "title": "Confidence Source",
+          "type": "string"
+        },
+        "calibrated": {
+          "const": false,
+          "default": false,
+          "title": "Calibrated",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "target_id",
+        "target_kind",
+        "confidence_level",
+        "uncertainty"
+      ],
+      "title": "CandidateAssessment",
+      "type": "object"
+    },
+    "EvidenceStatement": {
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "maxLength": 1200,
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        },
+        "evidence_refs": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Evidence Refs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "text",
+        "evidence_refs"
+      ],
+      "title": "EvidenceStatement",
+      "type": "object"
+    },
+    "StructureEdit": {
+      "additionalProperties": false,
+      "properties": {
+        "atom_index": {
+          "minimum": 0,
+          "title": "Atom Index",
+          "type": "integer"
+        },
+        "modification_name": {
+          "enum": [
+            "hydroxy",
+            "methoxy",
+            "methyl"
+          ],
+          "title": "Modification Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "atom_index",
+        "modification_name"
+      ],
+      "title": "StructureEdit",
+      "type": "object"
+    },
+    "StructureProposal": {
+      "additionalProperties": false,
+      "properties": {
+        "candidate_id": {
+          "minLength": 1,
+          "title": "Candidate Id",
+          "type": "string"
+        },
+        "modification_candidate_id": {
+          "minLength": 1,
+          "title": "Modification Candidate Id",
+          "type": "string"
+        },
+        "smiles": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Smiles"
+        },
+        "assembly_plan_id": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Assembly Plan Id"
+        },
+        "site_edits": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/StructureEdit"
+          },
+          "maxItems": 20,
+          "title": "Site Edits",
+          "type": "array"
+        },
+        "stereo_ambiguity": {
+          "default": [],
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Stereo Ambiguity",
+          "type": "array"
+        },
+        "analysis": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CandidateAssessment"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "candidate_id",
+        "modification_candidate_id"
+      ],
+      "title": "StructureProposal",
+      "type": "object"
+    },
+    "UnresolvedQuestion": {
+      "additionalProperties": false,
+      "properties": {
+        "question": {
+          "minLength": 1,
+          "title": "Question",
+          "type": "string"
+        },
+        "missing_evidence": {
+          "default": [],
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Missing Evidence",
+          "type": "array"
+        }
+      },
+      "required": [
+        "question"
+      ],
+      "title": "UnresolvedQuestion",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "candidates": {
+      "items": {
+        "$ref": "#/$defs/StructureProposal"
+      },
+      "maxItems": 8,
+      "title": "Candidates",
+      "type": "array"
+    },
+    "unresolved": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/UnresolvedQuestion"
+      },
+      "title": "Unresolved",
+      "type": "array"
+    }
+  },
+  "required": [
+    "candidates"
+  ],
+  "title": "StructureChoice",
+  "type": "object"
+}

@@ -1,0 +1,30 @@
+[Batch] 解析到 25 条，待运行 19 条；web=http://127.0.0.1:8000 并发=1 模式=multi
+[1/19] ZGC0101-204060#1 -> ok | match=False | learning=completed (200.84s)
+[2/19] ZGC0734-204060#1 -> ok | match=False | learning=completed (153.809s)
+[16:21:09] SMILES Parse Error: syntax error while parsing: 
+[16:21:09] SMILES Parse Error: Failed parsing SMILES '无法确定' for input: '无法确定'
+[3/19] ZGC0871-204060#1 -> ok | match=False | learning=completed (158.284s)
+[4/19] ZGC0207-204060#1 -> ok | match=False | learning=completed (411.184s)
+[5/19] ZGC0121-204060#1 -> ok | match=False | learning=completed (112.141s)
+[6/19] ZGC0139-204060#1 -> ok | match=True | learning=not_needed (99.1s)
+[7/19] ZGC0370-204060#1 -> ok | match=False | learning=completed (419.389s)
+[8/19] ZGC0339-204060#1 -> ok | match=True | learning=not_needed (66.374s)
+[9/19] ZGC0645-204060#1 -> ok | match=True | learning=not_needed (73.34s)
+[10/19] TCMNPID0133583#1 -> ok | match=False | learning=completed (140.932s)
+[11/19] TCMNPID0000027#1 -> ok | match=True | learning=not_needed (131.252s)
+[12/19] TCMNPID0031357#1 -> ok | match=True | learning=not_needed (79.704s)
+[13/19] TCMNPID0032995#1 -> ok | match=True | learning=not_needed (69.047s)
+[16:52:23] SMILES Parse Error: syntax error while parsing: 
+[16:52:23] SMILES Parse Error: Failed parsing SMILES '无法确定' for input: '无法确定'
+[14/19] TCMNPID0105921#1 -> ok | match=False | learning=completed (275.18s)
+[16:54:07] SMILES Parse Error: syntax error while parsing: COc1ccc(cc1)-c1oc2c(c(=O)c1OC)c(OC)c(OC)c(OC)c2OC(tangeretin候选,位置未唯一确定)
+[16:54:07] SMILES Parse Error: Failed parsing SMILES 'COc1ccc(cc1)-c1oc2c(c(=O)c1OC)c(OC)c(OC)c(OC)c2OC(tangeretin候选,位置未唯一确定)' for input: 'COc1ccc(cc1)-c1oc2c(c(=O)c1OC)c(OC)c(OC)c(OC)c2OC(tangeretin候选,位置未唯一确定)'
+[15/19] TCMNPID0121195#1 -> ok | match=True | learning=not_needed (77.353s)
+[16/19] TCMNPID0122612#1 -> error | match=None | learning=not_needed (334.445s)
+[17:07:55] SMILES Parse Error: syntax error while parsing: 
+[17:07:55] SMILES Parse Error: Failed parsing SMILES '无法确定' for input: '无法确定'
+[17/19] TCMNPID0238288#1 -> ok | match=False | learning=completed (525.986s)
+[18/19] TCMNPID0015216#1 -> ok | match=True | learning=not_needed (82.186s)
+[19/19] TCMNPID0073853#1 -> ok | match=True | learning=not_needed (106.373s)
+[Done] JSONL: /root/gamstek/agent/jiepu_agent/result/batch_测试二/results.jsonl
+[Done] CSV:   /root/gamstek/agent/jiepu_agent/result/batch_测试二/results.csv

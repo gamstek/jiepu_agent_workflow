@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.7, "scope": "待验证；PMF 取代基数量/种类推断", "last_used": 1787709455.2842307, "used_count": 15, "layer": "long-term", "created_at": 1787708283.3100054, "field": "substituent_count"}
+任务目标: 由分子式 C20H20O8 推断 ZGC0735-204060 取代基数量与种类
+候选方案: -
+度量指标(JSON): {}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: 取代基数量/种类判定为 5 OCH3 + 1 OH（monohydroxy-pentamethoxyflavone），证据：C20H20O8 = flavone 母核 C15H10O2 + 5×CH2O + 1×O（元素守恒验证），落在 PMF 筛表 SM-3 的 5OCH3+1OH 档位；碎片丢失系列（-15/-16/-30/-32/-48）与多甲氧基黄酮一致。经标准答案比对确认正确（标准 1×OH; 5×OCH3 总数量 6）。

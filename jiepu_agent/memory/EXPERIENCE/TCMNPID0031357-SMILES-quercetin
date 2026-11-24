@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.625, "scope": "待验证", "last_used": 1787825711.7718618, "used_count": 0, "layer": "long-term", "created_at": 1787825711.771862, "field": "smiles"}
+任务目标: 生成 TCMNPID0031357 的推断 SMILES
+候选方案: -
+度量指标(JSON): {}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: TCMNPID0031357 quercetin SMILES：O=C1c2c(O)cc(O)cc2OC(=C1O)c1cc(O)c(O)cc1（3,5,7,3',4'-OH）。由母核 flavonol + A 环 5,7-二OH + B 环 3',4'-二OH + C3-OH 拼装。候选集合含 tricetin 的 SMILES（O=C1c2c(O)cc(O)cc2OC(=C1)c1cc(O)c(O)c(O)c1），两候选不可分（B 环三OH vs 二OH+C3-OH）。Judge 规范化后 quercetin SMILES 与标准答案相同。与 formononetin（ZGC0139）SMILES 拼装方法论一致，化合物不同。

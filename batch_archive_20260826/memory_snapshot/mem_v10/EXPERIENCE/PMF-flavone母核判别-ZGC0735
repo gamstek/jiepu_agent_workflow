@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.78, "scope": "待验证", "last_used": 1787723396.3888576, "used_count": 12, "layer": "long-term", "created_at": 1787708283.1723492, "field": "mother_core"}
+任务目标: 解析 ZGC0772-204060 的母核类别
+候选方案: -
+度量指标(JSON): {}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: 基峰 329.0654=[M+H−30]（失2CH3·），与 344.0890(−15)、314.0421(−45) 构成甲基丢失系列，无 RDA 基峰 → 判定 flavone（多甲氧基黄酮）；flavonol 排除（0,2A⁺ 165.0187 极弱、无3-OH）、isoflavone 排除（[M−2CO+H]⁺ 199/215 极弱）、flavanone/chalcone 排除（无 RDA 基峰）。母核 flavone 正确。

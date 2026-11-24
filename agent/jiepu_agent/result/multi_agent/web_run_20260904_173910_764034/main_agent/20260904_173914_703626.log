@@ -1,0 +1,184 @@
+[2026-09-04 17:39:16] [main_agent] [Token Usage] prompt_tokens=36046, completion_tokens=208, total_tokens=36254
+[2026-09-04 17:39:16] [main_agent] [Observation Before Action]
+I'll analyze this MS/MS spectrum systematically following the four-step protocol. Let me start by determining the molecular formula from the precursor ion.
+
+Precursor: [M+H]+ = 257.0717, so neutral M = 256.0644
+
+Let me enumerate formulas and analyze the key fragments.
+[2026-09-04 17:39:16] [main_agent] [Action]
+enumerate_formulas({'neutral_mass': 256.0644, 'ppm_tol': 5.0})
+[2026-09-04 17:39:16] [main_agent] [Observation]
+{"count": 17, "candidates": [{"formula": "C11H14NO4S", "counts": {"C": 11, "N": 1, "O": 4, "S": 1, "H": 14}, "exact_mass": 256.064354, "ppm": 0.18, "dbe": 5.5, "n_atoms": 31, "mass_error_mDa": 0.05}, {"formula": "C9H14N4OP2", "counts": {"C": 9, "N": 4, "O": 1, "P": 2, "H": 14}, "exact_mass": 256.064285, "ppm": 0.45, "dbe": 6.0, "n_atoms": 30, "mass_error_mDa": 0.11}, {"formula": "C5H17N5OP3", "counts": {"C": 5, "N": 5, "O": 1, "P": 3, "H": 17}, "exact_mass": 256.064596, "ppm": 0.77, "dbe": 1.5, "n_atoms": 31, "mass_error_mDa": -0.2}, {"formula": "C3H10N7O7", "counts": {"C": 3, "N": 7, "O": 7, "H": 10}, "exact_mass": 256.064171, "ppm": 0.9, "dbe": 2.5, "n_atoms": 27, "mass_error_mDa": 0.23}, {"formula": "C2H4N14O2", "counts": {"C": 2, "N": 14, "O": 2, "H": 4}, "exact_mass": 256.064165, "ppm": 0.92, "dbe": 8.0, "n_atoms": 22, "mass_error_mDa": 0.23}, {"formula": "C7H17N2O4PS", "counts": {"C": 7, "N": 2, "O": 4, "P": 1, "S": 1, "H": 17}, "exact_mass": 256.064665, "ppm": 1.04, "dbe": 1.0, "n_atoms": 32, "mass_error_mDa": -0.27}, {"formula": "C13H11N3OP", "counts": {"C": 13, "N": 3, "O": 1, "P": 1, "H": 11}, "exact_mass": 256.063974, "ppm": 1.66, "dbe": 10.5, "n_atoms": 29, "mass_error_mDa": 0.43}, {"formula": "C9H22P2S2", "counts": {"C": 9, "P": 2, "S": 2, "H": 22}, "exact_mass": 256.063817, "ppm": 2.28, "dbe": 0.0, "n_atoms": 35, "mass_error_mDa": 0.58}, {"formula": "C4H14N7O2S2", "counts": {"C": 4, "N": 7, "O": 2, "S": 2, "H": 14}, "exact_mass": 256.06504, "ppm": 2.5, "dbe": 1.5, "n_atoms": 29, "mass_error_mDa": -0.64}, {"formula": "C2H12N10OS2", "counts": {"C": 2, "N": 10, "O": 1, "S": 2, "H": 12}, "exact_mass": 256.063697, "ppm": 2.74, "dbe": 2.0, "n_atoms": 27, "mass_error_mDa": 0.7}, {"formula": "C17H8N2O", "counts": {"C": 17, "N": 2, "O": 1, "H": 8}, "exact_mass": 256.063663, "ppm": 2.88, "dbe": 15.0, "n_atoms": 28, "mass_error_mDa": 0.74}, {"formula": "C15H13O2P", "counts": {"C": 15, "O": 2, "P": 1, "H": 13}, "exact_mass": 256.065317, "ppm": 3.58, "dbe": 10.0, "n_atoms": 31, "mass_error_mDa": -0.92}, {"formula": "C5H15N5O3PS", "counts": {"C": 5, "N": 5, "O": 3, "P": 1, "S": 1, "H": 15}, "exact_mass": 256.063323, "ppm": 4.21, "dbe": 1.5, "n_atoms": 30, "mass_error_mDa": 1.08}, {"formula": "C4H6N11O3", "counts": {"C": 4, "N": 11, "O": 3, "H": 6}, "exact_mass": 256.065508, "ppm": 4.33, "dbe": 7.5, "n_atoms": 24, "mass_error_mDa": -1.11}, {"formula": "C5H12N4O8", "counts": {"C": 5, "N": 4, "O": 8, "H": 12}, "exact_mass": 256.065513, "ppm": 4.35, "dbe": 2.0, "n_atoms": 29, "mass_error_mDa": -1.11}, {"formula": "C3H15N8P3", "counts": {"C": 3, "N": 8, "P": 3, "H": 15}, "exact_mass": 256.063254, "ppm": 4.48, "dbe": 2.0, "n_atoms": 29, "mass_error_mDa": 1.15}, {"formula": "C11H16NO2P2", "counts": {"C": 11, "N": 1, "O": 2, "P": 2, "H": 16}, "exact_mass": 256.065628, "ppm": 4.79, "dbe": 5.5, "n_atoms": 32, "mass_error_mDa": -1.23}]}
+[2026-09-04 17:39:16] [main_agent] [Action]
+calc_exact_mass({'formula': 'C15H12O4'})
+[2026-09-04 17:39:16] [main_agent] [Observation]
+{"formula": "C15H12O4", "exact_mass": 256.07356, "dbe": 10.0, "n_atoms": 31}
+[2026-09-04 17:39:16] [main_agent] [Action]
+calc_exact_mass({'formula': 'C16H12O4'})
+[2026-09-04 17:39:16] [main_agent] [Observation]
+{"formula": "C16H12O4", "exact_mass": 268.07356, "dbe": 11.0, "n_atoms": 32}
+[2026-09-04 17:39:22] [main_agent] [Token Usage] prompt_tokens=37969, completion_tokens=866, total_tokens=38835
+[2026-09-04 17:39:22] [main_agent] [Observation Before Action]
+The enumerate_formulas didn't include C15H12O4 (exact mass 256.07356, but that's not in the list — wait, my neutral mass 256.0644 may be off). Let me reconsider. Precursor [M+H]+ = 257.0717. So neutral M = 257.0717 - 1.00728 = 256.0644. 
+
+C15H12O4 has exact mass 256.07356 — that's 9 mDa higher than 256.0644. So C15H12O4 does NOT match. Let me reconsider.
+
+Wait, the fragment at 255.0650 is very strong (intensity 1.0, essentially base peak region). [M+H]+ = 257.0717. The 255.065 peak would be... 257.07 - 255.065 = 2.0066 ≈ loss of 2H (H2)? That's odd for [M+H]+. Actually 255.065 could be an in-source fragment or a different species.
+
+Hmm, but wait — 255.0650 at intensity 1.0 (base peak). Let me reconsider. Actually the ms2peaks lists 255.065000 1 first, which is the strongest. That's unusual — a fragment at 255 from parent 257 means loss of H2. 
+
+Let me reconsider whether parent might be [M+H]+ of something and 255 is [M+H-2H] or actually this could be a case where parentmass given as 257.0717 but the real compound... Let me reconsider. Actually 255.065 with high intensity relative to parent suggests it could be the deprotonation... no this is positive mode.
+
+Wait — actually maybe 255.065 is the [M+H-2] radical or the compound itself. Let me reconsider. Actually, many of these ZGC datasets the "ms2peaks" first peak 255.065000 1 with parent 257.0717. 
+
+Let me reconsider the molecular formula. Let me reconsider candidate formulas for neutral mass 256.0644. The enumerate gave many but none is a clean C15 flavonoid. Let me reconsider whether neutral mass should account differently.
+
+Actually wait — maybe the compound is not what I think. Let me reconsider. Let me look at fragment 199.0753 (intensity 0.134, strong). And 137.0233. And 227.0701. 
+
+Actually, hold on. Let me reconsider whether the parent 257.0717 corresponds to a compound whose [M+H] is 257. Let me reconsider: if the compound is C15H12O4 (daidzein-like, MW 256), [M+H]+ = 257.081. Not matching 257.0717.
+
+Hmm 257.0717. Let me check what formula gives [M+H]+ 257.0717.
+[2026-09-04 17:39:22] [main_agent] [Action]
+calc_ppm({'formula': 'C15H13O4', 'measured_mz': 257.0717, 'adduct': '[M+H]+'})
+[2026-09-04 17:39:22] [main_agent] [Observation]
+{"formula": "C15H13O4", "adduct": "[M+H]+", "exact_mass": 257.08138, "theoretical_mz": 258.08866, "measured_mz": 257.0717, "ppm": 3940.35}
+[2026-09-04 17:39:22] [main_agent] [Action]
+calc_ppm({'formula': 'C14H13O5', 'measured_mz': 257.0717, 'adduct': '[M+H]+'})
+[2026-09-04 17:39:22] [main_agent] [Observation]
+{"formula": "C14H13O5", "adduct": "[M+H]+", "exact_mass": 261.0763, "theoretical_mz": 262.08357, "measured_mz": 257.0717, "ppm": 19123.19}
+[2026-09-04 17:39:22] [main_agent] [Action]
+calc_ppm({'formula': 'C13H13O4N', 'measured_mz': 257.0717, 'adduct': '[M+H]+'})
+[2026-09-04 17:39:22] [main_agent] [Observation]
+{"formula": "C13H13O4N", "adduct": "[M+H]+", "exact_mass": 247.08446, "theoretical_mz": 248.09173, "measured_mz": 257.0717, "ppm": 36196.15}
+[2026-09-04 17:39:52] [main_agent] [Token Usage] prompt_tokens=39056, completion_tokens=4046, total_tokens=43102
+[2026-09-04 17:39:52] [main_agent] [Observation Before Action]
+My calc_ppm calls were wrong — I mistakenly passed the [M+H]+ mass as the neutral formula. Let me use the correct approach: for [M+H]+ adduct, formula should be the neutral molecule and measured_mz is the [M+H]+ ion. Let me correct.
+
+For C15H12O4 neutral: [M+H]+ = 256.07356 + 1.00728 = 257.08084. Measured 257.0717. That's ~35 ppm off. Not matching.
+
+Let me reconsider. The enumerate_formulas for neutral 256.0644 gave candidates but the cleanest interpretation. Actually, let me reconsider whether the parent might be [M+H]+ = 257.0717 corresponding to a neutral mass. Let me enumerate formulas for neutral = 256.0644 with just CHNO and look for a plausible flavonoid-like. Actually none of the enumerated had a C15 skeleton with O count that fits.
+
+Wait, but the fragments clearly look flavonoid-like: 137.0233 (A-ring fragment, 7-OH daidzein type / 1,3A), 199.0753, 227.0701, 153.0699... Let me reconsider.
+
+Actually, hold on. Let me reconsider the parent mass. Let me reconsider whether parentmass 257.0717 might be [M+H]+ of a compound where the base peak 255.065 is [M+H-2H]. Hmm.
+
+Let me reconsider: maybe this is a chalcone/flavanone type. Let me reconsider formula. Let me reconsider candidate C15H12O4 but check if the measured [M+H] matches better with different interpretation.
+
+Actually let me directly enumerate for the [M+H]+ ion mass itself. Let me reconsider: many datasets give parentmass as the precursor ion m/z = 257.0717. The neutral M = 257.0717 - 1.00728 (proton) = 256.0644.
+
+Let me reconsider — maybe there's a nitrogen. Let me look at DBE and fragments. Fragment 199.0753: loss of 257.0717-199.0753 = 58. Let me reconsider.
+
+Actually, wait. Let me reconsider the possibility that this is a flavonoid C15H12O4 but the m/z given has an error, OR this is something else entirely. Let me reconsider the fragmentation.
+
+Actually, let me reconsider. 137.0233 is a very diagnostic ion. In negative mode 137 = A-ring with one OH (7-OH). But this is positive [M+H]+. 
+
+Hmm, in positive mode for daidzein (C15H10O4, MW 254), [M+H]+ = 255.065. The base peak here is 255.0650! And parentmass given 257.0717.
+
+So this is confusing. Let me reconsider: maybe parentmass 257.0717 is wrong, or the compound is [M+H]+ = 257 but the 255.065 is [M+H-2H]+.
+
+Actually — wait. Let me reconsider. Perhaps the actual compound has [M+H]+ = 257.0717 and the true neutral is different. Let me reconsider what compound has [M+H]+ = 257.0717.
+
+Let me enumerate formulas for the ion [M+H]+ at 257.0717. Actually the ion CxHyOz+ — I should enumerate treating the protonated ion. Let me enumerate neutral M=256.0644 but the enumerate already did that and gave 17 candidates, none a clean C15 flavonoid with reasonable O count. The most reasonable "natural product" candidates were C11H14NO4S etc — none flavonoid.
+
+Hmm. Let me reconsider. Actually, let me reconsider whether 257.0717 could be the [M+H]+ where M = C15H12O4 = 256.0736. [M+H]+ = 257.0808. The measured 257.0717 is off by 9.1 mDa = 35 ppm. That's too much for HRAM.
+
+Wait, let me reconsider. Perhaps the neutral is C14H10O5? Let me check [M+H]+.
+
+Actually let me reconsider whether parent is [M+H]+ but with the peak list showing 255.065 as base. Let me reconsider: daidzein C15H10O4, [M+H]+=255.0652. genistein C15H10O5, [M+H]+=271.0601. 
+
+The measured parent is 257.0717. Let me reconsider a compound C15H12O4 (flavanone-like, e.g. liquiritigenin MW 256) → [M+H]+ = 257.0808. Not 257.0717.
+
+Let me reconsider dihydrochalcone. Actually, let me reconsider — the base peak 255.0650. If [M+H]+=257.0717, losing H2 (2.016) gives 255.0557. Close to 255.0650 (off 9 mDa). Hmm.
+
+Actually let me reconsider the whole thing. Let me reconsider: maybe parentmass 257.0717 and this is [M+H]+ but actually I should double-check by looking at the strong fragments and their losses. Let me reconsider — the fragment 199.0753 (strong). From 257.0717, loss = 57.996 ≈ 58 = C2H2O? or CO+CH2? Let me use match_neutral_loss.
+
+Let me reconsider. Actually let me reconsider whether this could be an isoflavone-type with formula that gives 257. Let me check: could neutral M have formula such that [M+H]+ = 257.0717 with a nice flavonoid? Let me reconsider C15H12O4 vs measured. 
+
+Actually, I wonder if the dataset m/z values are nominal-ish/low resolution or the parent is given slightly off. Let me check the key diagnostic fragments against known values more carefully. Let me use annotate_peaks assuming a formula and see which fragments match.
+
+Let me reconsider. The instruction says use molecular formula sieve. Given the fragments strongly suggest a flavonoid with A-ring 7-OH (137.0233, no 5-OH since not 153.0185 dominant). Actually 137.0233 present at 0.087 (strong), and 153.0699 present but weak. And 199.0753 strong.
+
+Hmm, 137.0233 in positive mode. Let me reconsider. For a flavone [M+H]+, A-ring fragment 1,3A+ would be at m/z 153 (5,7-diOH) or 137 (7-OH only, no 5-OH = daidzein type). But daidzein [M+H]+ = 255.065 not 257.
+
+Let me reconsider — maybe the parent is a reduced form. Actually, let me reconsider the fragment 199.0753. 
+
+Let me step back and reconsider: perhaps the compound is a flavanone/chalcone with C15H12O4 but the given parent 257.0717 is actually the [M+H]+ of a different compound. Given the base peak 255.0650 = exactly daidzein's [M+H]+... 
+
+Wait, actually — I bet the real situation: this might be a case where parentmass in the data is [M+H]+ of a compound, and 255.065 base peak is a fragment. Let me reconsider: for a compound with [M+H]+=257.0717, a fragment at 255.0650 = loss of 2.0066. Hmm, loss of H2 is 2.01565. 2.0066 is close-ish but not exact.
+
+Let me reconsider entirely. Let me reconsider that maybe the molecular formula has an odd number of N. Actually let me reconsider — the fragments 91.0542 (tropylium C7H7, 91.0542), 105.0334, 119.0491 (weak), 121.0283. These are B-ring fragments. 91.0542 = C7H7+ (tropylium, from unsubstituted phenyl). 105.0334 hmm.
+
+Let me reconsider. Actually, I should reconsider whether this is even a flavonoid. Let me reconsider the strong fragments:
+- 255.0650 (base, 1.0)
+- 199.0753 (0.134)
+- 137.0233 (0.087)
+- 227.0701 (0.063)
+- 181.0647 (0.048)
+- 91.0542 (0.032)
+- 153.0699 (0.028)
+- 237.0545 (0.026)
+- 157.0648, 145.0284, 171.0804, 129.0699, 119.0491...
+
+Hmm wait, 255.0650 as base peak with parent 257.0717. If parent is [M+H]+=257.0717, and we have 255.065 base... Actually let me reconsider: perhaps parentmass 257.0717 is itself the [M+H]+ and 255.065 is [M+H-H2]+ but that's strange as base peak.
+
+Let me reconsider: is it possible the compound is C15H12O4 (flavanone, MW 256.0736) and the true [M+H]+ = 257.0808 but data says 257.0717 (a ~9 mDa low error)? Given base peak 255.065 = could be [M+H-H2]+ = 255.0652? No wait, [M+H]-H2 for C15H12O4 = 257.0808 - 2.0157 = 255.0651. YES! That matches 255.0650 exactly!
+
+So the base peak 255.0650 = [M+H - H2]+ where M = C15H12O4 (flavanone MW 256). And parent 257.0717 vs theoretical 257.0808 is off by 9.1 mDa (35 ppm) — that seems too high for HRAM but the fragment matching is very good.
+
+Hmm, wait. Let me reconsider. Actually maybe parent is C15H12O4 and [M+H]+ theoretical is 257.08084. Measured 257.0717. That's 35 ppm error. That's a lot. But let me reconsider if maybe the neutral is C15H12O4 but... 
+
+Actually, let me reconsider. Liquiritigenin is C15H12O4 (flavanone, 4',7-diOH). Its [M+H]+ = 257.0808. But wait, liquiritigenin's A-ring has 7-OH only (no 5-OH), and B-ring 4'-OH. That matches: 137.0233 (A-ring 1,3A+ with single OH, 7-OH), 119.0491 (B-ring 4'-OH 1,3B+).
+
+Hmm, but the parent mass mismatch is concerning. Let me reconsider whether the neutral formula might be different. Let me reconsider the possibility that parent is actually correct and it's a different formula.
+
+Actually, let me reconsider: what if it's not [M+H]+ but the data parentmass 257.0717 with a formula giving exact [M+H]+ = 257.0717? Let me find such formula. Let me reconsider the enumerate results for neutral 256.0644 — none flavonoid. 
+
+Given the extremely strong fragment evidence for a C15 flavanone (liquiritigenin-type: A-ring 7-OH via 137.0233, B-ring 4'-OH via 119.0491), and base peak 255.065 = [M+H-H2], I'm fairly confident this is a C15H12O4 flavanone. Let me reconsider the parent mass discrepancy though.
+
+Actually, let me reconsider — maybe the parentmass is correct and the neutral is C15H12O4 but measured as 257.0717 has error, OR maybe this is a known dataset where parentmass is given as-is. Let me reconsider by checking the actual [M+H]+ for C15H12O4.
+
+Actually, wait. Let me reconsider. Let me reconsider whether the compound could be C16H14O3 or similar. Let me reconsider the fragment 199.0753. 
+
+Let me reconsider more carefully using the tools. Let me check match_neutral_loss for the key losses from 257.0717.
+
+Actually, let me reconsider the whole picture with the assumption M = C15H12O4. Let me reconsider whether the parent mass 257.0717 might actually be intended as [M+H]+ and there's systematic low mass. But 35 ppm is really large.
+
+Let me reconsider alternative: maybe the compound is a flavanone but C15H12O4 with the observed parent having a calibration issue, OR the compound is actually C15H14O4 (dihydrochalcone MW 258)? [M+H]+ = 259. Let me not.
+
+Let me reconsider whether perhaps the true formula gives [M+H]+ exactly 257.0717. Let me enumerate formulas for the protonated molecule mass 257.0717 directly treating it as needing CxHyOz. Actually enumerate_formulas needs neutral mass. The neutral = 256.0644. Already enumerated, no flavonoid. So the formula must be such that [M+H]+ = 257.0717 fits a C15 compound. C15H12O4 gives [M+H]+ 257.0808. 
+
+Given the discrepancy, but the fragment evidence is overwhelming for liquiritigenin-type flavanone (C15H12O4), let me verify with the evaluate_structure_hypotheses tool and also reconsider. Actually, let me reconsider — could parentmass 257.0717 be [M+H]+ where there's an error in transcription of ~9 mDa? Many of these ZGC datasets might have parent masses that are slightly off. 
+
+Actually, let me reconsider. Let me reconsider whether the compound might be C15H12O4 but the fragment 255.065 = [M+H-H2]+. For a flavanone, losing H2 to form the flavone... Actually liquiritigenin → liquiritigenin loses... hmm.
+
+Actually, let me reconsider — maybe it's not a flavanone but rather the compound IS a flavone C15H10O4 whose [M+H]+ would be 255.065 (daidzein). And parentmass 257.0717 is wrong/confusing. But no, the task gives parentmass 257.0717 as authoritative.
+
+Let me reconsider: the base peak is 255.0650. If the compound were daidzein C15H10O4, [M+H]+ = 255.0652 and 255.0650 would be the parent not a fragment. But parent is listed as 257.0717. So 255.0650 as a fragment of 257.0717 = loss of 2.0066 ≈ H2 (2.0157, off 9 mDa) — consistent with the same 9 mDa offset seen between 257.0717 and theoretical 257.0808.
+
+So there seems to be a systematic ~9 mDa low-mass offset in this spectrum's parent (and possibly fragments). Given that, the true neutral is C15H12O4 (flavanone, liquiritigenin type).
+
+Actually, let me reconsider whether the offset applies to fragments too. 137.0233: theoretical for C8H5O2+ (1,3A+ of 7-OH A-ring)? Let me check. Actually in positive mode, A-ring fragment of liquiritigenin... Let me reconsider. 
+
+Hmm, let me reconsider the diagnostic: 137.0233. Let me check exact mass of C7H5O3+ = 137.0239. And C8H5O2+ = 133.0290. Hmm 137.0233. C7H5O3 = 137.02387. So 137.0233 ≈ C7H5O3+ (7-OH A-ring benzoyl-type, the 2',4' vs... ). Wait C7H5O3 has 3 O — that's a di-OH benzoyl. Hmm.
+
+Actually let me reconsider. Let me reconsider for liquiritigenin (5,7... no, 7,4'-diOH flavanone). Wait liquiritigenin is 7,4'-dihydroxyflavanone. A-ring has only 7-OH (C6 with OH at 7, no OH at 5). B-ring has 4'-OH.
+
+For flavanone [M+H]+: RDA cleavage gives A-ring fragment. For 7-OH A-ring (no 5-OH), the 1,3A+ fragment would be C8H7O2? Hmm let me reconsider. Actually this is getting complicated.
+
+Let me use the tools to properly evaluate. Let me run evaluate_structure_hypotheses and annotate_peaks with C15H12O4.
+
+Let me reconsider the mass offset issue. Given fragments like 137.0233, 199.0753 — let me check what these would be for C15H12O4 with the offset.
+
+Actually, let me just run the evaluation tools.
+[2026-09-04 17:39:52] [main_agent] [Action]
+evaluate_structure_hypotheses({'precursor_mz': 257.0717, 'fragments': '255.0650,199.0753,137.0233,227.0701,181.0647,91.0542,153.0699,237.0545,119.0491,121.0283,145.0284,105.0334', 'adduct': '[M+H]+', 'candidates': 'flavanone,chalcone,flavone,isoflavone,flavonol,dihydrochalcone'})
+[2026-09-04 17:39:52] [main_agent] [Observation]
+[工具参数错误] 不支持的候选类别: dihydrochalcone；支持: anthocyanidin, chalcone, flavan-3-ol, flavanone, flavone, flavone-C-glycoside, flavone-O-glycoside, flavonol, isoflavone, terpenoid 请按工具说明修正参数后重新调用。
+[2026-09-04 17:39:52] [main_agent] [Action]
+match_neutral_loss({'delta_mass': 58.0})
+[2026-09-04 17:39:52] [main_agent] [Observation]
+{"delta_mass": 58.0, "tolerance_mda": 5.0, "matches": []}
+[2026-09-04 17:39:52] [main_agent] [Action]
+calc_ppm({'formula': 'C15H12O4', 'measured_mz': 257.0808, 'adduct': '[M+H]+'})
+[2026-09-04 17:39:52] [main_agent] [Observation]
+{"formula": "C15H12O4", "adduct": "[M+H]+", "exact_mass": 256.07356, "theoretical_mz": 257.08084, "measured_mz": 257.0808, "ppm": 0.14}

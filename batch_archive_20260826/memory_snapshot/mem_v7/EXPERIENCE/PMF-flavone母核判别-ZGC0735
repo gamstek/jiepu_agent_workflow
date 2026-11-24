@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.78, "scope": "待验证；甲氧基黄酮母核 flavone 判定", "last_used": 1787715803.6192324, "used_count": 15, "layer": "long-term", "created_at": 1787708283.1723492, "field": "mother_core"}
+任务目标: 确定化合物 ZGC0563-204060 的母核类别
+候选方案: -
+度量指标(JSON): {"evidence_count":4}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: 母核为 flavone（甲氧基黄酮）。判据：甲氧基丢失主导（[M+H-CH3]+ 286.0468 基峰系），非 RDA 主导 → 排除 flavanone/chalcone；[M+H-CH3-CO]+ 258.0520 为 flavone 专属 C 环羰基丢失；无 isoflavone 专属 [M-2CO+H]+ 215/199；无 flavonol 专属 0,2A+ 165.0187。

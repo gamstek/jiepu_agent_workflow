@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.7, "scope": "待验证：六甲氧基黄酮分子式推断（仅标准答案比对一个证据，自推结果）", "last_used": 1787821172.8124897, "used_count": 1, "layer": "long-term", "created_at": 1787821172.81249, "field": "molecular_formula"}
+任务目标: 由 MS/MS 谱推断 TCMNPID0122612 的分子式
+候选方案: -
+度量指标(JSON): {"evidence_count":2}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: 实测 parentmass 402.131468 恰等于 C21H22O8 中性精确质量 402.13147（偏差<0.01 ppm），即数据中 parentmass 实为中性分子质量而非 [M+H]+，谱中 403.1365 峰才是 [M+H]+ 母离子。PMF 筛表一步命中：6OCH3 flavone = C21H22O8，[M+H]+ 理论 403.1387，DBE=11 匹配不饱和黄酮母核。经验：遇到 parentmass 与某分子式中性质量精确吻合时，先按中性质量核对，再确认 [M+H]+ 峰。

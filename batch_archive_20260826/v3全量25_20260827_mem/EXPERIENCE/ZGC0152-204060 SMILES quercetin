@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.8, "scope": "待验证（仅标准答案比对单一证据）", "last_used": 1787824739.5302715, "used_count": 0, "layer": "long-term", "created_at": 1787824739.5302715, "field": "smiles"}
+任务目标: 解析 ZGC0152-204060 的 SMILES
+候选方案: -
+度量指标(JSON): {"canonical_match":true}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: SMILES = Oc1ccc(-c2c(O)c(=O)c3c(O)cc(O)cc3o2)cc1O（quercetin），与标准答案规范化结果相同（O=c1c(O)c(-c2ccc(O)c(O)c2)oc2cc(O)cc(O)c12）。由分子式 C15H10O7 + flavonol 骨架 + 3,5,7,3',4'-五OH 拼合。

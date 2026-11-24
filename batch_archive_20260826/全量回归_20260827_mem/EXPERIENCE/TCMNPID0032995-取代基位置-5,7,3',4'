@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.62, "scope": "待验证（仅标准答案比对，无真人确认）", "last_used": 1787820989.5774648, "used_count": 1, "layer": "long-term", "created_at": 1787820989.5774648, "field": "substituent_position"}
+任务目标: 判定 TCMNPID0032995（luteolin）4 个 OH 的取代位置
+候选方案: -
+度量指标(JSON): {"a_ring":"5,7","b_ring":"3',4'"}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: A 环 5,7-二OH 由 1,3A+ 153.018（C7H5O4+）基峰唯一确定（5,7-二OH 型特征）；B 环 3',4'-二OH 由 1,3B+ 135.044（C8H7O2+）+ 0,2B+ 137.022（C7H5O3+）互证。位置由碎片唯一确定，无位点异构歧义，非候选集合情形。

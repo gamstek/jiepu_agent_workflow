@@ -1,0 +1,100 @@
+# ============================================================
+# 总依赖清单（单环境版）：主 agent + ICEBERG + MS-BART 全部装进 agent 环境
+# 生成：2026-08-18　实测合并（numpy 2.x 与 lightning 2.x 已实测共存，
+#     MS-BART 主链路与 MIST 指纹预测均在 numpy 2.5.2 + lightning 2.6.5 下跑通）
+#
+# 安装：conda create -n agent python=3.12
+#       pip install torch==2.6.0+cu124 --index-url https://download.pytorch.org/whl/cu124
+#       pip install -r requirements.txt（本文件）
+#
+# CFM-ID 无 Python 依赖，走 Docker 镜像 wishartlab/cfmid:latest。
+# ============================================================
+
+# ------------------------------------------------------------
+# 一、torch 生态（GPU，CUDA 12.4 / Driver 550.120 / RTX 4090 D）
+# ------------------------------------------------------------
+torch==2.6.0+cu124                 # 全链路统一（agent/ICEBERG/MS-BART 共用）
+transformers>=4.49,<5.0            # Qwen2.5-VL + MS-BART BART
+accelerate>=0.30                   # MS-BART predict.sh 的 accelerate launch
+safetensors>=0.4
+tokenizers>=0.19
+
+# ------------------------------------------------------------
+# 二、主 agent 核心（jiepu_agent）
+# ------------------------------------------------------------
+openai>=2.29.0
+langchain-core>=1.2.20
+fastapi>=0.135.3
+uvicorn>=0.44.0
+pydantic>=2.12.5
+python-dotenv>=1.2.2
+easydict>=1.13
+requests>=2.32.5
+beautifulsoup4>=4.12.3
+pypdf>=6.9.2
+tqdm>=4.67.3
+matplotlib>=3.10.8
+numpy>=2.4,<3.0                     # 实测 2.5.2 与 MS-BART 共存（MIST 无 np.int 依赖）
+pandas>=2.2
+pymupdf>=1.24                       # 图提取
+Pillow>=10.0
+scipy>=1.15
+rdkit==2024.9.6                     # 解谱通用
+seaborn>=0.13                       # ICEBERG plot_utils 需要
+PyYAML>=6.0
+# 注：molscribe==1.1.1 声明 torch<2.0（实际在 torch 2.x 下正常工作），
+# 需单独装：pip install molscribe==1.1.1 --no-deps
+
+# ------------------------------------------------------------
+# 三、ICEBERG（SMILES → MS/MS，dgl GNN）
+# ------------------------------------------------------------
+dgl==2.1.0+cu121                    # 装法 + patch 见文末[安装备注]
+torch-scatter>=2.1,<2.2             # 必须 pt26cu124 构建：
+                                    # pip install torch-scatter==2.1.2+pt26cu124 -f https://data.pyg.org/whl/torch-2.6.0+cu124.html
+pytorch-lightning>=2.5,<3.0         # 实测 2.6.5（ICEBERG 需要；MIST 已打 lightning 2.x 兼容补丁）
+ray[tune]>=2.9                      # ms_pred import 链需要（推理不用 tune）
+torchdata==0.9.0                    # dgl 2.1 graphbolt 需要 torchdata.datapipes（0.11 是空壳包）
+h5py>=3.10
+einops>=0.8
+packaging>=24.0
+multiprocess>=0.70                  # datasets 也需要
+pathos>=0.3
+platformdirs>=4.0
+pygmtools>=0.5,<0.7
+
+# ------------------------------------------------------------
+# 四、MS-BART（MS/MS → 结构，BART；含 MIST 指纹）
+# ------------------------------------------------------------
+datasets>=2.14
+selfies>=2.1
+CairoSVG>=2.7
+cairocffi>=1.6                      # CairoSVG 依赖（需系统 libcairo）
+cssselect2>=0.7                     # CairoSVG 依赖链
+tinycss2>=1.2
+defusedxml>=0.7
+
+# ------------------------------------------------------------
+# 五、CFM-ID：无 Python 依赖（Docker 镜像 wishartlab/cfmid:latest）
+# ------------------------------------------------------------
+
+# ============================================================
+# 安装备注（实测 2026-08-18）
+# ============================================================
+# 1. dgl：Linux CUDA wheel 官方最高只有 2.1.0+cu121（2.2.1 仅 Windows；
+#    torch-2.6 目录的 2.5.0 是 CPU 版；cu124 目录为空）。
+#    装法：pip install "dgl==2.1.0+cu121" -f https://data.dgl.ai/wheels/cu121/repo.html
+#    装完 patch 一处（<env>/lib/python3.12/site-packages/dgl/graphbolt/__init__.py）：
+#    把文件末尾的 load_graphbolt() 调用改为 try/except + warnings.warn——
+#    2.1.0 wheel 的 graphbolt C++ 库只到 torch<=2.2.2，2.6.0 下找不到 .so 会 fatal；
+#    核心图操作/GPU message passing 不受影响（已实测）。
+# 2. MS-BART MIST 的 lightning 1.x→2.x 兼容补丁：
+#    models/MS-BART/mist/src/mist/utils/misc_utils.py 的 import 已改为
+#    try/except：2.x 下 LightningLoggerBase → pl.loggers.Logger（接口相同），
+#    rank_zero_experiment → rank_zero_only。
+# 3. MS-BART 调用（predict_fp.py 纯 transformers，无 lightning 依赖）：
+#    PATH=/root/miniconda3/envs/agent/bin:$PATH bash scripts/msg/predict.sh
+# 4. ICEBERG 调用：
+#    ICEBERG_PYTHON=/root/miniconda3/envs/agent/bin/python bash scripts/run_predict.sh
+# 5. 全部三个库已在 agent 环境实测跑通（ICEBERG 乙酸谱图 162 峰、
+#    MS-BART 黄酮结构 top1、MIST 指纹重建），输出与独立环境逐字节一致。
+# ============================================================

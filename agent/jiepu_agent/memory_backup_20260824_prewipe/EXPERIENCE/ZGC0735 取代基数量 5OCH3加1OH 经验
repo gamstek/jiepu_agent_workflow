@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.67, "scope": "待验证；多甲氧基黄酮取代基计数", "last_used": 1787562133.5512614, "used_count": 0, "layer": "long-term", "created_at": 1787562133.5512617, "field": "substituent_count"}
+任务目标: 由分子式与碎片推断取代基数量与种类
+候选方案: -
+度量指标(JSON): {}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: C20H20O8 相对 flavone 母核（C15H10O2）差 5CH2+O，对应 5 个 OCH3 替换 H 加 1 个 OH，共 6 个取代基（monohydroxy-pentamethoxyflavone）。谱图佐证：-15 系列（374.0990/-CH3、359.0754/-2CH3、344.0521/-3CH3）每丢失一个 CH3· 对应一个甲氧基，连续丢失可见。以分子式算术 + 甲氧基丢失系列双重印证取代基数量。

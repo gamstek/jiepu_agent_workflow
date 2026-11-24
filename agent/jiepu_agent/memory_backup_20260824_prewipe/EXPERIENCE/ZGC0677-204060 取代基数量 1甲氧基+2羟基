@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.66, "scope": "待验证；C16H12O5 黄酮类", "last_used": 1787535580.831514, "used_count": 3, "layer": "long-term", "created_at": 1787535580.8315141, "field": "substituent_count"}
+任务目标: 解析 ZGC0677-204060 的取代基数量与种类
+候选方案: -
+度量指标(JSON): {"methoxy":1,"hydroxy":2}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: 取代基共 3 个：1 个甲氧基 + 2 个羟基。甲氧基依据 [M+H-CH3·]+ 270.0519(基峰) 与 [M+H-CH4]+ 269.0441 的连续丢失链；2 个羟基依据 RDA 1,3A+ 碎片 C7H5O3+(137.0231) 为二羟基 A 环特征。

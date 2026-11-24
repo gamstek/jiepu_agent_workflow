@@ -1,0 +1,10 @@
+{
+  "sources": [
+    {
+      "name": "MoNA local reference export",
+      "path": "../data/MoNA/reference.json",
+      "format": "mona_json",
+      "kind": "spectral_library"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.68, "scope": "五甲氧基黄酮取代基数量；待验证", "last_used": 1787560314.168948, "used_count": 0, "layer": "long-term", "created_at": 1787560314.1689482, "field": "substituent_count"}
+任务目标: 从MS/MS谱推断五甲氧基黄酮取代基数量
+候选方案: -
+度量指标(JSON): {}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: 取代基为5个甲氧基(OCH3)，无羟基。判据：分子式C20H20O7中，黄酮母核C15H10O2基础上+5个OCH3(+5×CH2=+70，即C20H20O7)，与PMF分子量筛表SM-3的5OCH3 flavone精确匹配；基峰[M+H-30]为2CH3·连续丢失、[M+H-16]为CH4丢失均支持多甲氧基存在。

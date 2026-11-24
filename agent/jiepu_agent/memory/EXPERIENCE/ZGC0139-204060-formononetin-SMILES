@@ -1,0 +1,12 @@
+#MACFIN_META {"confidence": 0.74, "scope": "待验证", "last_used": 1788492776.430888, "used_count": 1, "layer": "long-term", "created_at": 1787825313.514315, "field": "smiles"}
+任务目标: 由母核+取代基拼出黄酮 SMILES（方法论，多化合物证据）
+候选方案: -
+度量指标(JSON): {"evidence_count":3}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: 【方法论】SMILES 由母核 + 取代基数量 + 取代基位置三字段证据链的最终产物拼装，非独立证据；须先完成母核判别（2CO 链/165 缺失等）与位置定位（1,3A+/1,3B+）后再拼装。
+【化合物证据1 - ZGC0139】formononetin SMILES：COc1ccc(cc1)-c1coc2cc(O)ccc2c1=O（7-羟基-4'-甲氧基异黄酮）。由 isoflavone 母核 + 7-OH + 4'-OCH3 拼接。Judge 规范化后与标准答案相同。
+【化合物证据2 - TCMNPID0000027】genistein SMILES：Oc1ccc(cc1)-c1coc2cc(O)cc(O)c2c1=O（5,7,4'-trihydroxyisoflavone）。由 isoflavone 母核 + 5,7,4'-三OH 拼接，Judge 规范化后与标准答案相同。
+【化合物证据3 - TCMNPID0032995】luteolin SMILES：Oc1cc(O)c2c(c1)oc(-c1ccc(O)c(O)c1)cc2=O（3',4',5,7-tetrahydroxyflavone）。由 flavone 母核（165 缺失排 flavonol、199/215/229 缺失排 isoflavone）+ 5,7-diOH A 环（基峰 153.018）+ 3',4'-diOH B 环（135.044/137.022）拼接。Judge 规范化后与标准答案相同。
+不同化合物 SMILES 不同但拼装方法论可复用。

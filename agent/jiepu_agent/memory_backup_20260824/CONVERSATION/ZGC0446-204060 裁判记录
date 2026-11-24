@@ -1,0 +1,2 @@
+#MACFIN_META {"confidence": 0.6, "scope": "", "last_used": 1787132511.2558062, "used_count": 0, "layer": "short-term", "created_at": 1787132511.2558064}
+化合物 ZGC0446-204060 裁判结论：模型预测（flavanone, 1OH+1pentose, 7-O/5-O）与标准答案（黄酮 flavone, 5×OCH3, 5,6,7,3′,4′）完全不一致。母核/取代基数量/位置三项均 false，overall_match=false。

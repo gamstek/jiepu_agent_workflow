@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.8, "scope": "甲氧基异黄酮 C16H12O4 解谱；isoflavone 2CO 链在 C16 骨架的对应（213.0910）", "last_used": 1787820640.1813633, "used_count": 0, "layer": "long-term", "created_at": 1787820640.1813633, "field": "mother_core"}
+任务目标: 解析 ZGC0139-204060 谱图，[M+H]+ 269.0806，判定分子式/母核/取代基
+候选方案: C16H12O4, isoflavone, 1 OCH3 + 1 OH, formononetin 7-OH-4'-OCH3
+度量指标(JSON): {}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: C16H12O4 [M+H]+ 269.0806 判为 formononetin（7-OH-4'-OCH3 isoflavone）：(1) 分子式筛表 C16H12O4 = C15 母核 + 1 OCH3 + 1 OH，DBE 11；(2) isoflavone 专属 2CO 链 [M+H-2CO] = 213.0910 强峰（C16 对应 daidzein 199/genistein 215）；(3) A 环 rC1,4^A = 137.0234（C7H5O3，daidzein 型 A 环 7-OH 单 OH，无 5-OH，因无 153.0185）；(4) 1,3B⁺ 119.0491 极弱 → B 环无 4'-OH，指向 B 环甲氧基；(5) 甲氧基丢失系列完整：-15(CH3·)/-16(CH4)/-32(CH3OH)/-43(CH3+CO)/-44(CH3CHO)。注意 evaluate_structure_hypotheses 对 C16 甲氧基黄酮会因"非 C15 骨架"硬否决全部黄酮候选，需人工判断绕过该工具局限。

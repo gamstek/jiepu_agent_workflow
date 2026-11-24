@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.69, "scope": "待验证", "last_used": 1787562266.9559135, "used_count": 0, "layer": "long-term", "created_at": 1787562266.9559135, "field": "molecular_formula"}
+任务目标: 从 MS-MS 谱图推断化合物 ZGC0772-204060 的分子式
+候选方案: -
+度量指标(JSON): {"ppm":0.64,"dbe":11}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: 母离子 [M+H]+ 359.1123 对应中性分子 358.1050，enumerate_formulas 在 5 ppm 内唯一合理的 CHNO 候选为 C19H18O7（ppm 0.64，DBE 11）。同位素模式 M+1 20.7%/M+2 2.0% 与 19 个 C 无卤素吻合，符合氮规则（0 个 N，偶数标称质量 358）。该分子式精确落在 PMF 筛表 4OCH3+OH flavone 一行，与母核/取代基推断相互印证。

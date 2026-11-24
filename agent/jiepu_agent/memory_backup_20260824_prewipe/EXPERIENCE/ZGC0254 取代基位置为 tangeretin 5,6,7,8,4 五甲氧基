@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.66, "scope": "多甲氧基黄酮位置归属（tangeretin 5,6,7,8,4'-）", "last_used": 1787535116.0940058, "used_count": 0, "layer": "long-term", "created_at": 1787535116.094006, "field": "substituent_position"}
+任务目标: 确定 ZGC0254-204060 取代基位置
+候选方案: -
+度量指标(JSON): {}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: 标准答案确认 ZGC0254-204060 取代基位置为 5,6,7,8,4'-五甲氧基（tangeretin）。当分子式/母核/取代基数量已确证且为天然常见五甲氧基黄酮时，应优先锁定 tangeretin（5,6,7,8,4'-）而非笼统判"不确定"或并列 sinensetin。

@@ -1,0 +1,47 @@
+{
+  "name": "paper-distill",
+  "version": "3.0.0",
+  "description": "Codex local plugin manifest for the repository-root Paper Distill checkout.",
+  "author": {
+    "name": "Huang",
+    "email": "",
+    "url": "https://github.com/huang"
+  },
+  "homepage": "https://github.com/huang/paper-distill",
+  "repository": "https://github.com/huang/paper-distill",
+  "license": "MIT",
+  "keywords": [
+    "academic",
+    "papers",
+    "knowledge-base",
+    "obsidian",
+    "wiki",
+    "arxiv",
+    "research",
+    "qmd",
+    "mcp"
+  ],
+  "skills": "./skills/",
+  "hooks": "./hooks/hooks.json",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "Paper Distill",
+    "shortDescription": "Discover, capture, search, and maintain a qmd-backed research vault.",
+    "longDescription": "Paper Distill v3 stages candidate papers for human approval, captures approved arXiv source material into qmd-backed vault notes, exposes an agent-facing capability index, reads through QMD CLI query/get, and writes canonical distillations through Python MCP tools with explicit QMD refresh guidance.",
+    "developerName": "Huang",
+    "category": "Productivity",
+    "capabilities": [
+      "Interactive",
+      "Write"
+    ],
+    "websiteURL": "https://github.com/huang/paper-distill",
+    "privacyPolicyURL": "https://github.com/huang/paper-distill",
+    "termsOfServiceURL": "https://github.com/huang/paper-distill",
+    "defaultPrompt": [
+      "Discover new VLA papers and stage them in my inbox.",
+      "Ingest approved arXiv papers into qmd-backed source notes.",
+      "Search my v3 vault with QMD, then tell me the next maintenance step."
+    ],
+    "brandColor": "#2563EB"
+  }
+}

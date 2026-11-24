@@ -1,0 +1,2 @@
+#MACFIN_META {"confidence": 0.66, "scope": "", "last_used": 1787536905.1883845, "used_count": 4, "layer": "short-term", "created_at": 1787122516.316609}
+化合物 ZGC0264-204060，[M+H]+ 271.0591 → 中性 C15H10O5 (270.0528, DBE=11, ppm 3.69)。骨架判定为异黄酮 (genistein, 染料木素)。关键证据：genistein MS3 裂解树 (243 −CO, 215 −2CO, 253 −H₂O, 153 RDA) 完整复现；153.0177=C7H5O4+ (5,7-二OH A环 RDA)；119.0488=C8H7O+ (4'-OH B环)；137.0228=C7H5O3+；165.0178=C8H5O4+。取代基：3个OH (5,7,4'-三羟基)。SMILES: Oc1ccc(cc1)-c1coc2cc(O)cc(O)c2c1=O。与 apigenin (flavone) 区分靠 −2CO (215) 特征碎片。

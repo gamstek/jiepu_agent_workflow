@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.66, "scope": "待验证", "last_used": 1787543156.278162, "used_count": 0, "layer": "long-term", "created_at": 1787543156.278162, "field": "substituent_position"}
+任务目标: 由 [M+H]+ 285.0756 推断取代基位置
+候选方案: -
+度量指标(JSON): {"precursor_mz":285.0756}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: 标准答案：A 环 7-OH、B 环 3'-OH+4'-OCH3。异黄酮经 0,3 键断裂产生含 B 环碎片(如 m/z 137 类)，A 环为 7 位单羟基而非 5,7-二羟基。位置判别天然较弱，需结合异黄酮 C 环裂解通道归属 A/B 环碎片，不能把 m/z 137 强行套成黄酮 A 环 1,3A+。

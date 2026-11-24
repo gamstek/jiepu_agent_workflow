@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.68, "scope": "待验证", "last_used": 1787534289.9872315, "used_count": 10, "layer": "long-term", "created_at": 1787304836.348863, "field": "molecular_formula"}
+任务目标: 由MS/MS母离子精确质量推断多甲氧基黄酮分子式
+候选方案: -
+度量指标(JSON): {}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: 母离子373.1283 [M+H]+对应中性372.1210，最优含C/H/O候选为C20H20O7(ppm 0.32, DBE 11)。同位素峰型M+1≈21.8%、M+2≈2.2%符合C20，无S/Cl/Br特征；偶数标称质量372符合氮规则(0个N)。碎片谱为纯芳香C/H/O体系，排除含P/S/多N候选。多甲氧基黄酮分子式=flavone母核C15H10O2+n×OCH3，n=5时得C20H20O7。

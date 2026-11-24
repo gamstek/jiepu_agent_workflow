@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.65, "scope": "五甲氧基黄酮取代位点判定，待复现", "last_used": 1787562012.4124448, "used_count": 0, "layer": "failure", "created_at": 1787562012.4124448, "field": "substituent_position"}
+任务目标: 从MS-MS谱图推断五甲氧基黄酮的取代基位置与SMILES
+候选方案: -
+度量指标(JSON): {"molecular_formula":"match","mother_core":"match","substituent_count":"match","substituent_position":"false","smiles":"false"}
+成功标签: failed
+失败类型: analysis_error
+失败原因: 过度依赖PMF规则库"取代位点MS-MS不可分"的IL-1纪律，对A环5,7-二甲氧基碎片(153.0183)之外的取代信息(如5,7,8,3',4'中的8位、B环3',4'位)未做充分推断，直接放弃位置判定并拒绝给出SMILES；实际标准答案为5,7,8,3',4'-五甲氧基黄酮，位置可判且SMILES可给出。核心错误是把"位点存在不确定性"当成了"完全不可判定"，未结合A环153碎片与B环碎片(121.0285/163.0754)及母核质量差做综合位点收敛。
+可复用经验: 五甲氧基黄酮取代位点并非完全不可判定：A环5,7-二甲氧基由153.0183(C7H5O4+，A环1,3A+碎片)确定；B环3',4'-二甲氧基可由B环碎片(121.0285/163.0754)与母核质量差收敛；8位甲氧基可由A环剩余取代信息推断。位点存在不确定性时，应综合A环/B环碎片与母核质量差做收敛给出最可能位点，而非直接放弃；SMILES应在最可能位点下给出。

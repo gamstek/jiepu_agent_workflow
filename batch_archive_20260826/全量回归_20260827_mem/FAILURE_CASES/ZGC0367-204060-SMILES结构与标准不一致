@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.75, "scope": "C17H14O3 类 SMILES 判定；母核错误导致无法构造结构", "last_used": 1787709220.035163, "used_count": 1, "layer": "failure", "created_at": 1787709220.0351632, "field": "smiles"}
+任务目标: 解析 ZGC0207-204060（[M+H]+ 267.1016）SMILES
+候选方案: -
+度量指标(JSON): {}
+成功标签: failed
+失败类型: analysis_error
+失败原因: SMILES 字段误判：预测=无法确定，标准=CC1=CC(=CC2=C1C(=O)C(=CO2)C3=CC=CC=C3)OC（7-OCH3、5-CH3 异黄酮）。根因：母核误判为非黄酮后未构造结构。
+可复用经验: SMILES 构造依赖母核正确判定：母核误判为非黄酮导致无法构造结构。正确路径为 isoflavone 骨架 + 7-OCH3 + 5-CH3 = CC1=CC(=CC2=C1C(=O)C(=CO2)C3=CC=CC=C3)OC。母核错误时禁止直接写"无法确定"，应先修正母核再构造。

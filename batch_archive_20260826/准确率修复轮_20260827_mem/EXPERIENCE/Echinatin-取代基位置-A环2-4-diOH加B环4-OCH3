@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.78, "scope": "待验证：A环2',4'-diOH; B环4'-OCH3（位置由碎片多重佐证）", "last_used": 1787817813.409355, "used_count": 0, "layer": "long-term", "created_at": 1787817813.4093552, "field": "substituent_position"}
+任务目标: 由MS/MS谱推断TCMNPID0133583取代基位置
+候选方案: -
+度量指标(JSON): {"evidence_count":4}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: A环2',4'-diOH由基峰137.0234（C7H5O3，含2个O的A环碎片，1,3A⁺）定位；B环4-OCH3由135.0501（4-OCH3苯甲酰基1,3B⁺）+133.0632（B环+C2H2）+256.0729（-CH3丢失）多重佐证。判别要点：A环OH数从A环碎片O原子数读，B环甲氧基从1,3B⁺质量偏移（+30）与-15系列共同确认。位置由碎片推导，非先验猜测。

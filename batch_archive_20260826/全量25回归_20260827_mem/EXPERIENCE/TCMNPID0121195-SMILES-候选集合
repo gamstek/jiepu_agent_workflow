@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.75, "scope": "待验证：多甲氧基黄酮位点异构体的 SMILES 候选", "last_used": 1787821314.775555, "used_count": 0, "layer": "long-term", "created_at": 1787821314.775555, "field": "smiles"}
+任务目标: 由 MS/MS 谱图推断化合物 TCMNPID0121195 的 SMILES
+候选方案: -
+度量指标(JSON): {"smiles_ambiguous":true}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: PMF 位点异构体无法由 MS/MS 唯一确定 SMILES，需输出候选集合 + 代表候选。本例给出 tangeretin 的合法 SMILES（COc1ccc(cc1)-c1oc(=O)c2c(O)c(OC)c(OC)c(OC)c2c1OC）作为代表性候选，标准答案同一分子（tangeretin）化学等价。写卡纪律：SMILES 未唯一确定时列候选集合，禁止填空、禁止硬造唯一结构。

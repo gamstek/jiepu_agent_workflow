@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.75, "scope": "待验证；A 环 5,7 位 OMe/OH 位点异构体需双候选", "last_used": 1787820393.4814372, "used_count": 2, "layer": "long-term", "created_at": 1787820390.9144402, "field": "smiles"}
+任务目标: 为 ZGC0531-204060 推断 SMILES
+候选方案: -
+度量指标(JSON): {"evidence_count":3}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: SMILES 由 flavone 骨架 + A 环 5,7 位 1 OMe + 1 OH 拼出，因 5-OMe/7-OMe 位点异构体 MS/MS 不可分，输出双候选：tectochrysin(5-OH-7-OMe) = COc1cc(O)c2c(c1)oc(-c1ccccc1)cc2=O；chrysin 5-甲醚(5-OMe-7-OH) = COc1c2c(cc(O)c1)oc(-c1ccccc1)cc2=O。标准答案规范化 SMILES 与 tectochrysin 候选完全相同。B 环无取代由 105 苯甲酰基确认，C 环为不饱和 flavone（DBE 11 无脱水）。

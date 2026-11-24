@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.66, "scope": "五甲氧基黄酮SMILES生成，待验证", "last_used": 1787562015.2324624, "used_count": 0, "layer": "long-term", "created_at": 1787562015.2324626, "field": "smiles"}
+任务目标: 从MS-MS谱图生成五甲氧基黄酮SMILES
+候选方案: -
+度量指标(JSON): {}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: 五甲氧基黄酮SMILES应在最可能位点下给出而非标注"无法唯一确定"：标准SMILES为COC1=C(C=C(C=C1)C2=CC(=O)C3=C(O2)C(=C(C=C3OC)OC)OC)OC，对应5,7,8,3',4'-五甲氧基黄酮。位点经A环/B环碎片收敛后即可拼出具体SMILES。

@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.7, "scope": "五甲氧基黄酮取代基数量判定", "last_used": 1787716753.0237107, "used_count": 15, "layer": "long-term", "created_at": 1787708283.3100054, "field": "substituent_count"}
+任务目标: 由分子式 C20H20O7 推断 ZGC0388-204060 的取代基数量与种类
+候选方案: -
+度量指标(JSON): {}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: 分子式 C20H20O7 相对 flavone 母核 C15H10O2 增 5×OCH3（每 OCH3 增 +CH2O 即 +30 Da），唯一确定 5 个甲氧基、0 个羟基。甲基丢失系列 [M+H-15/16/30/45/46/58/74]⁺ 完整命中 FD-1/FD-2 清单，佐证 5 个甲氧基存在。

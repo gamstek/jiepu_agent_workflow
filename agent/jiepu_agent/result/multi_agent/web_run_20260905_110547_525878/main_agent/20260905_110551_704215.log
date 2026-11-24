@@ -1,0 +1,10 @@
+[2026-09-05 11:05:52] [main_agent] [Token Usage] prompt_tokens=36081, completion_tokens=130, total_tokens=36211
+[2026-09-05 11:05:52] [main_agent] [Action]
+calc_ppm({'measured_mz': 257.0717, 'formula': 'C15H13O4', 'adduct': '[M+H]+'})
+[2026-09-05 11:05:52] [main_agent] [Observation]
+{"formula": "C15H13O4", "adduct": "[M+H]+", "exact_mass": 257.08138, "theoretical_mz": 258.08866, "measured_mz": 257.0717, "ppm": 3940.35}
+[2026-09-05 11:05:52] [main_agent] [Action]
+calc_exact_mass({'formula': 'C15H12O4'})
+[2026-09-05 11:05:52] [main_agent] [Observation]
+{"formula": "C15H12O4", "exact_mass": 256.07356, "dbe": 10.0, "n_atoms": 31}
+[2026-09-05 11:05:54] [main_agent] [Token Usage] prompt_tokens=36335, completion_tokens=289, total_tokens=36624

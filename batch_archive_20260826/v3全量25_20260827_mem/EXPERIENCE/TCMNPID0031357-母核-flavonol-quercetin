@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.7, "scope": "待验证", "last_used": 1787825710.7348783, "used_count": 0, "layer": "long-term", "created_at": 1787825710.7348783, "field": "mother_core"}
+任务目标: 由 MS/MS 碎片推断 TCMNPID0031357 母核大类
+候选方案: -
+度量指标(JSON): {}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: TCMNPID0031357 母核 flavonol：DBE 11 排除饱和 C 环（flavanone/flavanol/chalcone）；1,3A+ 153.0174（C7H5O4+）→ A 环 5,7-二OH；无 isoflavone 专属 [M-2CO+H]+ 纯 2CO 系列（199/215/229）→ 排除 isoflavone。注意：165.0187（flavonol 专属 0,2A+）缺失时不可单独排除 flavonol——本谱 B 环三OH 使 1,3B+ 与 1,3A+ 重叠于 153，137/229/201 碎片与 quercetin 高度吻合，最终候选集合 tricetin(flavone) > quercetin(flavonol)，标准为 quercetin。经验：165 缺失指向 flavone 但需警惕数据采集差异，多碎片吻合时保留 flavonol 候选（与 ZGC0671 的 165+229 双通道确证互补）。

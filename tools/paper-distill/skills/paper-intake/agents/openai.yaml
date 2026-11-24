@@ -1,0 +1,4 @@
+interface:
+  display_name: "Paper Intake"
+  short_description: "Discover, resolve, ingest, and distill papers"
+  default_prompt: "Use $paper-intake to discover or ingest papers, then read local results through the Paper Distill QMD CLI workflow."

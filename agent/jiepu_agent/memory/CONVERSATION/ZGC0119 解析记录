@@ -1,0 +1,2 @@
+#MACFIN_META {"confidence": 0.6, "scope": "", "last_used": 1788515122.6422276, "used_count": 0, "layer": "short-term", "created_at": 1788515122.642228}
+ZGC0119 谱图解析：header parentmass 257.0717 与碎片谱自洽性不符（257 无匹配分子式，35ppm 以上偏差）；基峰 255.065 恰为 daidzein [M+H]+（0.73ppm），且 isoflavone 2CO 链 199.075/227.070/181.065 全部命中 Daidzein 打分表通道，1,3A+ 137.0233 = 7-OH 无 5-OH（daidzein 型）。判定为 daidzein (7,4'-dihydroxyisoflavone) C15H10O4。教训：header parentmass 可能与实际谱不符时，以基峰+碎片自洽链为准。

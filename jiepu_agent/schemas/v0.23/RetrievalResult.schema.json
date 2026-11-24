@@ -1,0 +1,881 @@
+{
+  "$defs": {
+    "ExperienceBackendCall": {
+      "additionalProperties": false,
+      "properties": {
+        "tool": {
+          "enum": [
+            "semantic_search_memory",
+            "search_memory",
+            "read_memory"
+          ],
+          "title": "Tool",
+          "type": "string"
+        },
+        "status": {
+          "minLength": 1,
+          "title": "Status",
+          "type": "string"
+        },
+        "reason": {
+          "default": "",
+          "title": "Reason",
+          "type": "string"
+        },
+        "keyword": {
+          "default": "",
+          "title": "Keyword",
+          "type": "string"
+        },
+        "category": {
+          "default": "",
+          "title": "Category",
+          "type": "string"
+        },
+        "title": {
+          "default": "",
+          "title": "Title",
+          "type": "string"
+        },
+        "hit_count": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Hit Count"
+        }
+      },
+      "required": [
+        "tool",
+        "status"
+      ],
+      "title": "ExperienceBackendCall",
+      "type": "object"
+    },
+    "ExperienceHit": {
+      "additionalProperties": false,
+      "properties": {
+        "category": {
+          "minLength": 1,
+          "title": "Category",
+          "type": "string"
+        },
+        "title": {
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "path": {
+          "minLength": 1,
+          "title": "Path",
+          "type": "string"
+        },
+        "sha256": {
+          "minLength": 1,
+          "title": "Sha256",
+          "type": "string"
+        },
+        "metadata_json": {
+          "title": "Metadata Json",
+          "type": "string"
+        },
+        "experience_kind": {
+          "enum": [
+            "failure_experience",
+            "historical_answer",
+            "general_experience"
+          ],
+          "title": "Experience Kind",
+          "type": "string"
+        },
+        "excerpt": {
+          "title": "Excerpt",
+          "type": "string"
+        },
+        "truncated": {
+          "title": "Truncated",
+          "type": "boolean"
+        },
+        "validation_status": {
+          "const": "unverified_historical_claim",
+          "title": "Validation Status",
+          "type": "string"
+        },
+        "smiles_checks": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/ExperienceSmilesCheck"
+          },
+          "title": "Smiles Checks",
+          "type": "array"
+        }
+      },
+      "required": [
+        "category",
+        "title",
+        "path",
+        "sha256",
+        "metadata_json",
+        "experience_kind",
+        "excerpt",
+        "truncated",
+        "validation_status"
+      ],
+      "title": "ExperienceHit",
+      "type": "object"
+    },
+    "ExperienceRetrieval": {
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "enum": [
+            "disabled",
+            "read_only"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "disabled",
+            "unavailable",
+            "matched",
+            "no_match",
+            "partial",
+            "error"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "snapshot_sha256": {
+          "minLength": 1,
+          "title": "Snapshot Sha256",
+          "type": "string"
+        },
+        "root": {
+          "minLength": 1,
+          "title": "Root",
+          "type": "string"
+        },
+        "hits": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/ExperienceHit"
+          },
+          "title": "Hits",
+          "type": "array"
+        },
+        "backend_calls": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/ExperienceBackendCall"
+          },
+          "title": "Backend Calls",
+          "type": "array"
+        },
+        "limitation": {
+          "minLength": 1,
+          "title": "Limitation",
+          "type": "string"
+        },
+        "reason": {
+          "default": "",
+          "title": "Reason",
+          "type": "string"
+        },
+        "evidence_refs": {
+          "default": [],
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Evidence Refs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "mode",
+        "status",
+        "snapshot_sha256",
+        "root",
+        "limitation"
+      ],
+      "title": "ExperienceRetrieval",
+      "type": "object"
+    },
+    "ExperienceSmilesCheck": {
+      "additionalProperties": false,
+      "properties": {
+        "smiles": {
+          "minLength": 1,
+          "title": "Smiles",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "parseable",
+            "invalid"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "scope": {
+          "minLength": 1,
+          "title": "Scope",
+          "type": "string"
+        }
+      },
+      "required": [
+        "smiles",
+        "status",
+        "scope"
+      ],
+      "title": "ExperienceSmilesCheck",
+      "type": "object"
+    },
+    "HypothesisLibrarySearch": {
+      "additionalProperties": false,
+      "properties": {
+        "precursor_hypothesis_id": {
+          "minLength": 1,
+          "title": "Precursor Hypothesis Id",
+          "type": "string"
+        },
+        "query_precursor_mz": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Query Precursor Mz"
+        },
+        "formula_candidate_ids": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Formula Candidate Ids",
+          "type": "array"
+        },
+        "search": {
+          "$ref": "#/$defs/LibrarySearch"
+        },
+        "evidence_refs": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Evidence Refs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "precursor_hypothesis_id",
+        "query_precursor_mz",
+        "formula_candidate_ids",
+        "search",
+        "evidence_refs"
+      ],
+      "title": "HypothesisLibrarySearch",
+      "type": "object"
+    },
+    "LibraryMatch": {
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "minLength": 1,
+          "title": "Source",
+          "type": "string"
+        },
+        "source_path": {
+          "minLength": 1,
+          "title": "Source Path",
+          "type": "string"
+        },
+        "source_sha256": {
+          "minLength": 1,
+          "title": "Source Sha256",
+          "type": "string"
+        },
+        "record_id": {
+          "minLength": 1,
+          "title": "Record Id",
+          "type": "string"
+        },
+        "name": {
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "precursor_mz": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Precursor Mz"
+        },
+        "adduct": {
+          "minLength": 1,
+          "title": "Adduct",
+          "type": "string"
+        },
+        "formula": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Formula"
+        },
+        "inchikey": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Inchikey"
+        },
+        "cas": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cas"
+        },
+        "smiles": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Smiles"
+        },
+        "precursor_ppm_abs": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Precursor Ppm Abs"
+        },
+        "matched_peak_count": {
+          "title": "Matched Peak Count",
+          "type": "integer"
+        },
+        "query_intensity_coverage": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Query Intensity Coverage",
+          "type": "number"
+        },
+        "score": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Score",
+          "type": "number"
+        },
+        "formula_consistency": {
+          "enum": [
+            "unknown",
+            "match",
+            "conflict"
+          ],
+          "title": "Formula Consistency",
+          "type": "string"
+        },
+        "precursor_hypothesis_id": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Precursor Hypothesis Id"
+        }
+      },
+      "required": [
+        "source",
+        "source_path",
+        "source_sha256",
+        "record_id",
+        "name",
+        "precursor_mz",
+        "adduct",
+        "precursor_ppm_abs",
+        "matched_peak_count",
+        "query_intensity_coverage",
+        "score",
+        "formula_consistency"
+      ],
+      "title": "LibraryMatch",
+      "type": "object"
+    },
+    "LibraryParameters": {
+      "additionalProperties": false,
+      "properties": {
+        "precursor_ppm": {
+          "title": "Precursor Ppm",
+          "type": "number"
+        },
+        "fragment_ppm": {
+          "title": "Fragment Ppm",
+          "type": "number"
+        },
+        "min_matched_peaks": {
+          "title": "Min Matched Peaks",
+          "type": "integer"
+        },
+        "top_k": {
+          "title": "Top K",
+          "type": "integer"
+        },
+        "score_algorithm": {
+          "const": "sqrt_intensity_cosine_one_to_one_v1",
+          "title": "Score Algorithm",
+          "type": "string"
+        }
+      },
+      "required": [
+        "precursor_ppm",
+        "fragment_ppm",
+        "min_matched_peaks",
+        "top_k",
+        "score_algorithm"
+      ],
+      "title": "LibraryParameters",
+      "type": "object"
+    },
+    "LibrarySearch": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "enum": [
+            "matched",
+            "no_match",
+            "unavailable",
+            "partial",
+            "error"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "sources": {
+          "items": {
+            "$ref": "#/$defs/LibrarySource"
+          },
+          "title": "Sources",
+          "type": "array"
+        },
+        "matches": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/LibraryMatch"
+          },
+          "title": "Matches",
+          "type": "array"
+        },
+        "incomplete": {
+          "default": false,
+          "title": "Incomplete",
+          "type": "boolean"
+        },
+        "parameters": {
+          "$ref": "#/$defs/LibraryParameters"
+        },
+        "limitations": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Limitations",
+          "type": "array"
+        }
+      },
+      "required": [
+        "status",
+        "sources",
+        "parameters",
+        "limitations"
+      ],
+      "title": "LibrarySearch",
+      "type": "object"
+    },
+    "LibrarySource": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "path": {
+          "minLength": 1,
+          "title": "Path",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "spectral_library",
+            "text_knowledge"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "format": {
+          "title": "Format",
+          "type": "string"
+        },
+        "size_bytes": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Size Bytes"
+        },
+        "sha256": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sha256"
+        },
+        "status": {
+          "enum": [
+            "available",
+            "unavailable",
+            "not_spectral",
+            "unsupported",
+            "error"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "inspected_records": {
+          "default": 0,
+          "title": "Inspected Records",
+          "type": "integer"
+        },
+        "valid_records": {
+          "default": 0,
+          "title": "Valid Records",
+          "type": "integer"
+        },
+        "rejected_records": {
+          "default": 0,
+          "title": "Rejected Records",
+          "type": "integer"
+        },
+        "precursor_candidates": {
+          "default": 0,
+          "title": "Precursor Candidates",
+          "type": "integer"
+        },
+        "truncated": {
+          "default": false,
+          "title": "Truncated",
+          "type": "boolean"
+        },
+        "reason": {
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "path",
+        "kind",
+        "format",
+        "status",
+        "reason"
+      ],
+      "title": "LibrarySource",
+      "type": "object"
+    },
+    "RejectedCandidate": {
+      "additionalProperties": false,
+      "properties": {
+        "candidate_id": {
+          "minLength": 1,
+          "title": "Candidate Id",
+          "type": "string"
+        },
+        "reason": {
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        },
+        "evidence_refs": {
+          "default": [],
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Evidence Refs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "candidate_id",
+        "reason"
+      ],
+      "title": "RejectedCandidate",
+      "type": "object"
+    },
+    "UnresolvedQuestion": {
+      "additionalProperties": false,
+      "properties": {
+        "question": {
+          "minLength": 1,
+          "title": "Question",
+          "type": "string"
+        },
+        "missing_evidence": {
+          "default": [],
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Missing Evidence",
+          "type": "array"
+        }
+      },
+      "required": [
+        "question"
+      ],
+      "title": "UnresolvedQuestion",
+      "type": "object"
+    },
+    "WorkflowError": {
+      "additionalProperties": false,
+      "properties": {
+        "error_type": {
+          "minLength": 1,
+          "title": "Error Type",
+          "type": "string"
+        },
+        "message": {
+          "minLength": 1,
+          "title": "Message",
+          "type": "string"
+        },
+        "retryable": {
+          "default": false,
+          "title": "Retryable",
+          "type": "boolean"
+        },
+        "tool_call_id": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tool Call Id"
+        }
+      },
+      "required": [
+        "error_type",
+        "message"
+      ],
+      "title": "WorkflowError",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "0.1",
+      "default": "0.1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "attempt_id": {
+      "minLength": 1,
+      "title": "Attempt Id",
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "completed",
+        "partial",
+        "failed"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "input_refs": {
+      "default": [],
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "title": "Input Refs",
+      "type": "array"
+    },
+    "evidence_refs": {
+      "default": [],
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "title": "Evidence Refs",
+      "type": "array"
+    },
+    "rule_refs": {
+      "default": [],
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "title": "Rule Refs",
+      "type": "array"
+    },
+    "rejected": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/RejectedCandidate"
+      },
+      "title": "Rejected",
+      "type": "array"
+    },
+    "unresolved": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/UnresolvedQuestion"
+      },
+      "title": "Unresolved",
+      "type": "array"
+    },
+    "errors": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/WorkflowError"
+      },
+      "title": "Errors",
+      "type": "array"
+    },
+    "experience_retrieval": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ExperienceRetrieval"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "requested_rule_topics": {
+      "default": [],
+      "items": {
+        "enum": [
+          "pmf_fragmentation",
+          "glycoside_fragmentation",
+          "galloyl_composition",
+          "basic_fragmentation",
+          "scaffold_comparison",
+          "position_limits"
+        ],
+        "type": "string"
+      },
+      "title": "Requested Rule Topics",
+      "type": "array"
+    },
+    "stage_id": {
+      "const": "R",
+      "default": "R",
+      "title": "Stage Id",
+      "type": "string"
+    },
+    "query_input_hash": {
+      "minLength": 1,
+      "title": "Query Input Hash",
+      "type": "string"
+    },
+    "search": {
+      "$ref": "#/$defs/LibrarySearch"
+    },
+    "hypothesis_searches": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/HypothesisLibrarySearch"
+      },
+      "title": "Hypothesis Searches",
+      "type": "array"
+    },
+    "interface_source": {
+      "const": "macfin/tools/spectral_library.py#search_spectral_library",
+      "default": "macfin/tools/spectral_library.py#search_spectral_library",
+      "title": "Interface Source",
+      "type": "string"
+    },
+    "legacy_prompt_source": {
+      "const": "config/default_sub_agents.json#retrieval_agent",
+      "default": "config/default_sub_agents.json#retrieval_agent",
+      "title": "Legacy Prompt Source",
+      "type": "string"
+    }
+  },
+  "required": [
+    "attempt_id",
+    "status",
+    "query_input_hash",
+    "search"
+  ],
+  "title": "RetrievalResult",
+  "type": "object"
+}

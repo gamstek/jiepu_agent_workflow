@@ -1,0 +1,4 @@
+#MACFIN_META {"confidence": 0.72, "scope": "待验证（仅标准答案比对，无真人确认）", "last_used": 1787824919.0869215, "used_count": 0, "layer": "long-term", "created_at": 1787824919.0869217, "field": "smiles"}
+任务目标: 由 ZGC0235-204060 的骨架与取代基拼出 SMILES
+成功标签: success
+可复用经验: ZGC0235-204060 SMILES = COc1ccc(cc1)-c1cc(=O)c2c(O)cc(O)cc2o1（acacetin，5,7-二羟基-4'-甲氧基黄酮），与 ZGC0101 nobiletin 不同。由 flavone 母核 + 1,3A⁺ 153.0184 定 5,7-二OH A 环 + 1,3B⁺ 133.0650 定 4'-OMe B 环拼装。判别要点：SMILES 必须由碎片推导的骨架+取代基位置拼装；甲氧基位置未唯一确定时应列候选集合（如 4'-OCH3 vs 3'-OCH3）而非硬填；本谱 4'-OH 峰缺失 + 133.0650 偏移共同支持 4' 位。本卡与 ZGC0101 卡为不同化合物，不合并。

@@ -1,0 +1,10 @@
+#MACFIN_META {"confidence": 0.7, "scope": "待验证：仅标准答案比对一个证据，自推结果，无真人确认", "last_used": 1787825850.0482972, "used_count": 0, "layer": "long-term", "created_at": 1787824830.8528945, "field": "mother_core"}
+任务目标: 由 MS/MS 谱图推断六甲氧基 flavone 的母核类别（多化合物证据）
+候选方案: -
+度量指标(JSON): {"base_peak":373.09,"evidence_count":3}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: 六甲氧基 flavone 母核判定（FR-4 互斥路径）：基峰 373.0916/373.0913 = [M+H-30]+（2CH3· 丢失），配合 388.1144/388.1147（-15）、358.0663/358.0677（-45）构成完整甲基丢失系列，是 flavone 型 PMF 的 FD-1 特征；无 RDA 221/181 主导 → 排除 flavanone/chalcone（其 RDA 优先）。flavonol 专属 0,2A⁺ 165.0187 存在但仅弱峰，且分子式 C21H22O8 无 3-OH（flavonol 需 C21H22O9）→ 排除 flavonol。isoflavone 专属 2CO 链 199/215/229 不存在 → 排除 isoflavone。判别链：分子式筛表 → C 环状态（甲基丢失系列 vs RDA）→ 判别性离子，命中专属通道必须计入。
+【化合物证据1 - ZGC0101-204060】基峰 373.0913=[M+H-30]+（77.7%），配合 388.1147/358.0677，FR-4 路径判 flavone。
+【化合物证据2 - TCMNPID0122612】基峰 373.0916=[M+H-2CH3]+，配合 388.1144/358.0663，FR-4 路径判 flavone；211.0229=C9H6O6+（高氧 A 环碎片）与 flavanone/chalcone RDA 211.0601 差 37 mDa 不匹配。

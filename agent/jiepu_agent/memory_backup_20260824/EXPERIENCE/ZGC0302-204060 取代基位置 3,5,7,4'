@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.67, "scope": "kaempferol 取代位判定；[M+H]+ 正离子；B 环单/二羟基判别", "last_used": 1787537369.9264562, "used_count": 0, "layer": "long-term", "created_at": 1787537369.9264562, "field": "substituent_position"}
+任务目标: 由 C15H10O6 正离子谱推断 4 个 OH 的取代位置
+候选方案: -
+度量指标(JSON): {"positions":"3,5,7,4'","rda_153":"5,7-diOH A","rda_133":"4'-OH B","rda_149_weak":"excludes 3',4'"}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: kaempferol 的 4 个 OH 位于 3,5,7,4'。位置判定证据：A 环 5,7-diOH 由 RDA 离子 153.0185（1,3A⁺，C7H5O4）直接证实；B 环 4'-OH 单取代由 133.0286（1,3B⁺，C8H5O2）证实，且 1,3B⁺=149（C8H5O3，对应 3',4'-diOH）极弱（0.06%）排除 B 环二羟基；C 环 3-OH 由 [M+H-H2O]⁺=269（黄酮醇 3-OH 脱水）证实。B 环单羟基 vs 二羟基的判别关键在 133 vs 149 相对丰度。

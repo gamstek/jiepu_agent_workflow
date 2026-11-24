@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.625, "scope": "待验证：仅标准答案比对一个证据；PMF 位点异构体 MS/MS 不可分场景通用，候选集合输出法可复用", "last_used": 1787825982.4464772, "used_count": 0, "layer": "long-term", "created_at": 1787825982.4464772, "field": "substituent_position"}
+任务目标: 由 MS/MS 谱图推断化合物 TCMNPID0121195 的取代基位置
+候选方案: -
+度量指标(JSON): {"evidence_count":1,"candidates":2,"indistinguishable":true}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: PMF 位点异构体（tangeretin 5,6,7,8,4'-OCH3 与 sinensetin 5,6,7,3',4'-OCH3）分子式与 [M+H]+ 相同，纯 MS/MS 无法唯一区分（flavonoid-pmf-msms IL-1 纪律）。本谱无 A 环专属诊断碎片（如 153.0183 强峰）区分两者。因此按候选集合纪律如实输出 tangeretin/sinensetin 候选集合并注明不可分原因，禁止硬判唯一。标准答案 tangeretin（4',5,6,7,8）落在候选集合内判正确。教训：位置无法由碎片唯一确定时，必须列候选集合而非填空或硬选。

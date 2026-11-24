@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.8, "scope": "待验证；标准答案比对一致（C15H12O4），证据链完整（精确质量+DBE+筛表排除）", "last_used": 1787825425.7208073, "used_count": 0, "layer": "long-term", "created_at": 1787825425.7208078, "field": "molecular_formula"}
+任务目标: 解析化合物 ZGC0645-204060 的分子式
+候选方案: -
+度量指标(JSON): {"ppm":-1.3,"dbe":10,"evidence_count":3}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: [M+H]+ 257.0805 → 中性质量 256.0733 → 枚举得 C15H12O4（理论 257.0808，ppm=-1.3，DBE=10）。筛表判别：C15H12O4 的 H 数(12)与 flavone/isoflavone 母核(需 C15H10O4, DBE=11)不符，与 flavonol(C15H10O5)不符，排除不饱和 C 环类；DBE=10 + 2 个 O 指向 flavanone/chalcone 骨架。

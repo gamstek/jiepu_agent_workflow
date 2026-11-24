@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.66, "scope": "多甲氧基黄酮母核判定，待验证", "last_used": 1787543949.6737945, "used_count": 7, "layer": "long-term", "created_at": 1787542907.4388804, "field": "mother_core"}
+任务目标: 由C20H20O8及碎片推断母核
+候选方案: -
+度量指标(JSON): {}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: C20H20O8（DBE 11）命中多甲氧基黄酮（PMF）筛表（flavone型5OCH3+OH）；基峰359.0754（-30双CH3·）为PMF flavone基峰系列（FD-1）；A环碎片137.0231（二羟基苯甲酰）/151.0024（三羟基苯甲酰）支持黄酮骨架。flavanone/chalcone需C20H22O8（多2H）不匹配，且无RDA主导碎片，排除。

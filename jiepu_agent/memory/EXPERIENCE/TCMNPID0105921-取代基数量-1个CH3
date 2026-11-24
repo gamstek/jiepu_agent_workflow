@@ -1,0 +1,2 @@
+#MACFIN_META {"confidence": 0.625, "scope": "待验证（标准答案比对单证据）；TCMNPID0105921 取代基数量由分子式增量 C16 vs C15 推断为 1 个 CH3", "last_used": 1787825887.0157013, "used_count": 0, "layer": "long-term", "created_at": 1787825887.0157013, "field": "substituent_count"}
+【化合物 TCMNPID0105921】取代基为 1 个 CH3（甲基），标准 SMILES Cc1ccc2oc(-c3ccccc3)cc(=O)c2c1 中 A 环 6 位带 1 个甲基。分子式 C16H12O2 相对 flavone 母核 C15H10O2 增量恰为 +CH2（=1 个 CH3，+14 u），与取代基数量 1 一致。与 TCMNPID0122612（6 甲氧基 0 羟基）取代基种类不同，独立成卡。

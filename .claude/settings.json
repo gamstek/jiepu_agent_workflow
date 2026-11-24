@@ -1,0 +1,8 @@
+{
+  "showThinkingSummaries": true,
+  "permissions": {
+    "allow": [
+      "Bash(pip show *)"
+    ]
+  }
+}

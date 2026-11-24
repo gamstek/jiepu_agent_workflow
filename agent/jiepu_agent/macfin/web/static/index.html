@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>质谱解谱 Multi-Agent Console</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="bg-shape bg-shape-a"></div>
+  <div class="bg-shape bg-shape-b"></div>
+
+  <header class="topbar">
+    <div class="topbar-main">
+      <h1>质谱解谱 Multi-Agent Console</h1>
+      <div class="topbar-actions">
+        <label class="inline-checkbox reasoning-toggle" title="开 = 显示全部过程（思考、工具调用等）；关 = 只显示输入与输出">
+          <input id="toggle-reasoning-btn" type="checkbox" checked />
+          <span>思考过程</span>
+        </label>
+        <div class="session-create-group">
+          <button id="new-session-btn" type="button">新建对话</button>
+          <button id="toggle-create-panel-btn" type="button" aria-expanded="false">自定义</button>
+        </div>
+        <span id="session-indicator">未选择会话</span>
+      </div>
+    </div>
+
+    <section id="custom-create-panel" class="custom-create-panel hidden">
+      <div class="create-grid">
+        <section class="panel create-panel-block">
+          <h2>子智能体</h2>
+          <div id="custom-agent-options" class="agent-option-list"></div>
+        </section>
+
+        <section class="panel create-panel-block">
+          <h2>会话参数</h2>
+
+          <label class="field-label" for="custom-workspace-input">WORKSPACE</label>
+          <input id="custom-workspace-input" type="text" placeholder="留空时按下方规则使用默认值" />
+
+          <label class="inline-checkbox">
+            <input id="custom-auto-workspace" type="checkbox" />
+            <span>使用自动 WORKSPACE（会话结果目录下的 `workspace/`）</span>
+          </label>
+          <div id="custom-workspace-help" class="field-help"></div>
+
+          <label class="field-label" for="custom-memory-input">MEMORY</label>
+          <input id="custom-memory-input" type="text" placeholder="留空时使用启动时的默认 MEMORY" />
+          <div id="custom-memory-help" class="field-help"></div>
+        </section>
+      </div>
+
+      <div class="create-panel-actions">
+        <button id="custom-create-btn" type="button">自定义新建对话</button>
+        <button id="custom-create-reset-btn" type="button">重置为默认</button>
+      </div>
+    </section>
+  </header>
+
+  <main class="layout">
+    <aside class="sidebar">
+      <div class="sidebar-tabs">
+        <button id="sidebar-tab-history" type="button" data-section="history" class="active">历史会话</button>
+        <button id="sidebar-tab-agents" type="button" data-section="agents">Agent 目录</button>
+        <button id="sidebar-tab-tasks" type="button" data-section="tasks">子 Agent 任务</button>
+        <button id="sidebar-tab-memory" type="button" data-section="memory">记忆库</button>
+      </div>
+
+      <section id="sidebar-panel-history" class="sidebar-panel">
+        <div class="panel sidebar-content-panel">
+          <div class="panel-head">
+            <h2>历史会话<span id="history-count" class="history-count"></span></h2>
+            <button id="refresh-history-btn" type="button">刷新</button>
+          </div>
+          <div id="history-list" class="list"></div>
+        </div>
+      </section>
+
+      <section id="sidebar-panel-agents" class="sidebar-panel hidden">
+        <div class="panel sidebar-content-panel">
+          <div class="panel-head">
+            <h2>Agent 目录</h2>
+          </div>
+          <div id="agent-list" class="list"></div>
+        </div>
+      </section>
+
+      <section id="sidebar-panel-tasks" class="sidebar-panel hidden">
+        <div class="panel sidebar-content-panel">
+          <div class="panel-head">
+            <h2>子 Agent 任务</h2>
+            <button id="abort-all-tasks-btn" type="button">全部中止</button>
+          </div>
+          <div id="task-list" class="list"></div>
+        </div>
+      </section>
+
+      <section id="sidebar-panel-memory" class="sidebar-panel hidden">
+        <div class="panel sidebar-content-panel">
+          <div class="panel-head">
+            <h2>记忆库<span id="memory-count" class="history-count"></span></h2>
+            <button id="refresh-memory-btn" type="button">刷新</button>
+          </div>
+          <div id="memory-list" class="list"></div>
+        </div>
+      </section>
+    </aside>
+
+    <div id="drag-divider" class="drag-divider" role="separator" aria-orientation="vertical" aria-label="调整侧栏宽度"></div>
+
+    <section class="chat-area">
+      <div class="chat-toolbar">
+        <button id="back-main-btn" type="button" class="hidden">返回主聊天</button>
+        <span id="chat-view-title">主聊天</span>
+        <div class="chat-runtime-tools">
+          <button id="compress-btn" type="button" disabled>压缩上下文</button>
+          <span id="chat-runtime-status" class="chat-runtime-status">Token: - / - | Step: - / -</span>
+        </div>
+      </div>
+      <div id="chat-feed" class="chat-feed"></div>
+      <form id="chat-form" class="chat-form">
+        <textarea id="chat-input" placeholder="输入你的问题，与主 agent 交互..." rows="2"></textarea>
+        <button type="submit" id="send-btn">发送</button>
+      </form>
+    </section>
+  </main>
+
+  <dialog id="viewer-dialog">
+    <form method="dialog">
+      <header>
+        <h3 id="viewer-title">查看器</h3>
+        <div class="viewer-actions">
+          <button id="viewer-back-btn" type="button" class="hidden">返回上一级</button>
+          <button>关闭</button>
+        </div>
+      </header>
+      <div id="viewer-content"></div>
+    </form>
+  </dialog>
+
+  <dialog id="confirm-dialog" class="confirm-dialog">
+    <form method="dialog" class="confirm-form">
+      <header>
+        <h3 id="confirm-title">请确认</h3>
+      </header>
+      <div id="confirm-message" class="confirm-message"></div>
+      <div class="confirm-actions">
+        <button id="confirm-cancel-btn" type="button">取消</button>
+        <button id="confirm-ok-btn" type="button">确认</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

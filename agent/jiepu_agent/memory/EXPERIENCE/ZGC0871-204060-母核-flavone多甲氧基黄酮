@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.675, "scope": "待验证", "last_used": 1787880771.855014, "used_count": 0, "layer": "long-term", "created_at": 1787880771.855014, "field": "mother_core"}
+任务目标: 解析 ZGC0871-204060 的 MS/MS 谱图确定母核
+候选方案: -
+度量指标(JSON): {"evidence_count":3}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: ZGC0871-204060 母核为 flavone 型多甲氧基黄酮（PMF）。判别链：(1) 分子式筛表 C18H16O8 [M+H]+ 361 精确落在 flavone 列 3OCH3+3OH；(2) C 环状态——基峰为母离子 + 甲基丢失系列 [M+H−15]（346,43%）/[M+H−16]（345,24%）/[M+H−31]（330,15%）主导，无 flavanone/chalcone 的 221/181/211 RDA 碎片 → 甲基丢失优先路径 = flavone 型（FR-4 互斥路径）；(3) [M+H−61]（300, H2O+CO+CH3）为含 OH 的 PMF flavone 特征佐证。

@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.64, "scope": "待验证：仅标准答案比对一个证据；PMF 位点异构体 SMILES 候选集合输出法可复用", "last_used": 1787825983.670207, "used_count": 0, "layer": "long-term", "created_at": 1787825983.6702073, "field": "smiles"}
+任务目标: 由 MS/MS 谱图推断化合物 TCMNPID0121195 的 SMILES
+候选方案: -
+度量指标(JSON): {"evidence_count":1,"candidates":2}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: SMILES 由骨架（flavone）+ 取代基（5×OCH3）拼出，但位点异构体无法唯一确定，故输出两个候选 SMILES：tangeretin（5,6,7,8,4'-OCH3）COc1ccc(cc1)-c1cc(=O)c2c(OC)c(OC)c(OC)c(OC)c2o1 与 sinensetin（5,6,7,3',4'-OCH3）COc1cc(OC)c(OC)cc1-c1cc(=O)c2c(OC)c(OC)c(OC)c(OC)c2o1。标准答案规范化结果与预测一致（落在 tangeretin 候选）。教训：SMILES 无法唯一确定时列出所有合理候选，裁判按候选集合判定。

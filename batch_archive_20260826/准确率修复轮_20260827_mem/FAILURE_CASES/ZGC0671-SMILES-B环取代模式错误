@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.8, "scope": "黄酮醇 B 环二羟基位置异构体 SMILES 生成", "last_used": 1787817241.2513518, "used_count": 0, "layer": "failure", "created_at": 1787817241.2513518, "field": "smiles"}
+任务目标: 解析 ZGC0671-204060 的 MS/MS 谱图，生成推断 SMILES
+候选方案: -
+度量指标(JSON): {}
+成功标签: failed
+失败类型: analysis_error
+失败原因: SMILES 字段误判：预测 B 环为 3',4'-二羟基（Oc1cc(O)c2c(=O)c(O)c(-c3ccc(O)c(O)c3)oc2c1），标准为 2',4'-二羟基（C1=CC(=C(C=C1O)O)C2=C(C(=O)C3=C(C=C(C=C3O2)O)O)O）。根因：RDA 碎片（1,3B⁺ 135.0439、0,2B⁺ 137.0232）只能证明 B 环二OH，不能区分 2',4' 与 3',4' 位置异构体，导致 SMILES 的 B 环取代模式化学不等价。
+可复用经验: 生成黄酮 SMILES 时，若 B 环二羟基位置（2',4' vs 3',4'）无法由 MS/MS 唯一确定，不得把 SMILES 的 B 环取代模式写死为某一位置异构体，应列出候选 SMILES 集合或标注不可分。

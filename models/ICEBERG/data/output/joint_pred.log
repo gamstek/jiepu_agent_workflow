@@ -1,0 +1,60 @@
+2026-08-18 10:30:10,064 INFO: 
+adduct_shift: false
+batch_size: 32
+binned_out: false
+dataset_labels: data/example_input.tsv
+dataset_name: null
+debug: false
+gen_checkpoint: /root/gamstek/agent/models/ICEBERG/checkpoints/iceberg/msg_all/gen/best.ckpt
+gpu: true
+inten_checkpoint: /root/gamstek/agent/models/ICEBERG/checkpoints/iceberg/msg_all/inten_contr/best.ckpt
+max_nodes: 100
+num_bins: 15000
+num_cpu_workers: 8
+num_gpu_workers: 0
+num_h5_chunks: 1
+out_name: preds.hdf5
+save_dir: data/output
+seed: 42
+sparse_k: 100
+sparse_out: true
+split_name: split_22.tsv
+strict_sanitize: false
+subset_datasets: none
+threshold: 0.0
+upper_limit: 1500
+
+2026-08-18 10:30:10,577 INFO: Loaded gen / inten models from /root/gamstek/agent/models/ICEBERG/checkpoints/iceberg/msg_all/gen/best.ckpt & /root/gamstek/agent/models/ICEBERG/checkpoints/iceberg/msg_all/inten_contr/best.ckpt
+2026-08-18 10:30:10,578 INFO: Preparing entries
+2026-08-18 10:30:15,640 INFO: There are 3 entries to process
+2026-08-18 10:30:16,206 INFO: Program finished in: 6.1447594165802 seconds
+2026-09-07 09:55:55,967 INFO: 
+adduct_shift: false
+batch_size: 32
+binned_out: false
+dataset_labels: data/test_quercetin.tsv
+dataset_name: null
+debug: false
+gen_checkpoint: /root/gamstek/agent/models/ICEBERG/checkpoints/iceberg/msg_all/gen/best.ckpt
+gpu: true
+inten_checkpoint: /root/gamstek/agent/models/ICEBERG/checkpoints/iceberg/msg_all/inten_contr/best.ckpt
+max_nodes: 100
+num_bins: 15000
+num_cpu_workers: 8
+num_gpu_workers: 0
+num_h5_chunks: 1
+out_name: preds.hdf5
+save_dir: data/output
+seed: 42
+sparse_k: 100
+sparse_out: true
+split_name: split_22.tsv
+strict_sanitize: false
+subset_datasets: none
+threshold: 0.0
+upper_limit: 1500
+
+2026-09-07 09:55:56,450 INFO: Loaded gen / inten models from /root/gamstek/agent/models/ICEBERG/checkpoints/iceberg/msg_all/gen/best.ckpt & /root/gamstek/agent/models/ICEBERG/checkpoints/iceberg/msg_all/inten_contr/best.ckpt
+2026-09-07 09:55:56,451 INFO: Preparing entries
+2026-09-07 09:56:01,369 INFO: There are 1 entries to process
+2026-09-07 09:56:01,952 INFO: Program finished in: 5.987265586853027 seconds

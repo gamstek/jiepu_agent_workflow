@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.72, "scope": "待验证：仅标准答案比对一个证据，本质为自推结果，无真人确认", "last_used": 1787818325.2331295, "used_count": 0, "layer": "long-term", "created_at": 1787818325.2331297, "field": "substituent_count"}
+任务目标: 由 MS/MS 谱图推断化合物 TCMNPID0105921 的取代基数量与种类
+候选方案: -
+度量指标(JSON): {"evidence_count":2}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: 取代基数量/种类：A 环 1 个甲基（CH3），B 环无取代。证据链：A 环 RDA 碎片 135.0440（C8H7O2）比标准 flavone A 环 1,3A⁺（C7H5O2, 121.029）多 CH2，且无 121.029 峰 → A 环含 1 个甲基；B 环无取代由 105.0324 苯甲酰阳离子（C7H5O）弱峰佐证。判别链：A 环 RDA 碎片质量偏移 +CH2 定量甲基数；B 环无取代由苯甲酰基碎片判定。

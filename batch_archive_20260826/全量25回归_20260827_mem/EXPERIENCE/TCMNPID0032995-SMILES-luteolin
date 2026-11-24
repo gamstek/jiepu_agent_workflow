@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.85, "scope": "待验证（仅标准答案比对，无真人确认）", "last_used": 1787820990.2053745, "used_count": 0, "layer": "long-term", "created_at": 1787820990.2053745, "field": "smiles"}
+任务目标: 由 TCMNPID0032995（luteolin）骨架与取代基拼出 SMILES
+候选方案: -
+度量指标(JSON): {}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: luteolin（5,7,3',4'-四羟基黄酮）SMILES：Oc1cc(O)c2c(c1)oc(-c1ccc(O)c(O)c1)cc2=O。由 flavone 骨架 + A 环 5,7-二OH（1,3A+ 153.018 基峰）+ B 环 3',4'-二OH（1,3B+ 135.044 + 0,2B+ 137.022）拼出，与标准答案规范化一致。

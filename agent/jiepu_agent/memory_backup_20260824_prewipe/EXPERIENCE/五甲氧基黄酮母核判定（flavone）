@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.68, "scope": "五甲氧基黄酮母核判定；待验证", "last_used": 1787560312.736597, "used_count": 0, "layer": "long-term", "created_at": 1787560312.7365975, "field": "mother_core"}
+任务目标: 从MS/MS谱推断五甲氧基黄酮母核
+候选方案: -
+度量指标(JSON): {}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: 母核为黄酮(flavone)。关键判据：基峰343.0812=[M+H-30](2CH3·丢失)符合PMF flavone的FD-1规则(基峰为甲基丢失系列)，排除flavanone/chalcone(其基峰应为RDA碎片221/181而非甲基丢失)。357.0968=[M+H-16](CH4)、327.0498=[M+H-46](H2O+CO)命中FD-2丢失清单。DBE=11与黄酮母核DBE=10+取代基一致。

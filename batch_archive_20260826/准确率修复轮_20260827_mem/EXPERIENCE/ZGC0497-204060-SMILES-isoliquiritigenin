@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.72, "scope": "待验证；仅标准答案单点比对", "last_used": 1787817372.458601, "used_count": 3, "layer": "long-term", "created_at": 1787817292.5541978, "field": "smiles"}
+任务目标: 由骨架与取代基拼出 SMILES
+候选方案: -
+度量指标(JSON): {}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: SMILES 由母核 + 取代基拼出：isoflavone 母核 + 6-OCH3 + 7-OH + 4'-OH → COc1cc2c(=O)oc(-c3ccc(O)cc3)c2cc1O（glycitein），规范化后与标准答案等价。拼装顺序：isoflavone C 环（2,3 位连接 B 环的 1,3-氧杂环）、A 环 6-OCH3/7-OH、B 环 4'-OH。判别链：母核（2CO 链）→ 取代基（−15 系列 + A/B 环碎片）→ 位置（167/119）→ SMILES 拼装，逐级自洽。

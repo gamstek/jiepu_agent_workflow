@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>解谱 Agent · LangGraph 流程可视化</title>
+  <link rel="stylesheet" href="/workflow-assets/workflow-graph.css">
+  <script defer src="/workflow-assets/workflow-record-utils.js"></script>
+  <script defer src="/workflow-assets/workflow-graph.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a href="/" class="brand"><span class="brand-icon">谱</span> 解谱 Agent <span class="divider">/</span> <span class="muted">编排可视化</span></a>
+    <div class="top-actions"><span class="engine-badge">LangGraph</span><button id="import-record">导入运行记录</button><button id="export-record" disabled>导出运行记录</button><button id="fullscreen">全屏展示</button><button id="export" class="primary" disabled>导出 SVG</button></div>
+  </header>
+  <main>
+    <div class="page-heading">
+      <div><div class="eyebrow">SPECTRUM → EVIDENCE → STRUCTURE</div><h1>让每一步分析，都有迹可循。</h1><p>六阶段分析与谱库检索，由条件边连接；阶段结果与执行过程持续留痕。</p></div>
+      <div class="mode-card"><span class="live-dot"></span><div><strong id="mode">流程总览</strong><small id="connection" role="status">正在读取实际编排…</small></div></div>
+    </div>
+    <div class="record-toolbar"><label for="record-select">查看记录</label><select id="record-select"><option value="live">当前会话 / 流程总览</option></select><span id="record-message" role="status">支持导出的运行JSON、workflow.json、会话JSON；可同时补充独立工具和模型日志。</span><input id="record-files" type="file" accept=".json,application/json" multiple hidden></div>
+    <div class="workspace">
+      <section class="graph-card" aria-label="LangGraph 流程图">
+        <div class="card-toolbar"><div><strong>分析工作流</strong><span class="count" id="node-count">—</span></div><label class="switch"><input type="checkbox" id="branches"> 展开重试与提前收束</label></div>
+        <div class="graph-container" id="graph-container"><svg id="graph" viewBox="0 0 1140 740" xmlns="http://www.w3.org/2000/svg" role="group" aria-labelledby="graph-title"><title id="graph-title">六阶段分析与谱库检索的实际 LangGraph 流程</title></svg><p class="graph-error" id="graph-error" hidden></p></div>
+        <div class="legend"><span><i class="legend-line"></i>正常推进</span><span><i class="legend-line backtrack"></i>有据回溯</span><span><i class="legend-line optional"></i>重试 / 提前收束</span><span class="legend-help">点击节点，查看职责与运行记录</span></div>
+      </section>
+      <aside class="detail-card">
+        <div class="detail-heading"><span class="eyebrow">NODE INSPECTOR</span><span id="stage-status" class="status-pill">节点说明</span></div>
+        <div class="stage-code" id="stage-code">S1</div><h2 id="stage-title">事实卡计算</h2><span class="role-tag" id="stage-role">程序计算</span><p id="stage-description">正在加载节点信息…</p>
+        <div class="detail-section"><h3>阶段结论</h3><p id="stage-conclusion">关联运行后展示阶段结论</p></div>
+        <button id="inspect-stage" class="inspect-button" disabled>检查本阶段过程</button>
+        <div class="metrics"><div><strong id="attempts">—</strong><span>执行次数</span></div><div><strong id="duration">—</strong><span>累计耗时</span></div></div>
+        <div class="detail-section"><h3>本阶段累计调用</h3><dl class="call-counts">
+          <dt>程序调用工具</dt><dd id="calls-program_tools">—</dd>
+          <dt>LLM请求Skill</dt><dd id="calls-llm_skill_requests">—</dd>
+          <dt>模型请求记录</dt><dd id="calls-model_requests">—</dd>
+          <dt>Skill自动注入（包次）</dt><dd id="calls-auto_skill_injections">—</dd>
+          <dt>注入规则文件（次）</dt><dd id="calls-rule_file_injections">—</dd>
+          <dt>工具缓存命中</dt><dd id="calls-cache_hits">—</dd>
+          <dt>工具失败</dt><dd id="calls-tool_errors">—</dd>
+          <dt>恢复复用工具</dt><dd id="calls-tool_replays">—</dd>
+          <dt>恢复复用模型响应</dt><dd id="calls-model_replays">—</dd>
+        </dl><details><summary>统计口径与调用明细</summary><p id="calls-note">关联运行后显示统计口径。</p><ul id="call-breakdown"></ul></details></div>
+        <div class="detail-section result-scope"><h3>结果范围</h3><strong id="result-status">尚无阶段结果</strong><p id="result-explanation">执行结束、结果范围和继续条件分别记录。</p></div>
+        <div class="detail-section"><h3>调度结论</h3><p id="gate-status">以实际调度记录为准</p><details><summary>查看调度原因（原始记录）</summary><p id="gate-reason"></p></details></div>
+        <div class="detail-section"><h3>调度规则</h3><p id="policy">各阶段在预算内重试；S4 经有效家族反证可回到 S3，默认最多一次。证据不足则进入 S6 收束。</p></div>
+        <div class="detail-section"><h3>阶段记录 <span id="event-count"></span></h3><ol class="events" id="events"><li class="empty">关联运行后，这里展示实际执行记录。</li></ol></div>
+      </aside>
+    </div>
+    <footer><span id="provenance">拓扑读取自实际编译图 · 不调用模型</span><div><button id="source" disabled>Mermaid 源码</button><span id="run-id">未关联运行 · 可从主页面打开会话流程</span></div></footer>
+  </main>
+  <dialog id="source-dialog"><div class="dialog-heading"><h2>实际编译图 · Mermaid</h2><button id="close-source" aria-label="关闭源码">关闭</button></div><pre id="mermaid"></pre><button id="download-source">下载 .mmd</button></dialog>
+  <dialog id="review-dialog" class="review-dialog"><div class="dialog-heading"><h2 id="review-title">阶段过程检查</h2><button id="close-review">关闭</button></div><p id="review-context"></p><label for="attempt-select">选择尝试</label> <select id="attempt-select"></select><p id="attempt-meta"></p><div class="review-tabs" role="group" aria-label="检查内容"><button data-review-tab="result" aria-pressed="true">结果与检查</button><button data-review-tab="tools" aria-pressed="false">工具调用</button><button data-review-tab="analysis" aria-pressed="false">模型分析</button><button data-review-tab="rules" aria-pressed="false">规则与上下文</button></div><section id="review-content" aria-live="polite"></section></dialog>
+</body>
+</html>
+

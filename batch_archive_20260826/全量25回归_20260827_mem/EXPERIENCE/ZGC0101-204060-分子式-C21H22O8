@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.6, "scope": "待验证：仅标准答案单证据比对，无真人确认", "last_used": 1787821052.558518, "used_count": 16, "layer": "long-term", "created_at": 1787820335.0969708, "field": "molecular_formula"}
+任务目标: 由 MS/MS 谱图推断 TCMNPID0073853 的分子式
+候选方案: -
+度量指标(JSON): {"evidence_count":2}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: 母离子 289.0671 判为 [M+H]+（C15H13O6+ 理论 289.0707），288.0634 为 [M]+· 分子离子自由基（C15H12O6+ 理论 288.0634，0.03 ppm 完美匹配），黄酮 ESI 常见 [M]+· 与 [M+H]+ 共存，不可把 288.0634 误当 [M+H]+。分子式 C15H12O6，DBE=10。

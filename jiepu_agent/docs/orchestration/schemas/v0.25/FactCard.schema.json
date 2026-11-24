@@ -1,0 +1,1828 @@
+{
+  "$defs": {
+    "BasicPeakEdge": {
+      "additionalProperties": false,
+      "properties": {
+        "observation_id": {
+          "minLength": 1,
+          "title": "Observation Id",
+          "type": "string"
+        },
+        "precursor_hypothesis_id": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Precursor Hypothesis Id"
+        },
+        "from_peak_id": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "From Peak Id"
+        },
+        "to_peak_id": {
+          "minLength": 1,
+          "title": "To Peak Id",
+          "type": "string"
+        },
+        "delta_da": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Delta Da"
+        },
+        "library_match_status": {
+          "$ref": "#/$defs/ObservationStatus"
+        },
+        "library_loss_formulas": {
+          "default": [],
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Library Loss Formulas",
+          "type": "array"
+        },
+        "formula_loss_candidate_ids": {
+          "default": [],
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Formula Loss Candidate Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "observation_id",
+        "to_peak_id",
+        "delta_da",
+        "library_match_status"
+      ],
+      "title": "BasicPeakEdge",
+      "type": "object"
+    },
+    "BasicPeakRelationships": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/ObservationStatus"
+        },
+        "edges": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/BasicPeakEdge"
+          },
+          "title": "Edges",
+          "type": "array"
+        },
+        "scope": {
+          "minLength": 1,
+          "title": "Scope",
+          "type": "string"
+        },
+        "evidence_refs": {
+          "default": [],
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Evidence Refs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "status",
+        "scope"
+      ],
+      "title": "BasicPeakRelationships",
+      "type": "object"
+    },
+    "ComplementaryIonCandidate": {
+      "additionalProperties": false,
+      "properties": {
+        "candidate_id": {
+          "minLength": 1,
+          "title": "Candidate Id",
+          "type": "string"
+        },
+        "precursor_hypothesis_id": {
+          "minLength": 1,
+          "title": "Precursor Hypothesis Id",
+          "type": "string"
+        },
+        "peak_ids": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "minLength": 1,
+              "type": "string"
+            }
+          ],
+          "title": "Peak Ids",
+          "type": "array"
+        },
+        "mass_convention": {
+          "minLength": 1,
+          "title": "Mass Convention",
+          "type": "string"
+        },
+        "target_mass": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Target Mass"
+        },
+        "measured_sum": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Measured Sum"
+        },
+        "error_da": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Error Da"
+        },
+        "tolerance_da": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Tolerance Da"
+        },
+        "evidence_refs": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Evidence Refs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "candidate_id",
+        "precursor_hypothesis_id",
+        "peak_ids",
+        "mass_convention",
+        "target_mass",
+        "measured_sum",
+        "error_da",
+        "tolerance_da",
+        "evidence_refs"
+      ],
+      "title": "ComplementaryIonCandidate",
+      "type": "object"
+    },
+    "ComplementarySearch": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/ObservationStatus"
+        },
+        "reason": {
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        },
+        "evidence_refs": {
+          "default": [],
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Evidence Refs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "status",
+        "reason"
+      ],
+      "title": "ComplementarySearch",
+      "type": "object"
+    },
+    "Evidence": {
+      "additionalProperties": false,
+      "properties": {
+        "evidence_id": {
+          "minLength": 1,
+          "title": "Evidence Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "input",
+            "tool",
+            "rule",
+            "legacy_log"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "reference": {
+          "minLength": 1,
+          "title": "Reference",
+          "type": "string"
+        },
+        "description": {
+          "default": "",
+          "title": "Description",
+          "type": "string"
+        }
+      },
+      "required": [
+        "evidence_id",
+        "kind",
+        "reference"
+      ],
+      "title": "Evidence",
+      "type": "object"
+    },
+    "FormulaCandidate": {
+      "additionalProperties": false,
+      "properties": {
+        "candidate_id": {
+          "minLength": 1,
+          "title": "Candidate Id",
+          "type": "string"
+        },
+        "precursor_hypothesis_id": {
+          "minLength": 1,
+          "title": "Precursor Hypothesis Id",
+          "type": "string"
+        },
+        "formula": {
+          "minLength": 1,
+          "title": "Formula",
+          "type": "string"
+        },
+        "exact_mass": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Exact Mass"
+        },
+        "dbe": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Dbe"
+        },
+        "ppm_abs": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Ppm Abs"
+        },
+        "evidence_refs": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Evidence Refs",
+          "type": "array"
+        },
+        "theoretical_precursor_mz": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Theoretical Precursor Mz"
+        },
+        "neutral_ppm_abs": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Neutral Ppm Abs"
+        },
+        "origin": {
+          "default": "mass_enumeration",
+          "enum": [
+            "mass_enumeration",
+            "fragment_hypothesis"
+          ],
+          "title": "Origin",
+          "type": "string"
+        },
+        "mass_conflict": {
+          "default": false,
+          "title": "Mass Conflict",
+          "type": "boolean"
+        },
+        "support_peak_ids": {
+          "default": [],
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Support Peak Ids",
+          "type": "array"
+        },
+        "proposal_reason": {
+          "default": "",
+          "title": "Proposal Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "candidate_id",
+        "precursor_hypothesis_id",
+        "formula",
+        "exact_mass",
+        "dbe",
+        "ppm_abs",
+        "evidence_refs"
+      ],
+      "title": "FormulaCandidate",
+      "type": "object"
+    },
+    "FormulaLossCandidate": {
+      "additionalProperties": false,
+      "properties": {
+        "candidate_id": {
+          "minLength": 1,
+          "title": "Candidate Id",
+          "type": "string"
+        },
+        "observation_id": {
+          "minLength": 1,
+          "title": "Observation Id",
+          "type": "string"
+        },
+        "formula_candidate_id": {
+          "minLength": 1,
+          "title": "Formula Candidate Id",
+          "type": "string"
+        },
+        "from_fragment_id": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "From Fragment Id"
+        },
+        "to_fragment_id": {
+          "minLength": 1,
+          "title": "To Fragment Id",
+          "type": "string"
+        },
+        "loss_formula": {
+          "minLength": 1,
+          "title": "Loss Formula",
+          "type": "string"
+        },
+        "exact_mass": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Exact Mass"
+        },
+        "error_mda": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Error Mda"
+        },
+        "library_match_status": {
+          "$ref": "#/$defs/ObservationStatus"
+        },
+        "evidence_refs": {
+          "default": [],
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Evidence Refs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "candidate_id",
+        "observation_id",
+        "formula_candidate_id",
+        "to_fragment_id",
+        "loss_formula",
+        "exact_mass",
+        "error_mda",
+        "library_match_status"
+      ],
+      "title": "FormulaLossCandidate",
+      "type": "object"
+    },
+    "FormulaLossSearch": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/ObservationStatus"
+        },
+        "reason": {
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        },
+        "evidence_refs": {
+          "default": [],
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Evidence Refs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "status",
+        "reason"
+      ],
+      "title": "FormulaLossSearch",
+      "type": "object"
+    },
+    "FormulaSearch": {
+      "additionalProperties": false,
+      "properties": {
+        "elements": {
+          "minLength": 1,
+          "title": "Elements",
+          "type": "string"
+        },
+        "ppm_tolerance": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Ppm Tolerance"
+        },
+        "max_atoms_per_element": {
+          "minimum": 1,
+          "title": "Max Atoms Per Element",
+          "type": "integer"
+        },
+        "min_dbe": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Min Dbe"
+        },
+        "max_dbe": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Max Dbe"
+        },
+        "max_retained": {
+          "minimum": 1,
+          "title": "Max Retained",
+          "type": "integer"
+        },
+        "total_found": {
+          "minimum": 0,
+          "title": "Total Found",
+          "type": "integer"
+        },
+        "retained_count": {
+          "minimum": 0,
+          "title": "Retained Count",
+          "type": "integer"
+        },
+        "supplemented_count": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Supplemented Count",
+          "type": "integer"
+        },
+        "omitted": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/OmittedFormula"
+          },
+          "title": "Omitted",
+          "type": "array"
+        },
+        "settings_source": {
+          "const": "workflow_configuration",
+          "default": "workflow_configuration",
+          "title": "Settings Source",
+          "type": "string"
+        },
+        "evidence_refs": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Evidence Refs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "elements",
+        "ppm_tolerance",
+        "max_atoms_per_element",
+        "min_dbe",
+        "max_dbe",
+        "max_retained",
+        "total_found",
+        "retained_count",
+        "evidence_refs"
+      ],
+      "title": "FormulaSearch",
+      "type": "object"
+    },
+    "FragmentComputation": {
+      "additionalProperties": false,
+      "properties": {
+        "peak_id": {
+          "minLength": 1,
+          "title": "Peak Id",
+          "type": "string"
+        },
+        "formula_candidate_id": {
+          "minLength": 1,
+          "title": "Formula Candidate Id",
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/$defs/ObservationStatus"
+        },
+        "candidate_ids": {
+          "default": [],
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Candidate Ids",
+          "type": "array"
+        },
+        "reason": {
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        },
+        "evidence_refs": {
+          "default": [],
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Evidence Refs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "peak_id",
+        "formula_candidate_id",
+        "status",
+        "reason"
+      ],
+      "title": "FragmentComputation",
+      "type": "object"
+    },
+    "FragmentFormulaCandidate": {
+      "additionalProperties": false,
+      "properties": {
+        "candidate_id": {
+          "minLength": 1,
+          "title": "Candidate Id",
+          "type": "string"
+        },
+        "formula_candidate_id": {
+          "minLength": 1,
+          "title": "Formula Candidate Id",
+          "type": "string"
+        },
+        "peak_id": {
+          "minLength": 1,
+          "title": "Peak Id",
+          "type": "string"
+        },
+        "ion_formula": {
+          "minLength": 1,
+          "title": "Ion Formula",
+          "type": "string"
+        },
+        "charge": {
+          "title": "Charge",
+          "type": "integer"
+        },
+        "ppm_abs": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Ppm Abs"
+        },
+        "evidence_refs": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Evidence Refs",
+          "type": "array"
+        },
+        "theoretical_mz": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Theoretical Mz"
+        }
+      },
+      "required": [
+        "candidate_id",
+        "formula_candidate_id",
+        "peak_id",
+        "ion_formula",
+        "charge",
+        "ppm_abs",
+        "evidence_refs"
+      ],
+      "title": "FragmentFormulaCandidate",
+      "type": "object"
+    },
+    "HypothesisFormulaSearch": {
+      "additionalProperties": false,
+      "properties": {
+        "elements": {
+          "minLength": 1,
+          "title": "Elements",
+          "type": "string"
+        },
+        "ppm_tolerance": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Ppm Tolerance"
+        },
+        "max_atoms_per_element": {
+          "minimum": 1,
+          "title": "Max Atoms Per Element",
+          "type": "integer"
+        },
+        "min_dbe": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Min Dbe"
+        },
+        "max_dbe": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Max Dbe"
+        },
+        "max_retained": {
+          "minimum": 1,
+          "title": "Max Retained",
+          "type": "integer"
+        },
+        "total_found": {
+          "minimum": 0,
+          "title": "Total Found",
+          "type": "integer"
+        },
+        "retained_count": {
+          "minimum": 0,
+          "title": "Retained Count",
+          "type": "integer"
+        },
+        "supplemented_count": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Supplemented Count",
+          "type": "integer"
+        },
+        "omitted": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/OmittedFormula"
+          },
+          "title": "Omitted",
+          "type": "array"
+        },
+        "settings_source": {
+          "const": "workflow_configuration",
+          "default": "workflow_configuration",
+          "title": "Settings Source",
+          "type": "string"
+        },
+        "evidence_refs": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Evidence Refs",
+          "type": "array"
+        },
+        "precursor_hypothesis_id": {
+          "minLength": 1,
+          "title": "Precursor Hypothesis Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "elements",
+        "ppm_tolerance",
+        "max_atoms_per_element",
+        "min_dbe",
+        "max_dbe",
+        "max_retained",
+        "total_found",
+        "retained_count",
+        "evidence_refs",
+        "precursor_hypothesis_id"
+      ],
+      "title": "HypothesisFormulaSearch",
+      "type": "object"
+    },
+    "InputFieldRecord": {
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "minLength": 1,
+          "title": "Field",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        },
+        "source": {
+          "enum": [
+            "user_declared",
+            "computed_from_adduct",
+            "missing"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "reason": {
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "field",
+        "source",
+        "reason"
+      ],
+      "title": "InputFieldRecord",
+      "type": "object"
+    },
+    "IsotopePeak": {
+      "additionalProperties": false,
+      "properties": {
+        "offset_da": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Offset Da"
+        },
+        "relative_abundance_pct": {
+          "anyOf": [
+            {
+              "maximum": 100.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Relative Abundance Pct"
+        }
+      },
+      "required": [
+        "offset_da",
+        "relative_abundance_pct"
+      ],
+      "title": "IsotopePeak",
+      "type": "object"
+    },
+    "LossMatch": {
+      "additionalProperties": false,
+      "properties": {
+        "formula": {
+          "minLength": 1,
+          "title": "Formula",
+          "type": "string"
+        },
+        "exact_mass": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Exact Mass"
+        },
+        "error_mda": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Error Mda"
+        },
+        "rule_ref": {
+          "minLength": 1,
+          "title": "Rule Ref",
+          "type": "string"
+        }
+      },
+      "required": [
+        "formula",
+        "exact_mass",
+        "error_mda",
+        "rule_ref"
+      ],
+      "title": "LossMatch",
+      "type": "object"
+    },
+    "MissingField": {
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "minLength": 1,
+          "title": "Field",
+          "type": "string"
+        },
+        "reason": {
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "field",
+        "reason"
+      ],
+      "title": "MissingField",
+      "type": "object"
+    },
+    "NeutralLossObservation": {
+      "additionalProperties": false,
+      "properties": {
+        "observation_id": {
+          "minLength": 1,
+          "title": "Observation Id",
+          "type": "string"
+        },
+        "precursor_hypothesis_id": {
+          "minLength": 1,
+          "title": "Precursor Hypothesis Id",
+          "type": "string"
+        },
+        "from_peak_id": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "From Peak Id"
+        },
+        "to_peak_id": {
+          "minLength": 1,
+          "title": "To Peak Id",
+          "type": "string"
+        },
+        "delta_da": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Delta Da"
+        },
+        "tolerance_mda": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Tolerance Mda"
+        },
+        "match_status": {
+          "$ref": "#/$defs/ObservationStatus"
+        },
+        "matches": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/LossMatch"
+          },
+          "title": "Matches",
+          "type": "array"
+        },
+        "evidence_refs": {
+          "default": [],
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Evidence Refs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "observation_id",
+        "precursor_hypothesis_id",
+        "to_peak_id",
+        "delta_da",
+        "tolerance_mda",
+        "match_status"
+      ],
+      "title": "NeutralLossObservation",
+      "type": "object"
+    },
+    "ObservationStatus": {
+      "enum": [
+        "available",
+        "missing_input",
+        "no_match",
+        "unavailable",
+        "error",
+        "not_run"
+      ],
+      "title": "ObservationStatus",
+      "type": "string"
+    },
+    "ObservedIsotopes": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "observed",
+          "default": "observed",
+          "title": "Kind",
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/$defs/ObservationStatus"
+        },
+        "peaks": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/IsotopePeak"
+          },
+          "title": "Peaks",
+          "type": "array"
+        },
+        "evidence_refs": {
+          "default": [],
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Evidence Refs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "title": "ObservedIsotopes",
+      "type": "object"
+    },
+    "OmittedFormula": {
+      "additionalProperties": false,
+      "properties": {
+        "formula": {
+          "minLength": 1,
+          "title": "Formula",
+          "type": "string"
+        },
+        "rank": {
+          "minimum": 1,
+          "title": "Rank",
+          "type": "integer"
+        },
+        "neutral_ppm_abs": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Neutral Ppm Abs"
+        },
+        "reason": {
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        },
+        "precursor_hypothesis_id": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Precursor Hypothesis Id"
+        }
+      },
+      "required": [
+        "formula",
+        "rank",
+        "neutral_ppm_abs",
+        "reason"
+      ],
+      "title": "OmittedFormula",
+      "type": "object"
+    },
+    "Peak": {
+      "additionalProperties": false,
+      "properties": {
+        "peak_id": {
+          "minLength": 1,
+          "title": "Peak Id",
+          "type": "string"
+        },
+        "mz": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Mz"
+        },
+        "raw_intensity": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Raw Intensity"
+        },
+        "relative_intensity_pct": {
+          "anyOf": [
+            {
+              "maximum": 100.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Relative Intensity Pct"
+        }
+      },
+      "required": [
+        "peak_id",
+        "mz",
+        "raw_intensity",
+        "relative_intensity_pct"
+      ],
+      "title": "Peak",
+      "type": "object"
+    },
+    "PeakCoverage": {
+      "additionalProperties": false,
+      "properties": {
+        "computed_peak_ids": {
+          "default": [],
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Computed Peak Ids",
+          "type": "array"
+        },
+        "not_computed_peak_ids": {
+          "default": [],
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Not Computed Peak Ids",
+          "type": "array"
+        },
+        "reason": {
+          "default": "",
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "title": "PeakCoverage",
+      "type": "object"
+    },
+    "PrecursorHypothesis": {
+      "additionalProperties": false,
+      "properties": {
+        "hypothesis_id": {
+          "minLength": 1,
+          "title": "Hypothesis Id",
+          "type": "string"
+        },
+        "mz": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Mz"
+        },
+        "adduct": {
+          "minLength": 1,
+          "title": "Adduct",
+          "type": "string"
+        },
+        "neutral_mass": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Neutral Mass"
+        },
+        "source": {
+          "enum": [
+            "user_declared",
+            "instrument",
+            "computed"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "evidence_refs": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Evidence Refs",
+          "type": "array"
+        },
+        "confirmed": {
+          "default": false,
+          "title": "Confirmed",
+          "type": "boolean"
+        },
+        "mass_convention": {
+          "default": "ion_mz",
+          "enum": [
+            "ion_mz",
+            "neutral_mass"
+          ],
+          "title": "Mass Convention",
+          "type": "string"
+        },
+        "reason": {
+          "default": "",
+          "title": "Reason",
+          "type": "string"
+        },
+        "computed_peak_ids": {
+          "default": [],
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Computed Peak Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "hypothesis_id",
+        "mz",
+        "adduct",
+        "neutral_mass",
+        "source",
+        "evidence_refs"
+      ],
+      "title": "PrecursorHypothesis",
+      "type": "object"
+    },
+    "PredictedIsotopes": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "predicted",
+          "default": "predicted",
+          "title": "Kind",
+          "type": "string"
+        },
+        "formula_candidate_id": {
+          "minLength": 1,
+          "title": "Formula Candidate Id",
+          "type": "string"
+        },
+        "peaks": {
+          "items": {
+            "$ref": "#/$defs/IsotopePeak"
+          },
+          "minItems": 1,
+          "title": "Peaks",
+          "type": "array"
+        },
+        "evidence_refs": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Evidence Refs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "formula_candidate_id",
+        "peaks",
+        "evidence_refs"
+      ],
+      "title": "PredictedIsotopes",
+      "type": "object"
+    },
+    "SpectrumInput": {
+      "additionalProperties": false,
+      "properties": {
+        "spectrum_id": {
+          "minLength": 1,
+          "title": "Spectrum Id",
+          "type": "string"
+        },
+        "peaks": {
+          "items": {
+            "$ref": "#/$defs/Peak"
+          },
+          "minItems": 1,
+          "title": "Peaks",
+          "type": "array"
+        },
+        "precursor_mz": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Precursor Mz"
+        },
+        "declared_adduct": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Declared Adduct"
+        },
+        "precursor_source": {
+          "default": "unknown",
+          "enum": [
+            "user_declared",
+            "instrument",
+            "unknown"
+          ],
+          "title": "Precursor Source",
+          "type": "string"
+        },
+        "mass_convention": {
+          "default": "ion_mz",
+          "enum": [
+            "ion_mz",
+            "neutral_mass",
+            "unknown"
+          ],
+          "title": "Mass Convention",
+          "type": "string"
+        },
+        "mass_field": {
+          "default": "precursor_mz",
+          "minLength": 1,
+          "title": "Mass Field",
+          "type": "string"
+        },
+        "retention_time": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Retention Time"
+        },
+        "retention_time_unit": {
+          "default": "unknown",
+          "enum": [
+            "seconds",
+            "minutes",
+            "unknown"
+          ],
+          "title": "Retention Time Unit",
+          "type": "string"
+        },
+        "collision_energies_ev": {
+          "default": [],
+          "items": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "title": "Collision Energies Ev",
+          "type": "array"
+        },
+        "collision_energy_description": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Collision Energy Description"
+        },
+        "instrument": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Instrument"
+        },
+        "raw_text": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Raw Text"
+        }
+      },
+      "required": [
+        "spectrum_id",
+        "peaks"
+      ],
+      "title": "SpectrumInput",
+      "type": "object"
+    },
+    "WorkflowError": {
+      "additionalProperties": false,
+      "properties": {
+        "error_type": {
+          "minLength": 1,
+          "title": "Error Type",
+          "type": "string"
+        },
+        "message": {
+          "minLength": 1,
+          "title": "Message",
+          "type": "string"
+        },
+        "retryable": {
+          "default": false,
+          "title": "Retryable",
+          "type": "boolean"
+        },
+        "tool_call_id": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tool Call Id"
+        }
+      },
+      "required": [
+        "error_type",
+        "message"
+      ],
+      "title": "WorkflowError",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "default": "0.1",
+      "enum": [
+        "0.1",
+        "0.2",
+        "0.3",
+        "0.4"
+      ],
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "fact_card_id": {
+      "minLength": 1,
+      "title": "Fact Card Id",
+      "type": "string"
+    },
+    "input_hash": {
+      "minLength": 1,
+      "title": "Input Hash",
+      "type": "string"
+    },
+    "spectrum": {
+      "$ref": "#/$defs/SpectrumInput"
+    },
+    "evidence": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Evidence"
+      },
+      "title": "Evidence",
+      "type": "array"
+    },
+    "precursor_hypotheses": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/PrecursorHypothesis"
+      },
+      "title": "Precursor Hypotheses",
+      "type": "array"
+    },
+    "formula_candidates": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/FormulaCandidate"
+      },
+      "title": "Formula Candidates",
+      "type": "array"
+    },
+    "fragment_formula_candidates": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/FragmentFormulaCandidate"
+      },
+      "title": "Fragment Formula Candidates",
+      "type": "array"
+    },
+    "neutral_losses": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/NeutralLossObservation"
+      },
+      "title": "Neutral Losses",
+      "type": "array"
+    },
+    "complementary_ions": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/ComplementaryIonCandidate"
+      },
+      "title": "Complementary Ions",
+      "type": "array"
+    },
+    "isotope_observed": {
+      "$ref": "#/$defs/ObservedIsotopes"
+    },
+    "isotope_predicted": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/PredictedIsotopes"
+      },
+      "title": "Isotope Predicted",
+      "type": "array"
+    },
+    "coverage": {
+      "$ref": "#/$defs/PeakCoverage"
+    },
+    "missing_fields": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/MissingField"
+      },
+      "title": "Missing Fields",
+      "type": "array"
+    },
+    "errors": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/WorkflowError"
+      },
+      "title": "Errors",
+      "type": "array"
+    },
+    "input_fields": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/InputFieldRecord"
+      },
+      "title": "Input Fields",
+      "type": "array"
+    },
+    "formula_search": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/FormulaSearch"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "formula_searches": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/HypothesisFormulaSearch"
+      },
+      "title": "Formula Searches",
+      "type": "array"
+    },
+    "fragment_computations": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/FragmentComputation"
+      },
+      "title": "Fragment Computations",
+      "type": "array"
+    },
+    "complementary_search": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ComplementarySearch"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "formula_loss_candidates": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/FormulaLossCandidate"
+      },
+      "title": "Formula Loss Candidates",
+      "type": "array"
+    },
+    "formula_loss_search": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/FormulaLossSearch"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "basic_peak_relationships": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/BasicPeakRelationships"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    }
+  },
+  "required": [
+    "fact_card_id",
+    "input_hash",
+    "spectrum",
+    "isotope_observed",
+    "coverage"
+  ],
+  "title": "FactCard",
+  "type": "object"
+}

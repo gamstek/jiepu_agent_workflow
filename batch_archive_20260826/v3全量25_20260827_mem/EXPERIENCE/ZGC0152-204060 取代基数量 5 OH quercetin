@@ -1,0 +1,13 @@
+#MACFIN_META {"confidence": 0.75, "scope": "待验证（仅标准答案比对单一证据）", "last_used": 1787826174.0291176, "used_count": 0, "layer": "long-term", "created_at": 1787824739.1043053, "field": "substituent_count"}
+任务目标: 黄酮取代基数量判定方法论（多化合物证据）
+候选方案: -
+度量指标(JSON): {"oh_count":5,"evidence_count":2}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: 【方法论】取代基数量由分子式相对母核的 O 数差推算（每 OH 增加 1 O），A 环 OH 数由 1,3A⁺ RDA 碎片定，B 环 OH 数由剩余 O 补齐；无甲氧基时 OH 数 = 总 O 数 − 母核 O 数。
+【化合物证据1 - ZGC0152】quercetin 5OH（3,5,7,3',4'）：A 环 5,7-二OH（1,3A⁺ 153.0182 主导）+ B 环 3',4'-二OH（1,3B⁺ 137.0233 + 0,2B⁺ 121.0284）+ 3-OH（flavonol 0,2A⁺ 165.0182），无甲氧基。
+【化合物证据2 - TCMNPID0031357】quercetin 5OH（独立确认）：C15H10O7 相对 C15H10O2 母核多 5 个 O → 5 个羟基，与标准 5OH 一致。
+【化合物证据3 - ZGC0662】2OH（A 环二OH + B 环无取代）：C15H10O4 相对母核多 2 个 O = 2 个 OH。对比：O 数越多 OH 越多。
+【化合物证据4 - TCMNPID0073853】Eriodictyol 4OH（5,7,3',4'）：C15H12O6 相对 flavanone 母核（C15H12O2）多 4 个 O = 4 个 OH；A 环 1,3A⁺ 153.0174（C7H5O4+，5,7-二OH）+ B 环 0,4B⁺ 163.0385（C9H7O3+，3',4'-二OH），氧数守恒（A 环 2 O + B 环 2 O = 4 O）；无甲氧基（无 −15/−30 系列）。
+不同化合物 OH 数不同（quercetin 5OH / Eriodictyol 4OH）但方法论可复用。

@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.8, "scope": "待验证（仅标准答案比对一个证据；随位置候选集合）", "last_used": 1787818044.3671248, "used_count": 0, "layer": "long-term", "created_at": 1787818044.3671248, "field": "smiles"}
+任务目标: 由五甲氧基黄酮骨架与取代基拼出 SMILES
+候选方案: -
+度量指标(JSON): {"evidence_count":2}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: 由 flavone 母核 + 5 甲氧基拼出 SMILES。主推 tangeretin：COc1ccc(cc1)c1cc(=O)c2c(OC)c(OC)c(OC)c(OC)c2o1（B 环 4'-OMe），与标准规范化完全相同；候选 sinensetin：COc1cc(OC)c(cc1)c1cc(=O)c2c(OC)c(OC)c(OC)c(OC)c2o1。SMILES 随取代基位置候选集合给出，不锁单一路径。

@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.75, "scope": "待验证 - 五甲氧基黄酮母核 flavone 型判定", "last_used": 1787709099.7948365, "used_count": 8, "layer": "long-term", "created_at": 1787708283.1723492, "field": "mother_core"}
+任务目标: 推断 ZGC0446-204060 的母核类别
+候选方案: -
+度量指标(JSON): {"base_peak":"343.0810 [M+H-30]"}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: 母核判定为 flavone 型五甲氧基黄酮。判据：基峰为甲基丢失系列(343.0810=[M+H-30]，2CH3·丢失)而非RDA碎片(221/211/181均弱)，符合 polymethoxyflavone flavone 的"甲基丢失优先"路径，排除 flavanone/chalcone 的"RDA优先"路径(互斥判据)。分子式 C20 非 C15 骨架排除其他黄酮苷元；无糖基丢失系列排除糖苷。

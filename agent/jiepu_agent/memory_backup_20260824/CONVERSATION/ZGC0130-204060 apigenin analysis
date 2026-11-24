@@ -1,0 +1,2 @@
+#MACFIN_META {"confidence": 0.6, "scope": "", "last_used": 1787122059.4620738, "used_count": 0, "layer": "short-term", "created_at": 1787122059.4620738}
+ZGC0130-204060 解析为 apigenin 芹菜素 5,7,4-三羟基黄酮 C15H10O5 DBE11 0.37ppm。证据: 1,3A+ A环碎片 151.0027=C7H3O4 5,7-二羟基A环; [M+H-H2O]=253.0496; [M+H-H2O-CO]=225.0546; B环碎片 105.0336=C7H5O 4-OH单羟基B环; 互补离子 169.0132+103.0543=272.07。DBE11 否决黄烷酮与黄烷醇; 无132-148 B0,3碎片排除异黄酮。3个OH位于5,7,4。SMILES Oc1ccc(cc1)-c1cc(=O)c2c(O)cc(O)cc2o1。

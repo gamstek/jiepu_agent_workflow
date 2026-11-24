@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.75, "scope": "五甲氧基黄酮母核类别判定", "last_used": 1787716751.4807134, "used_count": 11, "layer": "long-term", "created_at": 1787708283.1723492, "field": "mother_core"}
+任务目标: 由 MS/MS 碎片推断 ZGC0388-204060 的母核类别
+候选方案: -
+度量指标(JSON): {}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: 基峰 343.0812 = [M+H-2CH3]⁺（C18H15O7+，1.7 ppm）为甲基丢失系列主导，且无 RDA 碎片（221/181/211 极弱）→ 甲基丢失优先路径 → flavone（FR-4 互斥判据：RDA 优先是 flavanone/chalcone）。排除 flavanone/chalcone（5OCH3 应为 C20H22O7，[M+H]+ 375 与实测 373 不符）。flavonol 专属 0,2A⁺ 165.0187 缺失（实测 165.0547 = C9H9O3+ 差 36 mDa）→ 无 3-OH，排除 flavonol。无糖基丢失系列排除糖苷。

@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.8, "scope": "待验证；ZGC0671 C15H10O7 五羟基黄酮醇 SMILES（morin 型）", "last_used": 1787824742.9992175, "used_count": 0, "layer": "long-term", "created_at": 1787824742.9992175, "field": "smiles"}
+任务目标: 推断 ZGC0671-204060 的 SMILES
+候选方案: -
+度量指标(JSON): {}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: SMILES 规范化后与标准一致：C1=CC(=C(C=C1O)O)C2=C(C(=O)C3=C(C=C(C=C3O2)O)O)O（2',4',3,5,7-五羟基黄酮醇，morin）。该 SMILES 由母核 flavonol + 5 个 OH 拼接，与 C15H10O7、DBE=11 完全自洽。注意 B 环 2',4' vs 3',4' 位置差异在 SMILES 规范化后体现为不同结构，本次 SMILES 恰好与标准一致，但位置判定本身不可分（见 substituent_position 卡）。

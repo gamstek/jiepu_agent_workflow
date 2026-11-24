@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.7, "scope": "待验证 - 五甲氧基黄酮(PMF)分子式判定", "last_used": 1787709454.5058875, "used_count": 12, "layer": "long-term", "created_at": 1787708283.4227514, "field": "molecular_formula"}
+任务目标: 由 [M+H]+ 373.1279 推断 ZGC0446-204060 的分子式
+候选方案: -
+度量指标(JSON): {"ppm":0.75,"dbe":11}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: [M+H]+ 373.1279 对应中性分子 372.1206 Da，PMF筛表精确命中 5OCH3 flavone = C20H20O7（[M+H]+理论373.12818，偏差0.75ppm，DBE=11）。C20H20O7 无N、标称质量偶数符合氮规则。DBE=11 与黄酮母核(flavone 222 + 5×OCH3不增不饱和度)吻合。五甲氧基黄酮分子式判定的可靠路径：由精确质量命中PMF筛表+DBE校验。

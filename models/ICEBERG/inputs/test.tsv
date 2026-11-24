@@ -1,0 +1,2 @@
+spec	smiles	ionization	precursor	collision_energies	instrument
+mol_001	CC(C1=CC2=C(C=C1)C3=C(N2)C=CC(=C3)Cl)C(=O)O	[M+H]+	274.0629	[20, 40, 60]	Orbitrap

@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.68, "scope": "待验证", "last_used": 1787562265.550615, "used_count": 0, "layer": "failure", "created_at": 1787562265.5506153, "field": "substituent_position"}
+任务目标: 从 MS-MS 谱图推断化合物 ZGC0772-204060 的取代基位置
+候选方案: -
+度量指标(JSON): {"ppm":0.64,"dbe":11}
+成功标签: failed
+失败类型: analysis_error
+失败原因: 预测输出为"monohydroxy-tetramethoxyflavone (position undetermined by MS/MS)"，未给出具体取代位置；标准答案明确为 OH:5; OCH3:6,7,8,4'。错误根源：PMF（多甲氧基黄酮）skill 的 IL-1 纪律宣称取代位置异构体无法由 MS-MS 判定，导致我放弃位置推断。但实际 A 环 RDA 碎片 197.0081(C8H5O6+) 与 169.0132(C7H4O5+) 已提示 A 环含 3 个甲氧基（6,7,8 位），结合分子式与天然 PMF 分布可进一步收窄位置候选，不应直接留空。
+可复用经验: 多甲氧基黄酮（PMF）即使 MS-MS 无法唯一确定取代位点，也应结合 A 环 RDA 碎片（如 197.0081/169.0132 提示 A 环甲氧基数）与分子式给出位置候选区间，而非直接标注"无法确定"；MS-MS 可判定 A/B 环取代分布，仅具体位点异构需标准品/NMR 确证。

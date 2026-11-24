@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.72, "scope": "待验证（仅标准答案比对，无真人确认）", "last_used": 1787820988.959296, "used_count": 2, "layer": "long-term", "created_at": 1787820988.9592962, "field": "substituent_count"}
+任务目标: 判定 TCMNPID0032995（luteolin）的取代基数量与种类
+候选方案: -
+度量指标(JSON): {"oh_count":4,"methoxy":0}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: 4 个 OH（5,7,3',4'-四羟基）。证据链：A 环 2 OH 由 1,3A+ 153.018（C7H5O4+）基峰确定（5,7-二OH）；B 环 2 OH 由 1,3B+ 135.044 + 0,2B+ 137.022 确定（3',4'-二OH）。无甲氧基：无 −15/−30 丢失系列，无 167 诊断离子。数量由 A/B 环碎片氧数独立印证。

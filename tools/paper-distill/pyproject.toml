@@ -1,0 +1,29 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "paper-distill-server"
+version = "3.0.0"
+description = "Thin MCP API gateway for Paper Distill v3 — academic paper search, arXiv capture, and vault bootstrap"
+license = "MIT"
+requires-python = ">=3.10"
+authors = [
+    { name = "Huang" },
+]
+keywords = ["mcp", "paper", "academic", "search", "arxiv", "ai"]
+dependencies = [
+    "fastmcp>=2.0.0",
+    "httpx>=0.27.0",
+    "rapidfuzz>=3.0.0",
+    "python-dateutil>=2.9.0",
+    "beautifulsoup4>=4.12.0",
+    "pyyaml>=6.0",
+]
+
+[project.scripts]
+paper-distill-server = "server.server:main"
+paper-distill-admin = "server.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["server"]

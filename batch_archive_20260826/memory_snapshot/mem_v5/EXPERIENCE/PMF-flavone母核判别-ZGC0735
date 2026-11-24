@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.75, "scope": "待验证：黄酮 flavone 母核判定（[M+H]+ C16H12O6）", "last_used": 1787712287.5491934, "used_count": 20, "layer": "long-term", "created_at": 1787708283.1723492, "field": "mother_core"}
+任务目标: 推断化合物 ZGC0563-204060 的母核大类
+候选方案: -
+度量指标(JSON): {}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: [M+H]+=301.0703（C16H12O6）母核为 flavone（黄酮）。判定证据：m/z 153.018（C7H5O4+，1,3A+ A 环 5,7-二OH 诊断离子）+ m/z 153/149 互补离子对（≈[M+H]+，RDA 裂解）+ DBE 11 与 flavone 母核吻合。无 m/z 151（黄烷醇无酮）排除 flavanol。

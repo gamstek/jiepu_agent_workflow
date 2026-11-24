@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.62, "scope": "待验证（仅标准答案比对）", "last_used": 1787817821.4714556, "used_count": 4, "layer": "long-term", "created_at": 1787817584.7954016, "field": "substituent_position"}
+任务目标: 判定 TCMNPID0000027 的取代基位置
+候选方案: -
+度量指标(JSON): {"evidence_count":4}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: 位置由环碎片独立推导：A 环 1,3A⁺ 153.018（基峰 100%，C7H5O4⁺）为 5,7-二OH 型（chrysin/apigenin/genistein 型），且无 137.024（仅 7-OH 无 5-OH 的 daidzein 型，差 16 u）→ 定 A 环 5,7-二OH。B 环 1,3B⁺ 119.049 + 0,2B⁺ 121.029 = 4'-OH；无 135.044（3',4'-二OH）、无 149.065（4'-OMe）→ 定 B 环 4'-OH。位置由 A 环/B 环碎片质量偏移唯一确定，无歧义。

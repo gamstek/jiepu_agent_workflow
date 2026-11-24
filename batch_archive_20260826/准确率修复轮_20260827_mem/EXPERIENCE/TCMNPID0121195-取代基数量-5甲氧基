@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.72, "scope": "待验证（仅标准答案比对一个证据）", "last_used": 1787818043.5847476, "used_count": 1, "layer": "long-term", "created_at": 1787818043.5847478, "field": "substituent_count"}
+任务目标: 判定五甲氧基黄酮取代基数量
+候选方案: -
+度量指标(JSON): {"evidence_count":2}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: C20H20O7 = flavone 母核 222 + 5×OCH3（5×30=150）→ 222+150=372 精确吻合。−15/−30 系列（CH3· 丢失）数出 ≥3 个甲氧基，分子式确认总数 5 个甲氧基、0 羟基。取代基数量由分子式算术 + 甲基丢失系列双重确认。

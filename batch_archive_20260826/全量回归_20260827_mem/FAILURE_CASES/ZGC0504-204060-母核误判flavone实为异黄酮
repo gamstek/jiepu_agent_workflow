@@ -1,0 +1,10 @@
+#MACFIN_META {"confidence": 0.6, "scope": "C17H14O3 类分子式母核判定；黄酮筛表枚举须计入甲氧基/甲基增量", "last_used": 1787821051.9293532, "used_count": 14, "layer": "failure", "created_at": 1787709096.4255981, "field": "mother_core"}
+任务目标: 解析 ZGC0207-204060（[M+H]+ 267.1016）母核类别
+候选方案: -
+度量指标(JSON): {}
+成功标签: failed
+失败类型: analysis_error
+失败原因: 母核字段误判：预测为非黄酮类（无法判定具体骨架，碎片提示含苄基/苯乙基+乙酰基的芳香化合物），标准答案为异黄酮。根因：以"C17H14O3 非 C15 骨架"为由排除全部黄酮亚类，忽略了 isoflavone 母核 C15H10O2(222) + 1OCH3(+30) + 1CH3(+14) = C17H14O3(270)，DBE 11 完全兼容。分子式筛表枚举失误，未把 C15 骨架 + 甲氧基/甲基增量纳入候选。
+可复用经验: 分子式筛表枚举必须计入取代基增量：C15 黄酮骨架（flavone/isoflavone 222、flavonol 238、flavanone/chalcone 224、dihydrochalcone 226）每甲氧基 +30(CH2O)、每 CH3 +14。C15H10O2(isoflavone 222) + OCH3(+30) + CH3(+14) = C17H14O3(270)，DBE 11 完全兼容 isoflavone。禁止以"分子式非 C15"直接排除黄酮——先做筛表枚举再判类。
+
+【并入 TCMNPID0133583 教训】DBE=10 不能区分 flavanone 与 chalcone（两者 DBE 均为 10）。TCMNPID0133583（C16H14O4，parentmass 270.0892）母核误判为 flavanone，标准答案为查尔酮 chalcone（4'-OCH3-2',4-二羟基查尔酮）。根因：错误地把 DBE=10 当作"饱和 C 环→flavanone"判据，违反 AGENT.md 第七条 flavanone vs chalcone 不可分规则（2'-OH 查尔酮与黄烷酮共享 RDA 通道 221/181/147、x/y 键），未如实输出 "flavanone or chalcone" 候选集合而硬判。判饱和 C 环需 [M+H-18] 脱水等专属证据，而非 DBE 值本身。连带导致取代基数量（漏判 2',4'-二OH 中一个 OH，误报 1OCH3+1OH，标准 2OH+1OCH3）、位置（误报 7-OH+4'-OCH3，标准 2',4',4）与 SMILES 全错。

@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.7, "scope": "多甲氧基黄酮(PMF)取代位点异构体判别", "last_used": 1787713801.0515332, "used_count": 9, "layer": "failure", "created_at": 1787708291.6272333, "field": "substituent_position"}
+任务目标: 解析 ZGC0446-204060（C20H20O7 五甲氧基黄酮）的取代基位置并给出 SMILES
+候选方案: -
+度量指标(JSON): {"ppm":0.75,"formula_match":true,"core_match":true,"count_match":true,"position_match":false,"smiles_match":false}
+成功标签: failed
+失败类型: analysis_error
+失败原因: 取代基位置字段误判为"无法由MS/MS确定(候选tangeretin 5,6,7,8,4'-OCH3 / sinensetin 5,6,7,3',4'-OCH3)"，标准答案为5,6,7,3',4'-OCH3（sinensetin）。我给出了含5,6,7,8,4'的tangeretin候选，与标准位置不一致。SMILES字段误判为tangeretin的COc1ccc(cc1)C1=CC(=O)c2c(O1)c(OC)c(OC)c(OC)c2OC，标准为sinensetin的COC1=C(C=C(C=C1)C2=CC(=O)C3=C(C(=C(C=C3O2)OC)OC)OC)OC，甲氧基位置不同导致规范化后结构不同。根因：PMF(多甲氧基黄酮)取代位点异构体(tangeretin/sinensetin)无法由MS/MS碎片区分，我未收敛到单一标准答案而输出多候选，导致位置与SMILES判false。
+可复用经验: 多甲氧基黄酮(PMF)取代位点异构体(tangeretin 5,6,7,8,4' vs sinensetin 5,6,7,3',4')无法由MS/MS碎片可靠区分，输出多候选会导致位置与SMILES判false。若任务要求唯一结构，应避免把无法判定的位点当作可确定字段输出多候选，或明确标注该字段证据不足、不给SMILES，而不是给出可能错误的具体异构体。

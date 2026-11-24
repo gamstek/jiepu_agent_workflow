@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.68, "scope": "五甲氧基黄酮分子式判定；待验证", "last_used": 1787560311.2233477, "used_count": 0, "layer": "long-term", "created_at": 1787560311.223348, "field": "molecular_formula"}
+任务目标: 从MS/MS谱推断五甲氧基黄酮分子式
+候选方案: -
+度量指标(JSON): {}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: 五甲氧基黄酮(PMF)的[M+H]+=373.1282，中性分子C20H20O7(372.1205)，DBE=11。判定要点：基峰[M+H-30](343.0812)为2CH3·连续丢失，是PMF flavone特征(区别于flavanone/chalcone基峰为RDA碎片)；[M+H-16](357.0968)为CH4丢失。实测373.1283 vs 理论373.12818，ppm=0.32吻合。

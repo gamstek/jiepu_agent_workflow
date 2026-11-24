@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.65, "scope": "待验证：仅标准答案比对一个证据，本质为自推结果，无真人确认；6-/8-位点候选集合", "last_used": 1787818326.2312312, "used_count": 0, "layer": "long-term", "created_at": 1787818326.2312315, "field": "smiles"}
+任务目标: 由 MS/MS 谱图推断化合物 TCMNPID0105921 的 SMILES 结构
+候选方案: -
+度量指标(JSON): {"evidence_count":2}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: SMILES：6-甲基黄酮 `CC1=CC2=C(C=C1)OC(=CC2=O)C3=CC=CC=C3`（与标准答案规范化后相同）；8-甲基黄酮 `CC1=CC=CC2=C1OC(=CC2=O)C3=CC=CC=C3` 为候选。由 A 环甲基化黄酮母核 + A 环 1 个甲基（6-或8-位）+ B 环无取代拼出。因 6-/8- 位点 MS/MS 不可分，SMILES 输出候选集合，标准答案（6-甲基黄酮）在候选内。

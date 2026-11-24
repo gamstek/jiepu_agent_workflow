@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.85, "scope": "待验证（标准答案比对确认 C15H12O6）", "last_used": 1787820801.1687284, "used_count": 4, "layer": "long-term", "created_at": 1787820771.63447, "field": "molecular_formula"}
+任务目标: 由 [M+H]+ 289.0705 推断黄酮苷元分子式
+候选方案: -
+度量指标(JSON): {"ppm":0.57,"dbe":10}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: 母离子 [M+H]+ 289.0705 对应中性分子 C15H12O6（理论 289.07066，ppm 0.57，DBE 10）。enumerate_formulas 确认 C15H12O6 是唯一化学合理的黄酮候选（含 N 候选如 C14H6N7O 化学不合理排除）。DBE=10 指向饱和 C 环（flavanone/flavanonol/flavanol/dihydrochalcone），排除 DBE=11 的不饱和 C 环类（flavone/flavonol/isoflavone）。判别链：分子式筛表枚举 → DBE 判 C 环饱和/不饱和。

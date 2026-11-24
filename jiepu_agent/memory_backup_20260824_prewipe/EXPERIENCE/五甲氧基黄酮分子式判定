@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.68, "scope": "五甲氧基黄酮[M+H]+谱，待验证", "last_used": 1787561999.9527717, "used_count": 0, "layer": "long-term", "created_at": 1787561999.9527721, "field": "molecular_formula"}
+任务目标: 从MS-MS谱图推断五甲氧基黄酮分子式
+候选方案: -
+度量指标(JSON): {}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: 母离子[M+H]+=373.1283对应中性分子372.1210，经enumerate_formulas在CHO元素集下唯一命中C20H20O7(0.26-0.32 ppm，DBE=11)，与PMF筛表SM-3第10行flavone 5OCH3=C20H20O7完全一致。判定分子式时用精确质量枚举+PMF母核筛表双重确认，C20H20O7五甲氧基黄酮分子式可高置信确定。

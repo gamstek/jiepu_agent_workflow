@@ -1,0 +1,2 @@
+#MACFIN_META {"confidence": 0.8, "scope": "待验证（标准答案比对单证据，自推结果）；TCMNPID0105921 C16H12O2 由母离子基峰精确质量+同位素峰型确认", "last_used": 1787825884.8447492, "used_count": 0, "layer": "long-term", "created_at": 1787825884.8447492, "field": "molecular_formula"}
+【化合物 TCMNPID0105921】分子式 C16H12O2，母离子基峰 237.0904 精确匹配 [M+H]+=C16H13O2+，实测偏差约 2.6 ppm，DBE=11（稠环芳香体系）。M+1 同位素约 17%（C16 骨架吻合），M+2 约 1.4%（无 S/Cl/Br）。C16H12O2 可对应黄酮母核 C15H10O2(flavone=222)+1个CH3(+14)。标准答案为 6-甲基黄酮。与 TCMNPID0122612（C21H22O8 六甲氧基 flavone）分子式不同，属不同化合物，独立成卡。

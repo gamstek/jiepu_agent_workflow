@@ -1,0 +1,2 @@
+#MACFIN_META {"confidence": 0.6, "scope": "", "last_used": 1787820293.3806105, "used_count": 1, "layer": "short-term", "created_at": 1787820194.3504446}
+ZGC0671-204060, [M+H]+ 303.0497, 推断 C15H10O7 (DBE=11, 0.76 ppm) = quercetin (3,5,7,3',4'-pentahydroxyflavone)。证据：165.0181 (0,2A⁺ C8H5O4, 3-OH flavonol 专属通道命中)；153.0181 (1,3A⁺ C7H5O4, 5,7-diOH A 环)；135.0439 (1,3B⁺ C8H7O2) + 137.0232 (0,2B⁺ C7H5O3) = 3',4'-diOH B 环；285.0390 [M+H-H2O]⁺；257.0441 [M+H-HCOOH]⁺；229.0493 [M+H-C2H2O3]⁺；201.0544 [M+H-C3H2O4]⁺。SMILES: OC1=C(C(=O)c2c(O)cc(O)cc2O1)c1ccc(O)c(O)c1。候选结论未过确认关，仅记录会话。

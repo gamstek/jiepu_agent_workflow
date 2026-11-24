@@ -1,0 +1,13 @@
+#MACFIN_META {"confidence": 0.7, "scope": "多甲氧基黄酮(PMF)取代位点异构体判别", "last_used": 1787824782.5286148, "used_count": 11, "layer": "failure", "created_at": 1787708291.6272333, "field": "substituent_position"}
+#MACFIN_META {"confidence": 0.7, "scope": "取代基位置未由MS/MS唯一确定时禁止硬判唯一位置，须列候选集合（黄酮醇B环二OH与PMF位点异构体均适用）", "field": "substituent_position", "layer": "failure"}
+任务目标: 取代基位置判别教训（多化合物）——ZGC0446/ZGC0735（PMF 五甲氧基黄酮）与 ZGC0671（C15H10O7 五羟基黄酮醇）
+候选方案: -
+成功标签: failed
+失败类型: analysis_error
+失败原因（分条）:
+[卡1 - ZGC0446/ZGC0735 PMF] 取代基位置误判为"无法由MS/MS确定(候选tangeretin 5,6,7,8,4'-OCH3 / sinensetin 5,6,7,3',4'-OCH3)"，标准答案为5,6,7,3',4'-OCH3（sinensetin）。输出含5,6,7,8,4'的tangeretin候选与标准不一致。根因：PMF取代位点异构体无法由MS/MS碎片可靠区分，输出多候选导致位置与SMILES判false。
+[卡2 - ZGC0671 五羟基黄酮醇] 取代基位置误判：预测B环为3',4'-二OH（quercetin），标准答案为2',4'-二OH（morin，2',4',3,5,7-五羟基黄酮醇）。根因：1,3B⁺ 135.0439（C8H7O2）与0,2B⁺ 137.0232（C7H5O3）只能证明B环存在双羟基取代，无法区分3',4'与2',4'位置异构（碎片分子式与质量完全相同），却据此硬判为3',4'。
+可复用经验（并集）:
+1. 取代基位置未由 MS/MS 唯一确定时，禁止硬判唯一位置、禁止写成唯一确证结论；必须列出所有合理候选位置（如"B环 3',4' 或 2',4'"；PMF 用俗名候选 tangeretin 5,6,7,8,4' / sinensetin 5,6,7,3',4'）。
+2. 黄酮醇 B 环二羟基位置异构（quercetin 3',4' vs morin 2',4'）在正离子 MS/MS 下不可分：1,3B⁺ 135.0439 与 0,2B⁺ 137.0232 只能证明 B 环双羟基取代事实，无法定位，需 NMR 或标准品区分。
+3. 若任务要求唯一结构，应避免把无法判定的位点当作可确定字段输出，或明确标注该字段证据不足，而不是给出可能错误的具体异构体。

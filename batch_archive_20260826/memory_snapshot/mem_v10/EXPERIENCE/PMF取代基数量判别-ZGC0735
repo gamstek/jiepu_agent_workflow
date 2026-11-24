@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.73, "scope": "待验证", "last_used": 1787723396.6035154, "used_count": 16, "layer": "long-term", "created_at": 1787708283.3100054, "field": "substituent_count"}
+任务目标: 解析 ZGC0772-204060 的取代基数量/种类
+候选方案: -
+度量指标(JSON): {}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: 分子式 C19H18O7 相对 C15 黄酮母核多出 C4H8O2，对应 4 个 OCH3 + 1 个 OH（monohydroxy-tetramethoxyflavone），与标准 1×OH+4×OCH3 一致。取代基数量/种类预测正确。

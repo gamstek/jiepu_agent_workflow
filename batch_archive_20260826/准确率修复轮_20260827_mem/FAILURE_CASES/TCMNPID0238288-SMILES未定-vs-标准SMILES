@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.75, "scope": "多甲氧基黄酮 SMILES 生成；取代位置定位", "last_used": 1787818168.693806, "used_count": 0, "layer": "failure", "created_at": 1787818168.693806, "field": "smiles"}
+任务目标: 解析 TCMNPID0238288 的 MS/MS 谱图，生成 SMILES
+候选方案: -
+度量指标(JSON): {}
+成功标签: failed
+失败类型: analysis_error
+失败原因: SMILES 未给出（称取代位置异构体无法确定），标准 SMILES COc1ccc(-c2cc(=O)c3c(O)c(OC)c(O)cc3o2)cc1OC。标准结构为 5,6,7-三取代 A 环（5-OH、7-OCH3、6-OH）+ 3',4'-二甲氧基 B 环的三甲氧基二羟基黄酮。教训：母核与取代基数量正确后，应结合 A/B 环碎片推导取代位置并给出候选 SMILES，而非直接判无法确定。
+可复用经验: 母核与取代基数量确定后，应结合 A/B 环碎片推导取代位置并给出候选 SMILES，而非直接判无法确定；仅当碎片证据不足以区分位点异构体时才输出候选集合。

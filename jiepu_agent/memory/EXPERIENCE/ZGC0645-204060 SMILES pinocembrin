@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.675, "scope": "待验证；标准答案比对一致（pinocembrin），由母核+取代基位置推导", "last_used": 1787825426.710807, "used_count": 0, "layer": "long-term", "created_at": 1787825426.7108073, "field": "smiles"}
+任务目标: 解析化合物 ZGC0645-204060 的 SMILES 结构
+候选方案: -
+度量指标(JSON): {"evidence_count":2}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: 由 flavanone 骨架 + 5,7-二OH(A环) + B 环无取代 拼出 pinocembrin：O=C1C[C@H](c2ccccc2)Oc2cc(O)cc(O)c12。候选集合含 2',4'-dihydroxychalcone（对应 flavanone/chalcone 不可分）。标准答案 pinocembrin，规范化后等价。

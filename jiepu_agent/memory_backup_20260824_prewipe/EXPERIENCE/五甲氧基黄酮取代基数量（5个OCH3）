@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.66, "scope": "C15H10O6 黄酮醇取代基数量判定；[M+H]+ 正离子", "last_used": 1787534308.498608, "used_count": 14, "layer": "long-term", "created_at": 1787304858.975651, "field": "substituent_count"}
+任务目标: 由 C15H10O6 正离子谱推断取代基数量
+候选方案: -
+度量指标(JSON): {"oh_count":4,"rda_ions":"153,133","dehydration":269}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: C15H10O6 黄酮醇含 4 个酚羟基（-OH）取代。判定依据：分子式 6 个 O 中，4 个为酚羟基、1 个为 C4=O 羰基、1 个为 C 环醚氧；A 环 5,7-diOH 由 RDA 离子 153（1,3A⁺，C7H5O4）证实，B 环 4'-OH 由 133（1,3B⁺，C8H5O2）证实，C 环 3-OH 由 [M+H-H2O]⁺=269 脱水证实。取代基数量与种类可由 RDA 离子与脱水丢失链相互印证。

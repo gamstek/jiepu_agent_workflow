@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.66, "scope": "正离子[M+H]+MS/MS,甲氧基黄酮苷元", "last_used": 1787535815.025248, "used_count": 4, "layer": "long-term", "created_at": 1787535381.4940684, "field": "smiles"}
+任务目标: 由骨架+取代基拼出C16H12O6甲氧基黄酮的SMILES
+候选方案: -
+度量指标(JSON): {}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: SMILES为diosmetin(5,7,3'-三羟基-4'-甲氧基黄酮):COc1ccc(cc1O)-c2oc3cc(O)cc(O)c3c(=O)c2,与标准SMILES(COC1=C(C=C(C=C1)C2=CC(=O)C3=C(C=C(C=C3O2)O)O)O)规范化后相同。由黄酮母核+A环5,7-二OH+B环1OH+1OCH3拼出。

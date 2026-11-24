@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.675, "scope": "待验证", "last_used": 1787825709.7516463, "used_count": 0, "layer": "long-term", "created_at": 1787825709.7516465, "field": "molecular_formula"}
+任务目标: 由 parentmass 302.0427 推断 TCMNPID0031357 分子式
+候选方案: -
+度量指标(JSON): {}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: TCMNPID0031357 分子式 C15H10O7：parentmass 302.0427 与 C15H10O7 中性精确质量 302.04265 偏差 0.17 ppm，DBE 11（不饱和 C 环，flavone/flavonol/isoflavone 兼容）。基峰 303.0464=[M+H]+（C15H11O7+）。五OH 黄酮 = 母核 C15H10O2 + 5×O。与 genistein（C15H10O5，多 2 个 O）区分：O 数差即 OH 数差，DBE 同为 11。

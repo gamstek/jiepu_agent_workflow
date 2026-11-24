@@ -1,0 +1,11 @@
+#MACFIN_META {"confidence": 0.85, "scope": "待验证", "last_used": 1787825693.8055131, "used_count": 0, "layer": "long-term", "created_at": 1787825311.955891, "field": "substituent_count"}
+#MACFIN_META {"confidence": 0.85, "scope": "待验证", "last_used": 1787825311.9558907, "used_count": 0, "layer": "long-term", "created_at": 1787825311.955891, "field": "substituent_count"}
+任务目标: 取代基数量判定方法论（含 formononetin ZGC0139 与 TCMNPID0133583 两个不同化合物证据）
+候选方案: -
+度量指标(JSON): {"evidence_count":4}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验:
+【化合物1 - formononetin（ZGC0139-204060）】取代基为 1 个 OH + 1 个 OCH3（共 2 个）。判据：① 甲氧基证据——[M+H-CH3·]+ 254.0572 (9.4%)、[M+H-CH4]+ 253.0494 (9.0%)、[M+H-CH3OH]+ 237.0545 (9.5%) 三峰连续，确认存在 1 个 OCH3；② A 环 OH——137.0234 (2.2%) = 1,3A⁺（C7H5O3，7-OH 型 A 环碎片）确认 1 个酚 OH。C16H12O4 中 4 个 O 分配：1 个 OCH3 + 1 个 OH + 2 个环内 O（异黄酮 C 环 O + 羰基 O）。数量=2 与分子式自洽。
+【化合物2 - TCMNPID0133583（查尔酮，标准 4'-OCH3-2',4-二羟基查尔酮）】取代基数量为 3 个（2 个 OH + 1 个 OCH3）。谱图证据：基峰 137.0234=C7H5O3 含 3 O → A 环 2 个氧取代（查尔酮 2',4-二OH）+ C=O；强峰 161.0599=C10H9O2 含 2 O → B 环 4'-OCH3（B 环 C6H3(OCH3)+C2=C3+C=O）。C16H14O4 的 4 O 预算 = A 环 2 OH + B 环 1 OCH3 + C=O 1 O（查尔酮开链无吡喃环 O，故 4 O 恰好分配）。与 formononetin（1OH+1OCH3，isoflavone）不同：查尔酮开链无环内 O，故同样 C16H14O4 下氧全部分配给取代基与羰基。两化合物取代基数量不同（2 vs 3），为不同化合物，禁止跨化合物套用。

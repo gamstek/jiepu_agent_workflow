@@ -1,0 +1,216 @@
+{
+  "$defs": {
+    "Peak": {
+      "additionalProperties": false,
+      "properties": {
+        "peak_id": {
+          "minLength": 1,
+          "title": "Peak Id",
+          "type": "string"
+        },
+        "mz": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Mz"
+        },
+        "raw_intensity": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Raw Intensity"
+        },
+        "relative_intensity_pct": {
+          "anyOf": [
+            {
+              "maximum": 100.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Relative Intensity Pct"
+        }
+      },
+      "required": [
+        "peak_id",
+        "mz",
+        "raw_intensity",
+        "relative_intensity_pct"
+      ],
+      "title": "Peak",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "spectrum_id": {
+      "minLength": 1,
+      "title": "Spectrum Id",
+      "type": "string"
+    },
+    "peaks": {
+      "items": {
+        "$ref": "#/$defs/Peak"
+      },
+      "minItems": 1,
+      "title": "Peaks",
+      "type": "array"
+    },
+    "precursor_mz": {
+      "anyOf": [
+        {
+          "exclusiveMinimum": 0.0,
+          "type": "number"
+        },
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Precursor Mz"
+    },
+    "declared_adduct": {
+      "anyOf": [
+        {
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Declared Adduct"
+    },
+    "precursor_source": {
+      "default": "unknown",
+      "enum": [
+        "user_declared",
+        "instrument",
+        "unknown"
+      ],
+      "title": "Precursor Source",
+      "type": "string"
+    },
+    "mass_convention": {
+      "default": "ion_mz",
+      "enum": [
+        "ion_mz",
+        "neutral_mass",
+        "unknown"
+      ],
+      "title": "Mass Convention",
+      "type": "string"
+    },
+    "mass_field": {
+      "default": "precursor_mz",
+      "minLength": 1,
+      "title": "Mass Field",
+      "type": "string"
+    },
+    "retention_time": {
+      "anyOf": [
+        {
+          "minimum": 0.0,
+          "type": "number"
+        },
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Retention Time"
+    },
+    "retention_time_unit": {
+      "default": "unknown",
+      "enum": [
+        "seconds",
+        "minutes",
+        "unknown"
+      ],
+      "title": "Retention Time Unit",
+      "type": "string"
+    },
+    "collision_energies_ev": {
+      "default": [],
+      "items": {
+        "anyOf": [
+          {
+            "minimum": 0.0,
+            "type": "number"
+          },
+          {
+            "type": "string"
+          }
+        ]
+      },
+      "title": "Collision Energies Ev",
+      "type": "array"
+    },
+    "collision_energy_description": {
+      "anyOf": [
+        {
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Collision Energy Description"
+    },
+    "instrument": {
+      "anyOf": [
+        {
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Instrument"
+    },
+    "raw_text": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Raw Text"
+    }
+  },
+  "required": [
+    "spectrum_id",
+    "peaks"
+  ],
+  "title": "SpectrumInput",
+  "type": "object"
+}

@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.7, "scope": "待验证；PMF 多甲氧基黄酮分子式推断", "last_used": 1787709454.5058875, "used_count": 15, "layer": "long-term", "created_at": 1787708283.4227514, "field": "molecular_formula"}
+任务目标: 由 [M+H]+ 389.1224 推断 ZGC0735-204060 分子式
+候选方案: -
+度量指标(JSON): {}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: [M+H]+ 389.1224 → 中性分子 388.1151 Da，枚举得 C20H20O8（exact mass 388.11582，1.78 ppm，DBE 11.0），无 N 符合氮规则，无卤素同位素证据。该分子式落在 PMF 筛表 SM-3 的 5OCH3+1OH flavone（[M+H]+ 389）档位。经标准答案比对确认正确。

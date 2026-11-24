@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.66, "scope": "待验证", "last_used": 1787543156.5548773, "used_count": 0, "layer": "long-term", "created_at": 1787543156.5548773, "field": "smiles"}
+任务目标: 由 [M+H]+ 285.0756 推断完整 SMILES
+候选方案: -
+度量指标(JSON): {"precursor_mz":285.0756}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: 标准 SMILES：COC1=C(C=C(C=C1)C2=COC3=C(C2=O)C=CC(=C3)O)O（7,3'-二羟基-4'-甲氧基异黄酮）。由异黄酮母核+7-OH(A环)+3'-OH+4'-OCH3(B环)拼合。SMILES 正确性依赖母核与取代基位置字段均正确，任一项错误则 SMILES 不等价。

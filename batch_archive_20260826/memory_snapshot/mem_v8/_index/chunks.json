@@ -1,0 +1,57 @@
+[
+ {
+  "category": "CONVERSATION",
+  "title": "ZGC0367-204060 解析过程记录",
+  "content": "#MACFIN_META {\"confidence\": 0.7, \"scope\": \"\", \"last_used\": 1787713801.0521955, \"used_count\": 1, \"layer\": \"short-term\", \"created_at\": 1787709188.0442603}\n化合物 ZGC0367-204060，[M+H]+ 285.0757，推断分子式 C16H12O5（0.53 ppm，DBE=11）。母核 flavone（黄酮），单甲氧基二羟基。关键碎片：270.0522（-CH3 甲氧基）、253.0495（-CH3OH）、225.0546（-CH3OH-CO）、137.0234（C7H5O3+，A 环单羟基 rC1,4^A）、134.0363（C8H6O2+，B 环 rC1,4^B）。A 环单 OH，B 环 OH+OCH3。位置未由 MS/MS 唯一确定：候选 7,4'-dihydroxy-3'-methoxyflavone 与 7,3'-dihydroxy-4'-methoxyflavone（MS/MS 不可分）。本卡仅确证母核 flavone 与取代基构成（单 OMe+双 OH）；位置为候选参考，禁止作为确证结论被其他化合物继承。"
+ },
+ {
+  "category": "CONVERSATION",
+  "title": "ZGC0446-204060 解析：五甲氧基黄酮 C20H20O7",
+  "content": "#MACFIN_META {\"confidence\": 0.75, \"scope\": \"\", \"last_used\": 1787716754.5565517, \"used_count\": 5, \"layer\": \"short-term\", \"created_at\": 1787710549.2107382, \"field\": \"mother_core\"}\nMS/MS 谱图 ZGC0446-204060（[M+H]+ 373.1279）解析：分子式 C20H20O7（ppm 0.75，DBE 11），母核为五甲氧基黄酮（pentamethoxyflavone，5×OCH3，flavone 型）。判据：基峰 343.0810=[M+H−2CH3·]（−30.047，C18H15O7+），甲基丢失系列 [M+H−15/16/30/44/58/61/62] 全部命中 PMF flavone FD-1/FD-2 清单；SM-3 筛表 5OCH3 flavone=C20H20O7=[M+H]+373 精确匹配；无 221/181 RDA 基峰 → 排除 flavanone/chalcone（flavone 型）。取代位置未由 MS/MS 唯一确定（PMF IL-1）：候选异构体 tangeretin(5,6,7,8,4'-OCH3) 与 sinensetin(5,6,7,3',4'-OCH3)，MS/MS 不可分。本卡仅确证分子式与母核（5×OCH3 flavone）；位置为候选参考，禁止作为确证结论被其他化合物继承（同分异构体 [M+H]+ 相同，不得据此判定为同一化合物）。"
+ },
+ {
+  "category": "CONVERSATION",
+  "title": "ZGC0735-204060 解析：monohydroxy-pentamethoxyflavone",
+  "content": "#MACFIN_META {\"confidence\": 0.75, \"scope\": \"\", \"last_used\": 1787713801.0519423, \"used_count\": 4, \"layer\": \"short-term\", \"created_at\": 1787708255.7665772}\n化合物 ZGC0735-204060，[M+H]+ 389.1224。解析结论：分子式 C20H20O8（ppm 1.78，DBE 11），母核为 PMF flavone（多甲氧基黄酮 flavone 亚类），取代基为 5 OCH3 + 1 OH（monohydroxy-pentamethoxyflavone）。关键证据：基峰 359.0754=[M+H-30]+(2CH3·丢失)，与 PMF skill 标准品 13（389.1237→359.0778）完全吻合；丢失清单命中 15/16/30/45/48/58/61；无 RDA 碎片(221/211/181)排除 flavanone/chalcone。取代位置未由 MS/MS 唯一确定（IL-1 纪律）：本卡仅确证分子式 C20H20O8 与母核（5 OCH3+1 OH 的 flavone）；位置为候选参考，禁止作为确证结论被其他化合物继承（同分异构体 [M+H]+ 相同，不得据此判定为同一化合物）。"
+ },
+ {
+  "category": "EXPERIENCE",
+  "title": "PMF-SMILES判定-ZGC0735",
+  "content": "#MACFIN_META {\"confidence\": 0.65, \"scope\": \"PMF 结构生成；待验证\", \"last_used\": 1787709099.7946854, \"used_count\": 4, \"layer\": \"long-term\", \"created_at\": 1787708295.9873912, \"field\": \"smiles\"}\n任务目标: 解析 ZGC0772-204060 的 SMILES 结构\n候选方案: -\n度量指标(JSON): {}\n成功标签: success\n失败类型: -\n失败原因: -\n可复用经验: SMILES 规范化后为 COc1ccc(-c2oc3c(O)c(OC)c(OC)c(OC)c3c(=O)c2OC)cc1（5-OH-6,7,8,4'-tetramethoxyflavone），与标准一致。由 C19H18O7 + flavone 母核 + 4OCH3+1OH 取代基组合可拼出该结构。"
+ },
+ {
+  "category": "EXPERIENCE",
+  "title": "PMF-flavone母核判别-ZGC0735",
+  "content": "#MACFIN_META {\"confidence\": 0.75, \"scope\": \"五甲氧基黄酮母核类别判定\", \"last_used\": 1787716751.4807134, \"used_count\": 11, \"layer\": \"long-term\", \"created_at\": 1787708283.1723492, \"field\": \"mother_core\"}\n任务目标: 由 MS/MS 碎片推断 ZGC0388-204060 的母核类别\n候选方案: -\n度量指标(JSON): {}\n成功标签: success\n失败类型: -\n失败原因: -\n可复用经验: 基峰 343.0812 = [M+H-2CH3]⁺（C18H15O7+，1.7 ppm）为甲基丢失系列主导，且无 RDA 碎片（221/181/211 极弱）→ 甲基丢失优先路径 → flavone（FR-4 互斥判据：RDA 优先是 flavanone/chalcone）。排除 flavanone/chalcone（5OCH3 应为 C20H22O7，[M+H]+ 375 与实测 373 不符）。flavonol 专属 0,2A⁺ 165.0187 缺失（实测 165.0547 = C9H9O3+ 差 36 mDa）→ 无 3-OH，排除 flavonol。无糖基丢失系列排除糖苷。"
+ },
+ {
+  "category": "EXPERIENCE",
+  "title": "PMF分子式判定-ZGC0735",
+  "content": "#MACFIN_META {\"confidence\": 0.7, \"scope\": \"五甲氧基黄酮分子式判定\", \"last_used\": 1787716752.2526338, \"used_count\": 15, \"layer\": \"long-term\", \"created_at\": 1787708283.4227514, \"field\": \"molecular_formula\"}\n任务目标: 由 [M+H]+ 373.1283 推断 ZGC0388-204060 的分子式\n候选方案: -\n度量指标(JSON): {}\n成功标签: success\n失败类型: -\n失败原因: -\n可复用经验: [M+H]+ 373.1283 对应中性分子 372.1209 Da，C/H/O 限定枚举唯一候选 C20H20O7（0.26 ppm，DBE 11）。无 N，标称质量偶数符合氮规则。DBE 11 与 flavone 母核（C15H10O2，DBE 11）吻合，5 个甲氧基不增不饱和度。查 PMF 筛表 [M+H]+ 373 唯一对应 5OCH3 flavone。"
+ },
+ {
+  "category": "EXPERIENCE",
+  "title": "PMF取代基位置判定-ZGC0735",
+  "content": "#MACFIN_META {\"confidence\": 0.6, \"scope\": \"五甲氧基黄酮位点异构体位置判别；待验证\", \"last_used\": 1787709099.7950885, \"used_count\": 6, \"layer\": \"long-term\", \"created_at\": 1787708295.8326437, \"field\": \"substituent_position\"}\n任务目标: 由 MS/MS 推断 ZGC0388-204060 的取代基位置\n候选方案: -\n度量指标(JSON): {}\n成功标签: success\n失败类型: -\n失败原因: -\n可复用经验: MS/MS 层面五甲氧基黄酮位点异构体不可分：候选 tangeretin(5,6,7,8,4') 与 sinensetin(5,7,8,3',4') 谱图相同。A 环碎片 153.0183（C7H5O4+）与 165.0547（C9H9O3+，含甲氧基）仅能证明 A 环 3 个含氧取代（5,6,7 或 5,7,8），B 环 2 个甲氧基（3',4' 或 4'），无法定位到单一结构。必须如实输出候选集合并标注不可分原因，禁止依赖 InChI Key 锁定单一结论。"
+ },
+ {
+  "category": "EXPERIENCE",
+  "title": "PMF取代基数量判别-ZGC0735",
+  "content": "#MACFIN_META {\"confidence\": 0.7, \"scope\": \"五甲氧基黄酮取代基数量判定\", \"last_used\": 1787716753.0237107, \"used_count\": 15, \"layer\": \"long-term\", \"created_at\": 1787708283.3100054, \"field\": \"substituent_count\"}\n任务目标: 由分子式 C20H20O7 推断 ZGC0388-204060 的取代基数量与种类\n候选方案: -\n度量指标(JSON): {}\n成功标签: success\n失败类型: -\n失败原因: -\n可复用经验: 分子式 C20H20O7 相对 flavone 母核 C15H10O2 增 5×OCH3（每 OCH3 增 +CH2O 即 +30 Da），唯一确定 5 个甲氧基、0 个羟基。甲基丢失系列 [M+H-15/16/30/45/46/58/74]⁺ 完整命中 FD-1/FD-2 清单，佐证 5 个甲氧基存在。"
+ },
+ {
+  "category": "FAILURE_CASES",
+  "title": "PMF取代基位置误判为无法确定-ZGC0735",
+  "content": "#MACFIN_META {\"confidence\": 0.7, \"scope\": \"五甲氧基黄酮位点异构体判别\", \"last_used\": 1787716753.7879739, \"used_count\": 14, \"layer\": \"failure\", \"created_at\": 1787708291.6272333, \"field\": \"substituent_position\"}\n任务目标: 解析 ZGC0388-204060 的 MS/MS 谱，推断五甲氧基黄酮的取代基位置与 SMILES\n候选方案: -\n度量指标(JSON): {}\n成功标签: failed\n失败类型: analysis_error\n失败原因: 取代基位置字段误判：预测为 5,6,7,8,4'（tangeretin），标准答案为 5,7,8,3',4'（sinensetin）。SMILES 字段随之误判为 tangeretin 结构。根因：上一轮错误地依赖了输入数据中提供的 InChI Key（UYCWETIUOAGWIL）作为独立判据，判定为 tangeretin，而该 InChI Key 实际对应 sinensetin 位点异构体——MS/MS 层面 tangeretin(5,6,7,8,4') 与 sinensetin(5,7,8,3',4') 完全不可分，不应将 InChI Key 当作可覆盖 MS/MS 局限的独立判据，更不应据此锁定单一位置结论。\n可复用经验: 五甲氧基黄酮的取代基位置在纯 MS/MS 层面不可分（tangeretin 5,6,7,8,4' 与 sinensetin 5,7,8,3',4' 谱图相同），必须如实输出候选集合并标注不可分，禁止依赖输入中的 InChI Key 锁定单一结构——InChI Key 可能指向任一异构体，不能作为覆盖 MS/MS 局限的独立判据。"
+ },
+ {
+  "category": "FAILURE_CASES",
+  "title": "ZGC0367-204060-SMILES结构与标准不一致",
+  "content": "#MACFIN_META {\"confidence\": 0.75, \"scope\": \"C16H12O5 黄酮类 SMILES 结构生成\", \"last_used\": 1787709220.035163, \"used_count\": 0, \"layer\": \"failure\", \"created_at\": 1787709220.0351632, \"field\": \"smiles\"}\n任务目标: 由 MS/MS 谱生成 C16H12O5 候选 SMILES\n候选方案: -\n度量指标(JSON): {}\n成功标签: failed\n失败类型: analysis_error\n失败原因: SMILES 字段误判：预测=COc1cc(O)ccc1-c1oc2cc(O)ccc2cc1=O（flavone 骨架），标准=COC1=C(C=C(C=C1)C2=COC3=C(C2=O)C=CC(=C3)O)O（isoflavone 骨架，7-OH/3'-OH/4'-OCH3）。误判原因：SMILES 基于错误的 flavone 母核与未确定的取代基位置构建，骨架与取代位点均错，且无法规范化。\n可复用经验: SMILES 生成必须以正确的母核判别为前提：isoflavone 的 C 环是 2,3-不饱和-4-酮（C2 连 B 环、C3 为 sp2 且无 O），与 flavone（C2 连 B 环、C3 有 O）骨架不同。母核或取代基位置未唯一确定时，SMILES 应如实标注无法确定，不可基于错误骨架拼装。"
+ },
+ {
+  "category": "FAILURE_CASES",
+  "title": "ZGC0504-204060-母核误判flavone实为异黄酮",
+  "content": "#MACFIN_META {\"confidence\": 0.78, \"scope\": \"黄酮苷元母核判别（C15H10O5，正离子 [M+H]+）\", \"last_used\": 1787713801.0520768, \"used_count\": 6, \"layer\": \"failure\", \"created_at\": 1787709096.4255981, \"field\": \"mother_core\"}\n任务目标: 解析 ZGC0079-204060 MS/MS 谱（母离子 271.0599 [M+H]+），推断母核、取代基位置与 SMILES\n候选方案: -\n度量指标(JSON): {}\n成功标签: failed\n失败类型: analysis_error\n失败原因: 母核字段误判：预测为 isoflavone(genistein)，标准答案为黄酮醇(flavonol)。依据 m/z 215.0702=[M-2CO+H]+ 判定为异黄酮专属，但该碎片在正离子谱中并非异黄酮绝对专属，黄酮醇（如 galangin/kaempferol 类，C15H10O5）同样可经 2CO 丢失产生；同时未充分权衡 m/z 153.0182(1,3A+) 与 165.0183 的 A 环裂解证据对黄酮醇的兼容性，且忽略了 3-OH 黄酮醇可能的 3,5,7-三羟基取代（galangin）与 5,7,4'-三羟基（genistein）在 C15H10O5 下的歧义。取代基位置误判：预测 5,7,4'-trihydroxy，标准为 OH:3,5,7（galangin，A 环 5,7-二OH + C 环 3-OH，B 环无取代）。SMILES 误判：预测 genistein 结构，标准为 galangin（B 环无羟基）。分子式 C15H10O5 与取代基数量 3 正确。\n可复用经验: C15H10O5 黄酮苷元中，m/z 215.0702=[M-2CO+H]+ 不能单独作为异黄酮专属判别依据，黄酮醇（galangin 3,5,7-三OH）也经 2CO 丢失产生；判别母核须同时核对 1,3A+ 与 B 环碎片：黄酮醇 3-OH（galangin）B 环无取代时 m/z 119/105 类 B 环含氧碎片应弱，而异黄酮 4'-OH（genistein）B 环碎片应强。C15H10O5 下 genistein(5,7,4') 与 galangin(3,5,7) 为关键歧义对，须用 B 环含氧碎片强度判别。"
+ }
+]

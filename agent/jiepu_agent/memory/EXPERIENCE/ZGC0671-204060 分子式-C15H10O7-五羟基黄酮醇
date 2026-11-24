@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.71, "scope": "待验证；ZGC0671 C15H10O7 母离子 303.0497 分子式判定", "last_used": 1787824751.7314947, "used_count": 0, "layer": "long-term", "created_at": 1787824751.731495, "field": "molecular_formula"}
+任务目标: 推断 ZGC0671-204060 的分子式
+候选方案: -
+度量指标(JSON): {}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: [M+H]+ 303.0497 对应中性分子式 C15H10O7（理论 303.0499，0.76 ppm，DBE=11）。分子式枚举唯一合理候选，无含 N 证据，DBE=11 与黄酮醇骨架（3 环 + 2 C=O + 1 C=C + 苯环）匹配。C15H10O7 即五羟基黄酮醇（quercetin/morin 等）。

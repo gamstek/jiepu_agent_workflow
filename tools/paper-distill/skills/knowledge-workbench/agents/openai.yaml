@@ -1,0 +1,4 @@
+interface:
+  display_name: "Knowledge Workbench"
+  short_description: "Read with QMD CLI and maintain the research wiki"
+  default_prompt: "Use $knowledge-workbench to read with QMD CLI, synthesize evidence, and maintain my Paper Distill wiki."

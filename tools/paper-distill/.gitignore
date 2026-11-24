@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+dist/
+build/
+.env
+.DS_Store
+uv.lock
+settings.json
+.worktrees/
+
+# Paper Distill persistent state (SQLite DB — use export_db_state for backups)
+Paper Distill/.state/

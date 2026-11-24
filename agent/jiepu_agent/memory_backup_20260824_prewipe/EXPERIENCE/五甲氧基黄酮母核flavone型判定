@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.68, "scope": "多甲氧基黄酮母核（flavone vs flavanone/chalcone）判定", "last_used": 1787535408.2790678, "used_count": 14, "layer": "long-term", "created_at": 1787304757.8627663, "field": "mother_core"}
+任务目标: 判定 ZGC0446-204060 的母核类型
+候选方案: -
+度量指标(JSON): {"dbe":11,"base_peak_loss":30}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: 母核为 flavone 型多甲氧基黄酮。判据：①基峰系列 [M+H-30]（m/z 343，50%）由甲氧基 CH3· 自由基丢失主导，符合 PMF flavone 特征；②无 RDA 主导碎片（无 m/z 221/181 基峰），排除 flavanone/chalcone（二者共享 221/181 RDA 基峰）；③DBE=11 与 flavone 母核一致；④低质量 RDA 碎片（153/151/137/121）作为次要路径存在。

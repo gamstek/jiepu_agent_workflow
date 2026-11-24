@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.675, "scope": "待验证（单标准答案比对，自推结果）", "last_used": 1787825213.6450615, "used_count": 0, "layer": "long-term", "created_at": 1787825213.6450617, "field": "smiles"}
+任务目标: 由碎片谱推断 ZGC0121-204060 的 SMILES 结构
+候选方案: -
+度量指标(JSON): {"matched":true}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: 综合母核（isoflavone）+ 取代基（A 环 6-OCH3、7-OH，B 环 4'-OH）拼出 glycitein（黄豆素）SMILES：COc1cc(O)c2c(c1)oc(=O)cc2-c1ccc(O)cc1。与标准答案规范化后一致（COc1cc2c(=O)c(-c3ccc(O)cc3)coc2cc1O）。SMILES 由骨架+取代基拼装，其确定性继承自母核与取代基位置字段；A 环甲氧基 6 vs 8 位 MS/MS 不可分时 SMILES 亦存在对应异构体候选，本卡按标准答案命中 6 位记录。

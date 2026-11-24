@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.68, "scope": "待验证；多甲氧基黄酮母核判定", "last_used": 1787562132.147292, "used_count": 0, "layer": "long-term", "created_at": 1787562132.1472921, "field": "mother_core"}
+任务目标: 由 MS/MS 碎片判定多甲氧基黄酮母核 flavone
+候选方案: -
+度量指标(JSON): {}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: [M+H]+ 389 且基峰为 [M+H-30]=359.0754（52%）的多甲氧基黄酮，其基峰属甲基自由基丢失系列而非 RDA 碎片（221/211/181 缺失），且 -15/-30/-45 完整系列（374.0990/359.0754/344.0521）齐全 → 明确指向 flavone 母核（monohydroxy-pentamethoxyflavone），排除 flavanone/chalcone（后两者 RDA 优先、基峰为 221/181）。判定母核以基峰丢失系列类型 + RDA 基峰有无为互斥判据。

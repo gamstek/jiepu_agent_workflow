@@ -1,0 +1,621 @@
+{
+  "$defs": {
+    "CandidateAssessment": {
+      "additionalProperties": false,
+      "properties": {
+        "target_id": {
+          "minLength": 1,
+          "title": "Target Id",
+          "type": "string"
+        },
+        "target_kind": {
+          "enum": [
+            "formula",
+            "scaffold",
+            "modification",
+            "structure"
+          ],
+          "title": "Target Kind",
+          "type": "string"
+        },
+        "confidence_level": {
+          "enum": [
+            "strong",
+            "medium",
+            "weak",
+            "insufficient"
+          ],
+          "title": "Confidence Level",
+          "type": "string"
+        },
+        "model_self_rating_pct": {
+          "anyOf": [
+            {
+              "maximum": 100.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Model Self Rating Pct"
+        },
+        "supports": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/EvidenceStatement"
+          },
+          "maxItems": 4,
+          "title": "Supports",
+          "type": "array"
+        },
+        "cautions": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/EvidenceStatement"
+          },
+          "maxItems": 4,
+          "title": "Cautions",
+          "type": "array"
+        },
+        "uncertainty": {
+          "maxLength": 800,
+          "minLength": 1,
+          "title": "Uncertainty",
+          "type": "string"
+        },
+        "confidence_source": {
+          "const": "model_self_assessment",
+          "default": "model_self_assessment",
+          "title": "Confidence Source",
+          "type": "string"
+        },
+        "calibrated": {
+          "const": false,
+          "default": false,
+          "title": "Calibrated",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "target_id",
+        "target_kind",
+        "confidence_level",
+        "uncertainty"
+      ],
+      "title": "CandidateAssessment",
+      "type": "object"
+    },
+    "ElementDelta": {
+      "additionalProperties": false,
+      "properties": {
+        "element": {
+          "pattern": "^[A-Z][a-z]?$",
+          "title": "Element",
+          "type": "string"
+        },
+        "count": {
+          "title": "Count",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "element",
+        "count"
+      ],
+      "title": "ElementDelta",
+      "type": "object"
+    },
+    "EvidenceStatement": {
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "maxLength": 1200,
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        },
+        "evidence_refs": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Evidence Refs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "text",
+        "evidence_refs"
+      ],
+      "title": "EvidenceStatement",
+      "type": "object"
+    },
+    "FormulaProposal": {
+      "additionalProperties": false,
+      "properties": {
+        "formula": {
+          "minLength": 1,
+          "title": "Formula",
+          "type": "string"
+        },
+        "precursor_hypothesis_id": {
+          "minLength": 1,
+          "title": "Precursor Hypothesis Id",
+          "type": "string"
+        },
+        "reason": {
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        },
+        "support_peak_ids": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 8,
+          "minItems": 2,
+          "title": "Support Peak Ids",
+          "type": "array"
+        },
+        "evidence_refs": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Evidence Refs",
+          "type": "array"
+        },
+        "rule_refs": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Rule Refs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "formula",
+        "precursor_hypothesis_id",
+        "reason",
+        "support_peak_ids",
+        "evidence_refs",
+        "rule_refs"
+      ],
+      "title": "FormulaProposal",
+      "type": "object"
+    },
+    "Modification": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "count": {
+          "minimum": 1,
+          "title": "Count",
+          "type": "integer"
+        },
+        "element_deltas": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/ElementDelta"
+          },
+          "title": "Element Deltas",
+          "type": "array"
+        },
+        "position_candidates": {
+          "default": [],
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Position Candidates",
+          "type": "array"
+        },
+        "evidence_refs": {
+          "default": [],
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Evidence Refs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "name",
+        "count"
+      ],
+      "title": "Modification",
+      "type": "object"
+    },
+    "ModificationPosition": {
+      "additionalProperties": false,
+      "properties": {
+        "modification_name": {
+          "minLength": 1,
+          "title": "Modification Name",
+          "type": "string"
+        },
+        "position_candidates": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Position Candidates",
+          "type": "array"
+        },
+        "evidence_refs": {
+          "default": [],
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Evidence Refs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "modification_name",
+        "position_candidates"
+      ],
+      "title": "ModificationPosition",
+      "type": "object"
+    },
+    "ModificationProposal": {
+      "additionalProperties": false,
+      "properties": {
+        "candidate_id": {
+          "minLength": 1,
+          "title": "Candidate Id",
+          "type": "string"
+        },
+        "scaffold_candidate_id": {
+          "minLength": 1,
+          "title": "Scaffold Candidate Id",
+          "type": "string"
+        },
+        "composition_option_id": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Composition Option Id"
+        },
+        "core_formula": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Core Formula"
+        },
+        "core_smiles": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Core Smiles"
+        },
+        "modifications": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Modification"
+          },
+          "title": "Modifications",
+          "type": "array"
+        },
+        "position_hypotheses": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/ModificationPosition"
+          },
+          "title": "Position Hypotheses",
+          "type": "array"
+        },
+        "evidence_refs": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Evidence Refs",
+          "type": "array"
+        },
+        "peak_assignments": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/PeakAssignment"
+          },
+          "title": "Peak Assignments",
+          "type": "array"
+        },
+        "analysis": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CandidateAssessment"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "candidate_id",
+        "scaffold_candidate_id",
+        "evidence_refs"
+      ],
+      "title": "ModificationProposal",
+      "type": "object"
+    },
+    "PeakAssignment": {
+      "additionalProperties": false,
+      "description": "A proposed interpretation, never an observed mechanism.",
+      "properties": {
+        "peak_id": {
+          "minLength": 1,
+          "title": "Peak Id",
+          "type": "string"
+        },
+        "fragment_candidate_id": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "碎片式候选ID，如ff17；必须属于当前分子式和当前峰",
+          "title": "Fragment Candidate Id"
+        },
+        "path_id": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "连续丢失路径ID，形如path-...；没有对应路径则省略",
+          "title": "Path Id"
+        },
+        "loss_candidate_id": {
+          "anyOf": [
+            {
+              "pattern": "^floss-[0-9a-f]{12}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "补充丢失组成候选的candidate_id，必须以floss-开头；这里不能填loss3等观测ID",
+          "title": "Loss Candidate Id"
+        },
+        "loss_observation_id": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "事实卡质量差观测ID，例如loss3；与floss-组成候选、path-路径ID区分",
+          "title": "Loss Observation Id"
+        },
+        "region": {
+          "default": "unknown",
+          "enum": [
+            "core",
+            "A_ring",
+            "B_ring",
+            "modification",
+            "unknown"
+          ],
+          "title": "Region",
+          "type": "string"
+        },
+        "channel": {
+          "minLength": 1,
+          "title": "Channel",
+          "type": "string"
+        },
+        "explanation_basis": {
+          "default": "rule_hypothesis",
+          "description": "composition_relation表示已核对的前体到碎片或碎片间元素差量，须提供floss候选及目标碎片ID、region=unknown；前体仅支持声明[M+H]+/[M-H]-，不确认机制、环来源或位点",
+          "enum": [
+            "rule_hypothesis",
+            "composition_relation"
+          ],
+          "title": "Explanation Basis",
+          "type": "string"
+        },
+        "rule_refs": {
+          "default": [],
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Rule Refs",
+          "type": "array"
+        },
+        "rule_claims": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/RuleClaim"
+          },
+          "title": "Rule Claims",
+          "type": "array"
+        },
+        "evidence_refs": {
+          "default": [],
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Evidence Refs",
+          "type": "array"
+        },
+        "confidence_level": {
+          "anyOf": [
+            {
+              "enum": [
+                "strong",
+                "medium",
+                "weak"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confidence Level"
+        }
+      },
+      "required": [
+        "peak_id",
+        "channel"
+      ],
+      "title": "PeakAssignment",
+      "type": "object"
+    },
+    "RuleClaim": {
+      "additionalProperties": false,
+      "properties": {
+        "rule_ref": {
+          "minLength": 1,
+          "title": "Rule Ref",
+          "type": "string"
+        },
+        "rule_key": {
+          "minLength": 1,
+          "title": "Rule Key",
+          "type": "string"
+        }
+      },
+      "required": [
+        "rule_ref",
+        "rule_key"
+      ],
+      "title": "RuleClaim",
+      "type": "object"
+    },
+    "UnresolvedQuestion": {
+      "additionalProperties": false,
+      "properties": {
+        "question": {
+          "minLength": 1,
+          "title": "Question",
+          "type": "string"
+        },
+        "missing_evidence": {
+          "default": [],
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Missing Evidence",
+          "type": "array"
+        }
+      },
+      "required": [
+        "question"
+      ],
+      "title": "UnresolvedQuestion",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "formula_proposals": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/FormulaProposal"
+      },
+      "maxItems": 3,
+      "title": "Formula Proposals",
+      "type": "array"
+    },
+    "candidates": {
+      "items": {
+        "$ref": "#/$defs/ModificationProposal"
+      },
+      "maxItems": 5,
+      "title": "Candidates",
+      "type": "array"
+    },
+    "unresolved": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/UnresolvedQuestion"
+      },
+      "title": "Unresolved",
+      "type": "array"
+    },
+    "requested_rule_topics": {
+      "default": [],
+      "items": {
+        "enum": [
+          "pmf_fragmentation",
+          "glycoside_fragmentation",
+          "galloyl_composition",
+          "basic_fragmentation",
+          "scaffold_comparison",
+          "position_limits"
+        ],
+        "type": "string"
+      },
+      "title": "Requested Rule Topics",
+      "type": "array"
+    }
+  },
+  "required": [
+    "candidates"
+  ],
+  "title": "ModificationChoice",
+  "type": "object"
+}

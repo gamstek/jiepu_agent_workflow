@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.69, "scope": "待验证", "last_used": 1787306497.8349335, "used_count": 4, "layer": "long-term", "created_at": 1787305473.344634, "field": "mother_core"}
+任务目标: 由MS/MS碎片推断多甲氧基黄酮母核类别
+候选方案: -
+度量指标(JSON): {}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: 基峰343.0812=[M+H-30]+(丢失2CH3·)是PMF flavone的主导碎裂路径，区别于flavanone/chalcone的RDA优先。完整连续丢失系列-30/-58/-74/-88/-102/-120(C2H6、C3H6O、C4H10O、C4H8O2、C5H10O2、C5H12O3)是多甲氧基flavone特征指纹。A环RDA碎片153.0183(C7H5O4)支持flavone稠环骨架。DBE=11符合flavone。

@@ -1,0 +1,10 @@
+#MACFIN_META {"confidence": 0.66, "scope": "待验证：仅标准答案比对一个证据；适用于多甲氧基黄酮正离子谱，母核筛表+甲基丢失系列判别链可复用", "last_used": 1787826160.965552, "used_count": 1, "layer": "long-term", "created_at": 1787825980.1172202, "field": "mother_core"}
+#MACFIN_META {"confidence": 0.72, "scope": "待验证：仅标准答案比对一个证据；适用于多甲氧基黄酮正离子谱，母核筛表+甲基丢失系列判别链可复用", "last_used": 1787825980.11722, "used_count": 0, "layer": "long-term", "created_at": 1787825980.1172202, "field": "mother_core"}
+任务目标: 由 MS/MS 谱图推断多甲氧基黄酮的母核类别（含 TCMNPID0121195 与 TCMNPID0238288 两个独立化合物）
+候选方案: -
+度量指标(JSON): {"evidence_count":4,"base_mass":222,"methoxy_count":5}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: 【化合物 TCMNPID0121195】母核判定走分子式筛表 + C 环状态判别 + 判别性离子三重链：①分子式筛表——C20H20O7 [M+H]+ 373 精确落在 5OCH3 flavone 行（flavone 母核 222 + 5×30 = 372）；flavanone/chalcone 对应 C20H22O7 [M+H]+ 375，被排除。②C 环状态判别（FR-4 互斥路径）——基峰 343.0814=[M+H−2CH3·]、358.1049=[M+H−CH3·]、328.0579=[M+H−3CH3·] 构成完整 -15/-30/-45 甲基丢失系列；且无 RDA 碎片（无 221/181/211.0608）→ 排除 flavanone/chalcone，指向不饱和 C 环 flavone。③甲基丢失系列为基峰且无 RDA → flavone 型 PMF。结论：flavone 型多甲氧基黄酮（PMF flavone）。
+【化合物 TCMNPID0238288，独立判定】母核判定前先甄别真正的 [M+H]+：本谱基峰 330.074 = C17H13O7 的 [M+H]+（精确 329.0661，偏差 1.81 ppm），而 parentmass 344.0827 不匹配任何合理 C17/C18 黄酮 [M+H]+（碎片 365/377 高于它，证明其为加合/杂质离子），必须改用基峰作为母离子。判别链：互补离子对 162.068(C10H10O2)+168.006(C7H4O5)=330.074 证明 C17 骨架；无脱水峰→不饱和 C 环；无 isoflavone 专属 2CO 链(199/215/229)；无 flavonol 专属 0,2A⁺ 165.0187→排除 flavonol(无 3-OH)；无 RDA 1,3A⁺ 通道+甲氧基丢失系列(−15/−30)→flavone 型多甲氧基黄酮 PMF。结论：flavone（多甲氧基黄酮 PMF 型）。两化合物为不同化合物，仅方法论可复用，禁止跨化合物继承具体结构。

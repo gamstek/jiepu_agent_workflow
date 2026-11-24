@@ -1,0 +1,62 @@
+[
+ {
+  "category": "CONVERSATION",
+  "title": "ZGC0367-204060 解析过程记录",
+  "content": "#MACFIN_META {\"confidence\": 0.7, \"scope\": \"\", \"last_used\": 1787713801.0521955, \"used_count\": 1, \"layer\": \"short-term\", \"created_at\": 1787709188.0442603}\n化合物 ZGC0367-204060，[M+H]+ 285.0757，推断分子式 C16H12O5（0.53 ppm，DBE=11）。母核 flavone（黄酮），单甲氧基二羟基。关键碎片：270.0522（-CH3 甲氧基）、253.0495（-CH3OH）、225.0546（-CH3OH-CO）、137.0234（C7H5O3+，A 环单羟基 rC1,4^A）、134.0363（C8H6O2+，B 环 rC1,4^B）。A 环单 OH，B 环 OH+OCH3。位置未由 MS/MS 唯一确定：候选 7,4'-dihydroxy-3'-methoxyflavone 与 7,3'-dihydroxy-4'-methoxyflavone（MS/MS 不可分）。本卡仅确证母核 flavone 与取代基构成（单 OMe+双 OH）；位置为候选参考，禁止作为确证结论被其他化合物继承。"
+ },
+ {
+  "category": "CONVERSATION",
+  "title": "ZGC0446-204060 解析：五甲氧基黄酮 C20H20O7",
+  "content": "#MACFIN_META {\"confidence\": 0.75, \"scope\": \"\", \"last_used\": 1787715307.6391697, \"used_count\": 3, \"layer\": \"short-term\", \"created_at\": 1787710549.2107382, \"field\": \"mother_core\"}\nMS/MS 谱图 ZGC0446-204060（[M+H]+ 373.1279）解析：分子式 C20H20O7（ppm 0.75，DBE 11），母核为五甲氧基黄酮（pentamethoxyflavone，5×OCH3，flavone 型）。判据：基峰 343.0810=[M+H−2CH3·]（−30.047，C18H15O7+），甲基丢失系列 [M+H−15/16/30/44/58/61/62] 全部命中 PMF flavone FD-1/FD-2 清单；SM-3 筛表 5OCH3 flavone=C20H20O7=[M+H]+373 精确匹配；无 221/181 RDA 基峰 → 排除 flavanone/chalcone（flavone 型）。取代位置未由 MS/MS 唯一确定（PMF IL-1）：候选异构体 tangeretin(5,6,7,8,4'-OCH3) 与 sinensetin(5,6,7,3',4'-OCH3)，MS/MS 不可分。本卡仅确证分子式与母核（5×OCH3 flavone）；位置为候选参考，禁止作为确证结论被其他化合物继承（同分异构体 [M+H]+ 相同，不得据此判定为同一化合物）。"
+ },
+ {
+  "category": "CONVERSATION",
+  "title": "ZGC0735-204060 解析：monohydroxy-pentamethoxyflavone",
+  "content": "#MACFIN_META {\"confidence\": 0.75, \"scope\": \"\", \"last_used\": 1787715552.0364158, \"used_count\": 7, \"layer\": \"short-term\", \"created_at\": 1787708255.7665772}\n化合物 ZGC0735-204060，[M+H]+ 389.1224。解析结论：分子式 C20H20O8（ppm 1.78，DBE 11），母核为 PMF flavone（多甲氧基黄酮 flavone 亚类），取代基为 5 OCH3 + 1 OH（monohydroxy-pentamethoxyflavone）。关键证据：基峰 359.0754=[M+H-30]+(2CH3·丢失)，与 PMF skill 标准品 13（389.1237→359.0778）完全吻合；丢失清单命中 15/16/30/45/48/58/61；无 RDA 碎片(221/211/181)排除 flavanone/chalcone。取代位置未由 MS/MS 唯一确定（IL-1 纪律）：本卡仅确证分子式 C20H20O8 与母核（5 OCH3+1 OH 的 flavone）；位置为候选参考，禁止作为确证结论被其他化合物继承（同分异构体 [M+H]+ 相同，不得据此判定为同一化合物）。"
+ },
+ {
+  "category": "EXPERIENCE",
+  "title": "PMF-SMILES判定-ZGC0735",
+  "content": "#MACFIN_META {\"confidence\": 0.65, \"scope\": \"PMF 结构生成；待验证\", \"last_used\": 1787715552.036634, \"used_count\": 5, \"layer\": \"long-term\", \"created_at\": 1787708295.9873912, \"field\": \"smiles\"}\n任务目标: 解析 ZGC0772-204060 的 SMILES 结构\n候选方案: -\n度量指标(JSON): {}\n成功标签: success\n失败类型: -\n失败原因: -\n可复用经验: SMILES 规范化后为 COc1ccc(-c2oc3c(O)c(OC)c(OC)c(OC)c3c(=O)c2OC)cc1（5-OH-6,7,8,4'-tetramethoxyflavone），与标准一致。由 C19H18O7 + flavone 母核 + 4OCH3+1OH 取代基组合可拼出该结构。"
+ },
+ {
+  "category": "EXPERIENCE",
+  "title": "PMF-flavone母核判别-ZGC0735",
+  "content": "#MACFIN_META {\"confidence\": 0.78, \"scope\": \"待验证；甲氧基黄酮母核 flavone 判定\", \"last_used\": 1787715803.6192324, \"used_count\": 15, \"layer\": \"long-term\", \"created_at\": 1787708283.1723492, \"field\": \"mother_core\"}\n任务目标: 确定化合物 ZGC0563-204060 的母核类别\n候选方案: -\n度量指标(JSON): {\"evidence_count\":4}\n成功标签: success\n失败类型: -\n失败原因: -\n可复用经验: 母核为 flavone（甲氧基黄酮）。判据：甲氧基丢失主导（[M+H-CH3]+ 286.0468 基峰系），非 RDA 主导 → 排除 flavanone/chalcone；[M+H-CH3-CO]+ 258.0520 为 flavone 专属 C 环羰基丢失；无 isoflavone 专属 [M-2CO+H]+ 215/199；无 flavonol 专属 0,2A+ 165.0187。"
+ },
+ {
+  "category": "EXPERIENCE",
+  "title": "PMF分子式判定-ZGC0735",
+  "content": "#MACFIN_META {\"confidence\": 0.7, \"scope\": \"待验证\", \"last_used\": 1787715552.0368853, \"used_count\": 15, \"layer\": \"long-term\", \"created_at\": 1787708283.4227514, \"field\": \"molecular_formula\"}\n任务目标: 推断 ZGC0446-204060 的分子式\n候选方案: -\n度量指标(JSON): {}\n成功标签: success\n失败类型: -\n失败原因: -\n可复用经验: [M+H]+ 373.1279 对应 C20H20O7（理论 373.12818，0.75 ppm，DBE 11）：无 N 标称质量 372 偶数符合氮规则，M+1≈21.8%（20C）、M+2≈2.2%（无 S/Cl/Br）。C20H20O7 为 CHNO 集合下唯一高置信候选，DBE 11 与含羰基黄酮母核兼容。"
+ },
+ {
+  "category": "EXPERIENCE",
+  "title": "PMF取代基位置判定-ZGC0735",
+  "content": "#MACFIN_META {\"confidence\": 0.6, \"scope\": \"待验证\", \"last_used\": 1787715554.3108153, \"used_count\": 7, \"layer\": \"long-term\", \"created_at\": 1787708295.8326437, \"field\": \"substituent_position\"}\n任务目标: 解析化合物 ZGC0504-204060 的 MS/MS 谱图，推断取代基位置\n候选方案: -\n度量指标(JSON): {}\n成功标签: success\n失败类型: -\n失败原因: -\n可复用经验: 取代基位置推断为 A 环 5,7-二OH + B 环 4'-OCH3，被标准答案确认。证据：153.0182（C7H5O4+，rC1,4^A）指示 A 环 C-6/C-8 双 OH + C-4 酮；167.0338 极弱证明 A 环无甲氧基（甲氧基在 B 环）；B 环仅 4' 位为对位羟基可甲基化（C16H12O5 单羟基 B 环），故唯一确定 4'-OCH3。"
+ },
+ {
+  "category": "EXPERIENCE",
+  "title": "PMF取代基数量判别-ZGC0735",
+  "content": "#MACFIN_META {\"confidence\": 0.73, \"scope\": \"待验证；甲氧基黄酮取代基数量判定\", \"last_used\": 1787715803.8614624, \"used_count\": 20, \"layer\": \"long-term\", \"created_at\": 1787708283.3100054, \"field\": \"substituent_count\"}\n任务目标: 确定化合物 ZGC0563-204060 的取代基数量与种类\n候选方案: -\n度量指标(JSON): {\"evidence_count\":2}\n成功标签: success\n失败类型: -\n失败原因: -\n可复用经验: 取代基为 3 个 OH + 1 个 OCH3（共 4 个含氧取代基）。证据：1,3A+ 153.0180（C7H5O4）证实 A 环 5,7-二羟基；[M+H-CH3]+ 286.0468 证实存在甲氧基（-15 丢失）。A 环碎片无 +14/+30 甲氧基增量 → 甲基不在 A 环。"
+ },
+ {
+  "category": "EXPERIENCE",
+  "title": "ZGC0735-分子式-C20H20O8",
+  "content": "#MACFIN_META {\"confidence\": 0.83, \"scope\": \"待验证；PMF 多甲氧基黄酮分子式判定（[M+H]+ 389）\", \"last_used\": 1787715804.0959394, \"used_count\": 5, \"layer\": \"long-term\", \"created_at\": 1787715548.8976445, \"field\": \"molecular_formula\"}\n任务目标: 确定 ZGC0735-204060 分子式\n候选方案: -\n度量指标(JSON): {}\n成功标签: success\n失败类型: -\n失败原因: -\n可复用经验: [M+H]+ 389.1224 命中 PMF 筛表 5OCH3+OH flavone = C20H20O8（理论 [M+H]+ 389.12309，偏差 1.78 ppm，DBE 11）。判定路径：中性质量 388.11582 → 枚举 C20H20O8（DBE 11=flavone 母核 C15H10O2 不饱和度）；同位素 M+1 21.8%（20C 合理）、M+2 2.2%（无 S/Cl/Br）；偶数标称质量无 N。分子式核对：flavone C15H10O2 + 5×OCH3 + 1×OH = C20H20O8 一致。"
+ },
+ {
+  "category": "FAILURE_CASES",
+  "title": "PMF取代基位置误判为无法确定-ZGC0735",
+  "content": "#MACFIN_META {\"confidence\": 0.7, \"scope\": \"甲氧基黄酮 B 环甲氧基 3'/4' 位判别；正离子单碰撞能谱不可分场景\", \"last_used\": 1787715552.0424006, \"used_count\": 14, \"layer\": \"failure\", \"created_at\": 1787708291.6272333, \"field\": \"substituent_position\"}\n任务目标: 解析化合物 ZGC0563-204060 的 MS/MS 谱图（[M+H]+ 301.0703），推断母核、取代基位置与 SMILES\n候选方案: -\n度量指标(JSON): {}\n成功标签: failed\n失败类型: analysis_error\n失败原因: 取代基位置字段误判：预测为 A环5,7-二OH；B环1 OH+1 OCH3(3'/4'位,diosmetin/chrysoeriol不可分)，未明确区分3'与4'；标准答案为 OH:5,7,3'，OCH3:4'（diosmetin）。SMILES 字段误判：预测给出 diosmetin 与 chrysoeriol 双候选，标准为 diosmetin 单一结构 COC1=C(C=C(C=C1)C2=CC(=O)C3=C(C=C(C=C3O2)O)O)O。根因：正离子单碰撞能谱无法用负离子丰度判别规则（m/z 256 离子 36% vs 10%）区分 B 环甲氧基 3'/4' 位，且无标准品对照，导致位置与 SMILES 未收敛到唯一答案。\n可复用经验: 正离子单碰撞能谱无法区分甲氧基黄酮 B 环甲氧基 3'/4' 位（diosmetin vs chrysoeriol），负离子丰度判别规则（m/z 256 离子 36% vs 10%）在正离子谱不适用。此类场景若标准答案给定唯一位置，应如实标注不可分而非强行收敛；但若后续有标准答案比对，需明确 B 环甲氧基位置并据以修正 SMILES。"
+ },
+ {
+  "category": "FAILURE_CASES",
+  "title": "ZGC0367-204060-SMILES结构与标准不一致",
+  "content": "#MACFIN_META {\"confidence\": 0.75, \"scope\": \"C16H12O5 黄酮类 SMILES 结构生成\", \"last_used\": 1787709220.035163, \"used_count\": 0, \"layer\": \"failure\", \"created_at\": 1787709220.0351632, \"field\": \"smiles\"}\n任务目标: 由 MS/MS 谱生成 C16H12O5 候选 SMILES\n候选方案: -\n度量指标(JSON): {}\n成功标签: failed\n失败类型: analysis_error\n失败原因: SMILES 字段误判：预测=COc1cc(O)ccc1-c1oc2cc(O)ccc2cc1=O（flavone 骨架），标准=COC1=C(C=C(C=C1)C2=COC3=C(C2=O)C=CC(=C3)O)O（isoflavone 骨架，7-OH/3'-OH/4'-OCH3）。误判原因：SMILES 基于错误的 flavone 母核与未确定的取代基位置构建，骨架与取代位点均错，且无法规范化。\n可复用经验: SMILES 生成必须以正确的母核判别为前提：isoflavone 的 C 环是 2,3-不饱和-4-酮（C2 连 B 环、C3 为 sp2 且无 O），与 flavone（C2 连 B 环、C3 有 O）骨架不同。母核或取代基位置未唯一确定时，SMILES 应如实标注无法确定，不可基于错误骨架拼装。"
+ },
+ {
+  "category": "FAILURE_CASES",
+  "title": "ZGC0504-204060-母核误判flavone实为异黄酮",
+  "content": "#MACFIN_META {\"confidence\": 0.78, \"scope\": \"黄酮类 [M+H]+ 285 母核判别与甲氧基定位；教训：165.0187 缺失不可单独定 3-OMe，105 苯甲酰基不能区分 flavone/flavonol\", \"last_used\": 1787713801.0520768, \"used_count\": 7, \"layer\": \"failure\", \"created_at\": 1787709096.4255981, \"field\": \"mother_core\"}\n任务目标: 解析 ZGC0677-204060 的 MS/MS 谱图（[M+H]+ 285.0755）确定母核与取代基位置\n候选方案: -\n度量指标(JSON): {}\n成功标签: failed\n失败类型: analysis_error\n失败原因: 母核误判：预测为 flavonol (galangin-type, B ring unsubstituted)，标准答案为 flavone（黄酮）。甲氧基位置误判：预测 3-OMe（5,7-diOH），标准答案为 8-OMe（5,7-diOH, 8-OCH3）。根因：把 0,2A⁺ 165.0187 缺失过度解读为 3-OH 被甲氧基占据，实际该通道强度本就低、缺失不足以定 3 位；且 105.0334 苯甲酰基强峰被当作 B 环无取代的铁证，但标准 flavone 骨架（B 环单取代 phenyl）同样产生强 105，该证据不能区分 flavone 与 flavonol。甲氧基实际位于 8 位（A 环），而非 3 位（C 环）。\n可复用经验: [M+H]+ 285.0755 的母核判别不可过度依赖 0,2A⁺ 165.0187 缺失来定 3-OMe（该通道强度本就低）；105.0334 苯甲酰基强峰只能说明 B 环为单取代 phenyl，无法区分 flavone 与 flavonol。甲氧基可位于 A 环（如 8 位）而非 C 环 3 位，需结合 A 环碎片（168/179 等）综合定位，不能单凭 165 缺失下结论。"
+ }
+]

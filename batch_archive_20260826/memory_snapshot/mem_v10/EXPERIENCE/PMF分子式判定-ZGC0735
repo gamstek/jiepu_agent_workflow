@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.73, "scope": "待验证", "last_used": 1787723612.928129, "used_count": 17, "layer": "long-term", "created_at": 1787708283.4227514, "field": "molecular_formula"}
+任务目标: 解析 ZGC0772-204060 的分子式
+候选方案: -
+度量指标(JSON): {}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: [M+H]+ 359.1123 命中 PMF 筛表（4OCH3+OH flavone = C19H18O7），理论 [M+H]+ 359.1125，偏差 0.64 ppm，DBE=11 与黄酮骨架吻合。分子式 C19H18O7 正确。

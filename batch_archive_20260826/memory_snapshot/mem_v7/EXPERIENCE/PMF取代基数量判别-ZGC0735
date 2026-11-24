@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.73, "scope": "待验证；甲氧基黄酮取代基数量判定", "last_used": 1787715803.8614624, "used_count": 20, "layer": "long-term", "created_at": 1787708283.3100054, "field": "substituent_count"}
+任务目标: 确定化合物 ZGC0563-204060 的取代基数量与种类
+候选方案: -
+度量指标(JSON): {"evidence_count":2}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: 取代基为 3 个 OH + 1 个 OCH3（共 4 个含氧取代基）。证据：1,3A+ 153.0180（C7H5O4）证实 A 环 5,7-二羟基；[M+H-CH3]+ 286.0468 证实存在甲氧基（-15 丢失）。A 环碎片无 +14/+30 甲氧基增量 → 甲基不在 A 环。

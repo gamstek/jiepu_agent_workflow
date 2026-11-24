@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.7, "scope": "待验证（标准答案比对确认）", "last_used": 1787820393.4813173, "used_count": 9, "layer": "long-term", "created_at": 1787820335.6722102, "field": "substituent_count"}
+任务目标: 推断化合物 ZGC0645-204060 的取代基数量与种类
+候选方案: -
+度量指标(JSON): {"evidence_count":2}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: 分子式 C15H12O4 相对 flavanone/chalcone 母核 C15H12O2 多出 2 个 O → 取代基为 2 个 OH（无甲氧基，因无 −15/−30/−45 丢失系列）。A 环 2 个 OH 由 1,3A⁺ 153.0181（基峰 97%）证实（C7H5O4⁺ 含 3O 的 A 环二OH 碎片）；B 环无取代由 1,3B⁺ 131.0490（48%）证实。取代基数量 2OH 与标准一致。

@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.68, "scope": "待验证：多甲氧基黄酮正离子谱，取代基数量由分子式与甲基丢失互证", "last_used": 1787821174.1778183, "used_count": 2, "layer": "long-term", "created_at": 1787821174.1778185, "field": "substituent_count"}
+任务目标: 由 MS/MS 谱图推断化合物 TCMNPID0121195 的取代基数量与种类
+候选方案: -
+度量指标(JSON): {"evidence_count":2,"substituent_count":5}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: 取代基数量由分子式反推：C20H20O7 = 黄酮母核 C15H10O2 + 5×OCH3（每甲氧基 +CH2O=+30）。与甲基丢失系列（[M+H-15]-30-45 连续丢 3 个 CH3·）互证。甲氧基黄酮的取代基数量可直接由分子式相对母核的质量增量枚举（每甲氧基 +30），再以甲基丢失系列佐证。

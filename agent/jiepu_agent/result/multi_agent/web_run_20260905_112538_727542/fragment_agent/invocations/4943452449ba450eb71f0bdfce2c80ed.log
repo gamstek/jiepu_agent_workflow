@@ -1,0 +1,253 @@
+[2026-09-05 11:26:21] [fragment_agent] [Token Usage] prompt_tokens=32696, completion_tokens=281, total_tokens=32977
+[2026-09-05 11:26:21] [fragment_agent] [Observation Before Action]
+I'll analyze this fragmentation systematically. Let me start with the molecular formula determination and skill knowledge.
+[2026-09-05 11:26:21] [fragment_agent] [Action]
+calc_ppm({'measured_mz': 454.346, 'formula': 'C28H44N3O2', 'adduct': '[M+H]+'})
+[2026-09-05 11:26:21] [fragment_agent] [Observation]
+{"formula": "C28H44N3O2", "adduct": "[M+H]+", "exact_mass": 454.34335, "theoretical_mz": 455.35063, "measured_mz": 454.346, "ppm": 2206.28}
+[2026-09-05 11:26:21] [fragment_agent] [Action]
+calc_ppm({'measured_mz': 454.346, 'formula': 'C29H44NO3', 'adduct': '[M+H]+'})
+[2026-09-05 11:26:21] [fragment_agent] [Observation]
+{"formula": "C29H44NO3", "adduct": "[M+H]+", "exact_mass": 454.33212, "theoretical_mz": 455.3394, "measured_mz": 454.346, "ppm": 2181.66}
+[2026-09-05 11:26:21] [fragment_agent] [Action]
+calc_ppm({'measured_mz': 454.346, 'formula': 'C27H44N5O', 'adduct': '[M+H]+'})
+[2026-09-05 11:26:21] [fragment_agent] [Observation]
+{"formula": "C27H44N5O", "adduct": "[M+H]+", "exact_mass": 454.35459, "theoretical_mz": 455.36186, "measured_mz": 454.346, "ppm": 2230.89}
+[2026-09-05 11:26:21] [fragment_agent] [Action]
+msms-decode({})
+[2026-09-05 11:26:21] [fragment_agent] [Observation]
+[Skill Activated] msms-decode
+
+[Skill Directory] /root/gamstek/agent/agent/jiepu_agent/skills/msms-decode
+
+[Terminal CWD]
+/root/gamstek/agent/agent/jiepu_agent/skills/msms-decode
+
+[Skill Guidance]
+<!-- argument-hint: [topic, framework name, or chapter number] -->
+
+# Interpretation of MS-MS Mass Spectra of Drugs and Pesticides
+**Author**: Niessen WMA, Correa RC | **Pages**: 全书 Ch2-5 | **Source**: Ch2(质谱基础), Ch3(偶电子碎裂), Ch4(药物与农药碎裂, 全 11 节), Ch5(鉴定策略), 附录A(中性丢失表), 附录B(特征碎片表) | **Fold-in**: `MSMS解谱方法整理_Ch2-Ch3-Ch5.md` 中文详细版已并入 ch02/ch03/ch05/app-a/app-b (2026-08-11) | **Figure DB**: 210 张图的裂解证据库(正文文字优先裁决, 仅保留质谱解谱相关图) | **Generated**: 2026-08-11
+
+## How to Use This Skill
+
+- **Without arguments** — load core frameworks (complementary ions, EE rule, three rules)
+- **With a topic** — ask about `complementary ions`, `adduct`, `RDA`, or any drug class (`β-阻断剂`, `三嗪`, `氨基甲酸酯`, `头孢`, `甾体`, ...)
+- **With chapter** — ask for `ch02`–`ch05`, `ch04-01`–`ch04-11`, `app-a`, `app-b` (ch02/ch03/ch05 为中文详细版, 直接对应原书章节)
+- **With figure** — ask for a figure's cleavage evidence (`Fig 3.17`, `Figure 4.8`, 任意 `Fig <n>.<m>`); load the matching `fig-chXX.md` file below
+- **Drug class fragmentation** — ask `ch04-<n>` for the class table (e.g. `ch04-08` 抗菌药, `ch04-11` 农药)
+- **Neutral loss lookup** — give a mass difference, get possible compositions + source functional groups
+- **Feature ion lookup** — give an m/z, get possible ion formula + compound class
+
+## 数值计算（优先用已注册的 calc_* 工具，不要用 execute 手算）
+
+每个 agent 已注册 6 个直接可调用的工具，与下列脚本逻辑一致，**数值计算一律调用工具**，工具返回的 JSON 即为最终数值：
+
+| 场景 | 工具 | 等价脚本 |
+|------|------|---------|
+| 分子式精确质量 / DBE | `calc_exact_mass(formula)` | calc_formula.py |
+| 实测 m/z 与理论 m/z 的 ppm 偏差 | `calc_ppm(measured_mz, formula, adduct)` | calc_formula.py |
+| 中性质量枚举候选分子式 | `enumerate_formulas(neutral_mass, ...)` | calc_formula.py |
+| 理论同位素峰型 | `calc_isotope_pattern(formula)` | calc_isotope.py |
+| 互补离子对 / 直接裂解检测 | `find_complementary_ions(precursor_mz, fragments)` | find_complementary_ions.py |
+| 质量差匹配中性丢失 | `match_neutral_loss(delta_mass)` | match_neutral_loss.py |
+
+**调用顺序建议**: 先 `enumerate_formulas`(枚举)→挑候选→`calc_isotope_pattern`(验证同位素)→`calc_ppm`(核对 ppm)→`find_complementary_ions`(找离子对)→`match_neutral_loss`(归属每个丢失)
+
+脚本本身仅在需要批量处理本地数据时通过 execute 运行：`python scripts/<name>.py <args>`（如 `python scripts/calc_formula.py 322.0227 --ppm 5 --elements CHNOPS`）。
+
+## Core Frameworks & Mental Models
+
+**互补碎片离子(Complementary Ions) — 全书最重要的框架**: C–杂原子键断裂→两个竞争H⁺的碎片分子。两种途径竞争:诱导裂解(电荷迁移)vs四中心H重排(电荷保留)。**m/z之和 = m/z([M+H])+1**(+1来自H重排中同时进入两碎片的那个H)。Field规则:电荷留在PA高的片段上,PA相近时两碎片均可见。用PA表判断哪一方带电荷→归属键断裂位点。例:溴己新m/z 264+114=378=[M+H]+1✓,m/z 295缺失说明m/z 83是次级碎片。
+
+**偶电子规则(Even-Electron Rule)**: EE⁺→EE⁺+中性分子优先于EE⁺→OE⁺•+自由基。默认假设,例外需证据。统计仅~7% ESI碎片为OE⁺•。违规条件:能丢稳定自由基(Cl•/Br•/•CH₃/•NO₂)+共轭体系。陷阱:硝基热还原为氨基也是30Da,不是真丢•NO。
+
+**三大规则联合约束**: 氮规则(N原子奇偶数)+RDBE(不饱和度,OE=整数/EE⁺=半整数)+氢规则(H+卤素≤C+N/2+1)。三者联用可将候选分子式从数百降至个位数。
+
+**直接裂解 vs H重排**: 互补离子m/z和=[M+H]+1(H重排)vs m/z和=[M+H]−1(直接裂解)。结构阻碍H重排时走直接裂解。
+
+**连续小分子丢失法**: 从[M+H]⁺开始→找最近碎片→算中性丢失→匹配常见丢失表→递推。实操价值高,第4章大量应用。掩盖机理细节但对快速解析有效。
+
+**未知物三分层**: known knowns(确认身份)→known unknowns(数据库检索)→real unknowns(亚结构拼装+NMR)。确认≠鉴定:前者验证假设,后者排除所有其他可能。
+
+**HRAM-MS策略**: 分辨率>30k,≤5ppm→精确质量→分子式→数据库(先减质子!)→碎片行为过滤。比SRM假阴性更少,数据可事后再检索。
+
+**代谢物/杂质定位法(轮廓组+m/z位移)**: 母药按特征碎片/中性丢失分成若干"轮廓组"亚结构→代谢物相对母药的 m/z 位移(查 Phase I/II 位移表)落在哪个组碎片上→转化定位到对应亚结构。配合 MDF 过滤(Phase I ±40 mDa / Phase II ±70 mDa 窄窗)与 PIA/NLA(特征碎片/丢失筛查)在复杂基质中筛结构相关物。
+
+**Prefer**: 互补离子对验证 over 单峰碎片归属;精确质量 over 名义质量;Field规则(PA)判断电荷归属;RDBE半整数判EE⁺;碎片系列(+C₂H₄/+H₂O递进)over 孤立单峰
+**Avoid**: EI库搜ESI谱;常见中性丢失产物做SRM transition(17/18/28/44);以单一中性丢失定官能团;忽略加合离子类型就解谱;DBE<0直接排除
+
+## Rules Database（硬性规律规则库，2026-08-13 从全书提取）
+
+确定性、数值化的可编码规则（m/z、中性丢失、同位素峰型、骨架约束、类别判定表、鉴定阈值）。自动解谱工具/判定表直接引用；与章节知识互补——章节讲机理与方法，规则库给数值与判据。
+见 [rules/INDEX.md](rules/INDEX.md)，按文件名访问（ch2-basic-rules / ch3-fragmentation-rules / ch4-01-03 / ch4-04-05 / ch4-06-08 / ch4-09-11-ch5）。
+
+## Chapter Index
+
+| # | Title | Key Frameworks |
+|---|-------|----------------|
+| [ch02](chapters/ch02-mass-spec-basics.md) | 质谱解析基础 (中文详细版) | 三大规则+结合用法、五种质量概念、同位素分型表、分辨率定义、加合离子全表(正/负/多电荷/二聚体)、OE/EE判别 |
+| [ch03](chapters/ch03-ee-fragmentation.md) | 偶电子离子碎裂规律 (中文详细版) | 互补碎片离子+PA表、偶电子规则及例外、直接裂解、连续小分子丢失、骨架重排、官能团特征碎裂全节(3.6)、负离子碎裂(3.7)、金属离子加合(3.8)、OE产生(3.9) |
+| [ch05](chapters/ch05-identification-strategies.md) | 鉴定策略 (中文整理版) | 未知物三分层、SRM策略+鉴定点数、HRAM-MS策略、谱库检索、天然产物去重复、代谢物/杂质鉴定(位移表+轮廓组+MDF)、已知未知物六步流程 |
+| [ch04-01](chapters/ch04-01-cardiovascular.md) | 心血管药物碎裂 | β-阻断剂(−57 异丙胺)、钙拮抗剂、血管紧张素/ACEI、利尿剂(磺酰胺 −64) |
+| [ch04-02](chapters/ch04-02-psychotropic.md) | 精神药物碎裂 | 吩噻嗪 m/z 58/86、三环抗抑郁药、SSRI、苯二氮䓬类 |
+| [ch04-03](chapters/ch04-03-analgesics.md) | 镇痛药碎裂 | 吗啡/美沙酮/芬太尼、NSAIDs(水杨酸/布洛芬/对乙酰氨基酚) |
+| [ch04-04](chapters/ch04-04-gastrointestinal.md) | 胃肠药物碎裂 | 质子泵抑制剂、H2拮抗剂、止吐药、泻药 |
+| [ch04-05](chapters/ch04-05-other-classes.md) | 其他药物类碎裂 | 抗组胺药(pheniramine 241)、抗疟药、支气管扩张剂(fenoterol 304)、甾体杂项 |
+| [ch04-06](chapters/ch04-06-steroids.md) | 甾体类碎裂 | 3-酮-Δ4 A环三件套(97/109/123)、11-OH丰度开关、氘标记黄金标准 |
+| [ch04-07](chapters/ch04-07-drugs-of-abuse.md) | 滥用药物碎裂 | 苯丙胺 136→119→91(䓬鎓)、MDMA 亚胺离子 58/72/86、NPS外推 |
+| [ch04-08](chapters/ch04-08-antimicrobials.md) | 抗菌药物碎裂 | 磺胺 F1–F6(92/156)、头孢 C7侧链(396/241/156→126)、季铵头孢 M⁺ |
+| [ch04-09](chapters/ch04-09-antimycotics.md) | 抗真菌药碎裂 | 咪唑唑药 m/z 69/−68、氯苄基阳离子 125/159、重排 193/199/227 |
+| [ch04-10](chapters/ch04-10-other-antibiotics.md) | 其他抗菌/抗寄生虫药碎裂 | 硝基咪唑 −30/−46、halofuginone正负离子互补、苯并咪唑 |
+| [ch04-11](chapters/ch04-11-pesticides.md) | 农药碎裂 | 三嗪最大烷基优先(−42/−56)、N-甲基氨基甲酸酯 −57、有机磷 127/155/109/125/153、季铵 M²⁺ |
+| [app-a](chapters/app-a-neutral-losses.md) | 正离子中性丢失表(全表) | ~100条:名义质量+精确质量+元素组成+来源官能团 |
+| [app-b](chapters/app-b-feature-ions.md) | 正离子特征碎片离子表 | ~26条:精确质量+组成+来源化合物类别(其余回查原书3.10) |
+
+## Figure Database (210 图裂解证据)
+
+逐图证据库, 由全书图提取 pipeline 生成 (Docling 裁剪 + MolScribe + VLM + 正文文字优先裁决; 文字层为最高真值, 与正文矛盾的 VLM 信息已剔除)。每图一行: 图号 · 页码 · 类型 · 正文丢失 · m/z · 机制词 · 断裂标记 · SMILES(conf) · 裁决状态。完整 JSON 见 `jiepu_agent/result/extract_pipeline/final_database.json`。
+
+| 文件 | 覆盖 | 图数 |
+|------|------|------|
+| [fig-ch2.md](figures/fig-ch2.md) | Ch2 质谱基础 (图 2.x) | 1 |
+| [fig-ch3.md](figures/fig-ch3.md) | Ch3 偶电子碎裂 (图 3.x) | 38 |
+| [fig-ch4-1.md](figures/fig-ch4-1.md) | Ch4.1–4.5 药物碎裂 I | 86 |
+| [fig-ch4-2.md](figures/fig-ch4-2.md) | Ch4.6–4.11 药物碎裂 II | 85 |
+
+**用法**: 解谱遇到具体图/未知碎裂 → 问 "Fig 3.17 的裂解证据" → 读对应文件该行 → 正文丢失/机制词即为答案, m/z 与 SMILES 供交叉引用。⚠ 注意: 同一图号可能跨页多次出现; 无正文证据的图以 `VLM补充` 标记 (低可信, 仅参考)。
+
+## Topic Index
+
+- **A环三件套(97/109/123)** → ch04-06
+- **加合离子(adduct ion)** → ch02
+- **苯丙胺/䓬鎓离子(m/z 91)** → ch04-07
+- **β-阻断剂(−57 异丙胺)** → ch04-01
+- **补充离子(complementary ions)** → ch03
+- **CH₃N=C=O 丢失(−57, 氨基甲酸酯)** → ch04-11
+- **CRF(电荷远距碎裂, 双键定位)** → ch03
+- **DDA/DIA/SWATH(数据采集)** → ch05
+- **氘标记交叉验证** → ch04-06
+- **代谢位移表(Phase I/II)** → ch05
+- **代谢物/杂质鉴定(轮廓组+位移+MDF)** → ch05
+- **去重复(dereplication)** → ch05
+- **最大烷基优先丢失(三嗪)** → ch04-11
+- **F1–F6 磺胺类特征碎片** → ch04-08
+- **正负离子互补重构** → ch04-10
+- **鉴定点数(IP, EU法规)** → ch05
+- **MDF(质量亏损过滤)** → ch05
+- **NPS(新型精神活性物质)外推** → ch04-07
+- **硝基咪唑 −30/−46 指纹** → ch04-10
+- **邻位效应(ortho-effect)** → ch03
+- **有机磷类特异碎片(127/155/109/125/153)** → ch04-11
+- **PIA/NLA(前体离子/中性丢失分析)** → ch05
+- **谱库检索(EI库≠ESI库)** → ch05
+- **质子化亚胺离子(N-取代基密码)** → ch04-07
+- **唑类 m/z 69/−68 + 氯苄基 125/159** → ch04-09
+- **SRM 策略(transition 选择/时间分段)** → ch05
+- **直接裂解(direct cleavage)** → ch03
+- **EE规则/偶电子规则** → ch03
+- **元素组成推定** → ch02
+- **Field规则(PA)** → ch03
+- **碎裂树(fragmentation tree)** → ch03, ch05
+- **H重排** → ch03
+- **可动质子假设/肽碎裂(b/y/a离子)** → ch03
+- **同位素峰型** → ch02
+- **多电荷去卷积** → ch02
+- **中性丢失** → app-a, ch03
+- **氮规则** → ch02
+- **OE vs EE** → ch02, ch03
+- **RDA碎裂** → ch03
+- **RDBE** → ch02
+- **骨架重排** → ch03
+- **特征碎片离子** → app-b, ch03
+- **自由基丢失(EE例外)** → ch03
+- **负离子[M−H]⁻碎裂** → ch03
+- **金属离子加合碎裂(CRF/Ag⁺)** → ch03
+- **图数据库/逐图裂解证据** → `figures/` (问 Fig <n>.<m>, 按图号查对应 fig-chXX.md)
+
+## Supporting Files
+
+- [glossary.md](glossary.md) — all key terms with definitions
+- [patterns.md](patterns.md) — techniques and step-by-step methods
+- [cheatsheet.md](cheatsheet.md) — decision rules, thresholds, tells & smells
+
+---
+
+## Scope & Limits
+
+This skill covers the 质谱解谱 core of the book: Ch2(质谱基础), Ch3(偶电子碎裂规律), Ch4(药物与农药碎裂, 4.1–4.11 全部 11 节), Ch5(鉴定策略, 以中文整理版恢复: SRM/HRAM/谱库检索/去重复/代谢物杂质鉴定/未知物流程), Appendix A/B(全表), and 210 张图的逐图裂解证据库 (figures/, 文字优先裁决)。LC-MS 技术(Ch1)与无关图(封面/无证据图)已剔除; 若 Ch5 需原书逐页细节, 回原书第5章查询。章节文件按需加载, 不常驻上下文。具体化合物类别的碎裂数据查对应 ch04-<n> 章节; 逐图证据查 figures/; 若需更完整的碎片表(如 Table 4.11.3 有机磷全表), 回原书对应页查询。
+
+[2026-09-05 11:26:24] [fragment_agent] [Token Usage] prompt_tokens=37327, completion_tokens=328, total_tokens=37655
+[2026-09-05 11:26:24] [fragment_agent] [Observation Before Action]
+The measured m/z 454.346 is given as the [M+H]+ value directly. Let me reconsider - the prompt says "[M+H]+ = 454.346". So the precursor ion itself is 454.346, and the neutral molecule would be 453.338. Let me enumerate formulas for the neutral mass.
+
+Wait, let me re-read: "[M+H]+ = 454.346 (compound 20260827005)". So the [M+H]+ ion m/z is 454.346. Neutral M = 453.338. Let me enumerate.
+[2026-09-05 11:26:24] [fragment_agent] [Action]
+enumerate_formulas({'neutral_mass': 453.338, 'ppm_tol': 8})
+[2026-09-05 11:26:24] [fragment_agent] [Observation]
+{"count": 30, "candidates": [{"formula": "C19H48N7OPS", "counts": {"C": 19, "N": 7, "O": 1, "P": 1, "S": 1, "H": 48}, "exact_mass": 453.337867, "ppm": 0.29, "dbe": 0.0, "n_atoms": 77, "mass_error_mDa": 0.13}, {"formula": "C23H45N6OS", "counts": {"C": 23, "N": 6, "O": 1, "S": 1, "H": 45}, "exact_mass": 453.337556, "ppm": 0.98, "dbe": 4.5, "n_atoms": 76, "mass_error_mDa": 0.44}, {"formula": "C15H41N12O4", "counts": {"C": 15, "N": 12, "O": 4, "H": 41}, "exact_mass": 453.337373, "ppm": 1.38, "dbe": 1.5, "n_atoms": 72, "mass_error_mDa": 0.63}, {"formula": "C16H37N16", "counts": {"C": 16, "N": 16, "H": 37}, "exact_mass": 453.33871, "ppm": 1.57, "dbe": 6.5, "n_atoms": 69, "mass_error_mDa": -0.71}, {"formula": "C17H43N9O5", "counts": {"C": 17, "N": 9, "O": 5, "H": 43}, "exact_mass": 453.338716, "ppm": 1.58, "dbe": 1.0, "n_atoms": 74, "mass_error_mDa": -0.72}, {"formula": "C26H48NO3P", "counts": {"C": 26, "N": 1, "O": 3, "P": 1, "H": 48}, "exact_mass": 453.337181, "ppm": 1.81, "dbe": 4.0, "n_atoms": 79, "mass_error_mDa": 0.82}, {"formula": "C25H47N3O2S", "counts": {"C": 25, "N": 3, "O": 2, "S": 1, "H": 47}, "exact_mass": 453.338899, "ppm": 1.98, "dbe": 4.0, "n_atoms": 78, "mass_error_mDa": -0.9}, {"formula": "C12H40N17P", "counts": {"C": 12, "N": 17, "P": 1, "H": 40}, "exact_mass": 453.339021, "ppm": 2.25, "dbe": 2.0, "n_atoms": 70, "mass_error_mDa": -1.02}, {"formula": "C30H45O3", "counts": {"C": 30, "O": 3, "H": 45}, "exact_mass": 453.33687, "ppm": 2.49, "dbe": 8.5, "n_atoms": 78, "mass_error_mDa": 1.13}, {"formula": "C17H46N10PS", "counts": {"C": 17, "N": 10, "P": 1, "S": 1, "H": 46}, "exact_mass": 453.336525, "ppm": 3.25, "dbe": 0.5, "n_atoms": 75, "mass_error_mDa": 1.48}, {"formula": "C33H43N", "counts": {"C": 33, "N": 1, "H": 43}, "exact_mass": 453.33955, "ppm": 3.42, "dbe": 13.0, "n_atoms": 77, "mass_error_mDa": -1.55}, {"formula": "C18H47N9S2", "counts": {"C": 18, "N": 9, "S": 2, "H": 47}, "exact_mass": 453.339585, "ppm": 3.5, "dbe": 0.0, "n_atoms": 76, "mass_error_mDa": -1.58}, {"formula": "C21H43N9S", "counts": {"C": 21, "N": 9, "S": 1, "H": 43}, "exact_mass": 453.336214, "ppm": 3.94, "dbe": 5.0, "n_atoms": 74, "mass_error_mDa": 1.79}, {"formula": "C20H49N5O2P2", "counts": {"C": 20, "N": 5, "O": 2, "P": 2, "H": 49}, "exact_mass": 453.33615, "ppm": 4.08, "dbe": 0.0, "n_atoms": 78, "mass_error_mDa": 1.85}, {"formula": "C29H46N2P", "counts": {"C": 29, "N": 2, "P": 1, "H": 46}, "exact_mass": 453.339861, "ppm": 4.11, "dbe": 8.5, "n_atoms": 78, "mass_error_mDa": -1.86}, {"formula": "C13H39N15O3", "counts": {"C": 13, "N": 15, "O": 3, "H": 39}, "exact_mass": 453.33603, "ppm": 4.35, "dbe": 2.0, "n_atoms": 70, "mass_error_mDa": 1.97}, {"formula": "C18H39N13O", "counts": {"C": 18, "N": 13, "O": 1, "H": 39}, "exact_mass": 453.340053, "ppm": 4.53, "dbe": 6.0, "n_atoms": 71, "mass_error_mDa": -2.05}, {"formula": "C19H45N6O6", "counts": {"C": 19, "N": 6, "O": 6, "H": 45}, "exact_mass": 453.340058, "ppm": 4.54, "dbe": 0.5, "n_atoms": 76, "mass_error_mDa": -2.06}, {"formula": "C24H46N4O2P", "counts": {"C": 24, "N": 4, "O": 2, "P": 1, "H": 46}, "exact_mass": 453.335839, "ppm": 4.77, "dbe": 4.5, "n_atoms": 77, "mass_error_mDa": 2.16}, {"formula": "C25H49N3P2", "counts": {"C": 25, "N": 3, "P": 2, "H": 49}, "exact_mass": 453.340173, "ppm": 4.79, "dbe": 4.0, "n_atoms": 79, "mass_error_mDa": -2.17}, {"formula": "C27H49O3S", "counts": {"C": 27, "O": 3, "S": 1, "H": 49}, "exact_mass": 453.340242, "ppm": 4.94, "dbe": 3.5, "n_atoms": 80, "mass_error_mDa": -2.24}, {"formula": "C14H42N14OP", "counts": {"C": 14, "N": 14, "O": 1, "P": 1, "H": 42}, "exact_mass": 453.340364, "ppm": 5.21, "dbe": 1.5, "n_atoms": 72, "mass_error_mDa": -2.36}, {"formula": "C28H43N3O2", "counts": {"C": 28, "N": 3, "O": 2, "H": 43}, "exact_mass": 453.335528, "ppm": 5.45, "dbe": 9.0, "n_atoms": 76, "mass_error_mDa": 2.47}, {"formula": "C20H47N5O4S", "counts": {"C": 20, "N": 5, "O": 4, "S": 1, "H": 47}, "exact_mass": 453.334876, "ppm": 6.89, "dbe": 0.0, "n_atoms": 77, "mass_error_mDa": 3.12}, {"formula": "C18H47N8OP2", "counts": {"C": 18, "N": 8, "O": 1, "P": 2, "H": 47}, "exact_mass": 453.334807, "ppm": 7.04, "dbe": 0.5, "n_atoms": 76, "mass_error_mDa": 3.19}, {"formula": "C11H37N18O2", "counts": {"C": 11, "N": 18, "O": 2, "H": 37}, "exact_mass": 453.334688, "ppm": 7.31, "dbe": 2.5, "n_atoms": 68, "mass_error_mDa": 3.31}, {"formula": "C20H41N10O2", "counts": {"C": 20, "N": 10, "O": 2, "H": 41}, "exact_mass": 453.341396, "ppm": 7.49, "dbe": 5.5, "n_atoms": 73, "mass_error_mDa": -3.4}, {"formula": "C21H47N3O7", "counts": {"C": 21, "N": 3, "O": 7, "H": 47}, "exact_mass": 453.341401, "ppm": 7.5, "dbe": 0.0, "n_atoms": 78, "mass_error_mDa": -3.4}, {"formula": "C22H44N7OP", "counts": {"C": 22, "N": 7, "O": 1, "P": 1, "H": 44}, "exact_mass": 453.334496, "ppm": 7.73, "dbe": 5.0, "n_atoms": 75, "mass_error_mDa": 3.5}, {"formula": "C27H51OP2", "counts": {"C": 27, "O": 1, "P": 2, "H": 51}, "exact_mass": 453.341515, "ppm": 7.75, "dbe": 3.5, "n_atoms": 81, "mass_error_mDa": -3.52}]}
+[2026-09-05 11:26:24] [fragment_agent] [Action]
+match_neutral_loss({'delta_mass': 19.06})
+[2026-09-05 11:26:24] [fragment_agent] [Observation]
+{"delta_mass": 19.06, "tolerance_mda": 5.0, "matches": []}
+[2026-09-05 11:26:24] [fragment_agent] [Action]
+match_neutral_loss({'delta_mass': 137.0})
+[2026-09-05 11:26:24] [fragment_agent] [Observation]
+{"delta_mass": 137.0, "tolerance_mda": 5.0, "matches": []}
+[2026-09-05 11:26:24] [fragment_agent] [Action]
+match_neutral_loss({'delta_mass': 44.0})
+[2026-09-05 11:26:24] [fragment_agent] [Observation]
+{"delta_mass": 44.0, "tolerance_mda": 5.0, "matches": []}
+[2026-09-05 11:26:24] [fragment_agent] [Action]
+match_neutral_loss({'delta_mass': 18.0})
+[2026-09-05 11:26:24] [fragment_agent] [Observation]
+{"delta_mass": 18.0, "tolerance_mda": 5.0, "matches": []}
+[2026-09-05 11:26:33] [fragment_agent] [Token Usage] prompt_tokens=40550, completion_tokens=1132, total_tokens=41682
+[2026-09-05 11:26:33] [fragment_agent] [Observation Before Action]
+The neutral mass enumeration gives many candidates. Given the mass 453.34 and the fragment pattern (base peak 155.07, 89.06, 163.13, 145.12, 317.19, and losses 44, 18, 137), let me think about what compound class this is.
+
+The base peak 155.069962 with strong 89.060585 is very characteristic. Let me consider the sphingolipid hypothesis. In sphingolipids/ceramides, the long-chain base fragments. Let me look at the sphingolipid signature.
+
+Actually, let me reconsider. The neutral mass 453.34 with the fragment series strongly suggests a **sphingolipid** class. But let me check the molecular formula candidates more carefully. The candidates with reasonable C count and low N (sphingoid bases have 1-2 N):
+
+- C26H48NO3P (DBE 4.0) — could be sphingomyelin-like but that's odd
+- C30H45O3 (DBE 8.5) — terpenoid-like
+- C28H43N3O2 (DBE 9.0)
+
+Hmm. Let me reconsider whether [M+H]+ = 454.346 might not be exact HRAM. Given the fragment m/z values have 6 decimals (155.069962, 89.060585, etc.), this is HRAM data. But 454.346 has only 3 decimals, suggesting the precursor was given rounded.
+
+Let me reconsider. The fragment 155.069962 and 89.060585. Let me check what these correspond to. Let me look at the base peak 155.069962 more carefully - this is a very distinctive ion.
+
+Let me reconsider the compound class. The user asks whether it's terpenoid/sphingolipid/steroid/alkaloid. The mass 454 and the fragmentation pattern with losses 44 (CO2), 18 (H2O), 137... 
+
+Let me check the msms-decode rules for relevant classes. Let me look at what 155.07 and 89.06 might be. Let me check the neutral loss matches with proper precision and the complementary ions.
+
+Let me reconsider: the precursor given is 454.346. The fragment at 453.340485 (rel 0.05) is [M+H]-1 which would be... actually that's odd. And 435.290283 (rel 0.03). 
+
+Wait — 435.29 vs 453.34. Difference = 18.05 (H2O loss from 453). But the prompt lists 454->435 = 19.06. Hmm, if precursor is 454.346, then 454.346-435.290 = 19.056. That's not a clean loss. Actually [M+H-H2O]+ would be 436. But 435.29 is 453.34-18.05. So 453.34 could itself be a species. 
+
+Actually, note the fragment list includes 453.340485 which is essentially the neutral mass M (453.34). This might be an in-source species or [M+H] of a different form. Let me not overinterpret.
+
+Let me reconsider: This looks like it could be a **terpenoid** given mass 453-454 and the fragment series. Actually, let me reconsider the losses given: 454→317 = 137, 317→273 = 44 (CO2), 273→255 = 18 (H2O), 255→217 = 38, 217→163 = 54, 163→145 = 18.
+
+The 155.07 base peak and 89.06 strong peak. Let me check these masses against known ions. Let me look at the msms-decode rules and app-b feature ions.
+
+Let me look at what specific fragment formulas match 155.07, 89.06, 163.13, 145.12.
+[2026-09-05 11:26:33] [fragment_agent] [Action]
+calc_exact_mass({'formula': 'C10H11O2'})
+[2026-09-05 11:26:33] [fragment_agent] [Observation]
+{"formula": "C10H11O2", "exact_mass": 163.0759, "dbe": 5.5, "n_atoms": 23}
+[2026-09-05 11:26:33] [fragment_agent] [Action]
+calc_exact_mass({'formula': 'C7H9O'})
+[2026-09-05 11:26:33] [fragment_agent] [Observation]
+{"formula": "C7H9O", "exact_mass": 109.06534, "dbe": 3.5, "n_atoms": 17}
+[2026-09-05 11:26:33] [fragment_agent] [Action]
+calc_exact_mass({'formula': 'C8H13O3'})
+[2026-09-05 11:26:33] [fragment_agent] [Observation]
+{"formula": "C8H13O3", "exact_mass": 157.08647, "dbe": 2.5, "n_atoms": 24}
+[2026-09-05 11:26:33] [fragment_agent] [Action]
+calc_exact_mass({'formula': 'C12H13'})
+[2026-09-05 11:26:33] [fragment_agent] [Observation]
+{"formula": "C12H13", "exact_mass": 157.10173, "dbe": 6.5, "n_atoms": 25}
+[2026-09-05 11:26:33] [fragment_agent] [Action]
+calc_exact_mass({'formula': 'C7H13O2'})

@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.69, "scope": "待验证", "last_used": 1787562268.2295032, "used_count": 0, "layer": "long-term", "created_at": 1787562268.2295034, "field": "mother_core"}
+任务目标: 从 MS-MS 谱图推断化合物 ZGC0772-204060 的母核类别
+候选方案: -
+度量指标(JSON): {"base_peak":329.0654}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: 基峰 329.0654 = [M+H-30.0469]+（丢失 2CH3·）是 PMF flavone 的第一特征（FD-1）；丢失系列 -15/-30/-45/-48/-58 全部命中 PMF flavone DPI 清单。谱图中无 RDA 碎片 221.0813/181.0501，按互斥路径规则排除 flavanone/chalcone。1,3B+ 135.0441 命中 flavone 打分通道。综合判定为多甲氧基黄酮 flavone。

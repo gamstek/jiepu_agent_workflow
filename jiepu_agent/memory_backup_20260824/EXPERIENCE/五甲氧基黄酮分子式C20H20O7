@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.68, "scope": "五甲氧基黄酮（m/z 373）分子式判定", "last_used": 1787534275.8350031, "used_count": 2, "layer": "long-term", "created_at": 1787304746.7059896, "field": "molecular_formula"}
+任务目标: 由 [M+H]+ 373.1279 推断分子式
+候选方案: -
+度量指标(JSON): {"exact_mass":372.1209,"dbe":11,"ppm":0.48}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: [M+H]+ 373.128 对应中性分子 372.1209，分子式 C20H20O7（DBE=11，ppm 0.48）。DBE=11 与黄酮母核（C15H10O2 DBE=11）加甲氧基取代一致；无卤素/硫/磷同位素证据，仅 CHNO 即可收敛。

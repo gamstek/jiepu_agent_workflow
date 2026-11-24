@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.85, "scope": "待验证（标准答案比对确认 4 OH）", "last_used": 1787820772.6585355, "used_count": 0, "layer": "long-term", "created_at": 1787820772.6585355, "field": "substituent_count"}
+任务目标: 判定 C15H12O6 Eriodictyol 的取代基数量
+候选方案: -
+度量指标(JSON): {"count":4}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: C15H12O6 中全部 6 个 O 均为羟基（flavanone 骨架自带 1 个 4-酮氧），故取代基为 4 个 OH（A 环 2 个 + B 环 2 个）。数量由分子式氧数 + 骨架酮氧扣除直接确定，无需额外碎片证据。

@@ -1,0 +1,11 @@
+#MACFIN_META {"confidence": 0.65, "scope": "待验证 - 五甲氧基黄酮(PMF)分子式判定", "last_used": 1787825089.8151972, "used_count": 15, "layer": "long-term", "created_at": 1787708283.4227514, "field": "molecular_formula"}
+任务目标: 由 [M+H]+ 推断黄酮类化合物分子式（多化合物方法论卡）
+候选方案: -
+度量指标(JSON): {"ppm":0.75,"dbe":11}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验:
+【结论1 - ZGC0446 PMF】[M+H]+ 373.1279 对应中性 372.1206 Da，PMF筛表精确命中 5OCH3 flavone = C20H20O7（[M+H]+理论373.12818，偏差0.75ppm，DBE=11）。C20H20O7 无N、标称质量偶数符合氮规则。DBE=11 与黄酮母核(flavone 222 + 5×OCH3不增不饱和度)吻合。
+【结论2 - ZGC0152 quercetin】[M+H]+ 303.0497 对应中性 C15H10O7（理论 [M+H]+ 303.04993，偏差 0.76 ppm，DBE=11）。无甲氧基（无 −15/−30/−45 丢失系列），C15H10O7 落在 flavonol 母核（238+2O）范围内。
+【方法论】黄酮分子式判定可靠路径：由精确质量命中分子式筛表（flavone/isoflavone 222、flavonol 238、flavanone/chalcone 224 + 每甲氧基 +30）+ DBE 校验（黄酮母核 DBE=11）+ 氮规则。

@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.78, "scope": "待验证（仅标准答案比对，无真人确认）", "last_used": 1787820801.16811, "used_count": 6, "layer": "long-term", "created_at": 1787820772.1368113, "field": "mother_core"}
+任务目标: 判定 TCMNPID0032995（C15H10O6，[M+H]+=287.053）的母核大类
+候选方案: -
+度量指标(JSON): {"diagnostic_absent":"165.0187,199/215/229","neutral_loss_chain":"18/46/108/126/134/152"}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: C15H10O6 兼容 flavone/isoflavone/flavonol。定母核判别链：① C 环状态——脱水峰 [M+H-H2O] 269.048 仅 1.7%（弱）→ 不饱和 C 环，排除 flavanone/chalcone；② 判别性离子——165.0187（flavonol 专属 0,2A+，3-OH 标志）缺失 → 排除 flavonol（quercetin）；199/215/229（isoflavone 专属 [M-2CO+H]+）缺失 → 排除 isoflavone；③ 命中 1,3A+ 153.018（基峰，A 环 5,7-二OH）+ 1,3B+ 135.044 + 0,2B+ 137.022（B 环 3',4'-二OH）→ flavone。中性丢失谱 18/46/108/126/134/152 与 luteolin 完全吻合。165 缺失 = 无 3-OH 是排除 flavonol 的关键，禁止用"3-OH 被甲氧基甲基化"圆缺失。

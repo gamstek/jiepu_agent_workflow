@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.72, "scope": "待验证：仅标准答案单证据比对，无真人确认", "last_used": 1787821425.979972, "used_count": 0, "layer": "long-term", "created_at": 1787821425.979972, "field": "smiles"}
+任务目标: 由 MS/MS 谱图推断 TCMNPID0073853 的 SMILES
+候选方案: -
+度量指标(JSON): {"evidence_count":2}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: SMILES：Oc1ccc(cc1O)C1CC(=O)c2c(O)cc(O)cc2O1（eriodictyol，5,7,3',4'-四羟基 flavanone）。由母核 flavanone + A 环 5,7-二OH（1,3A⁺ 153.0174）+ B 环 3',4'-二OH（1,3B⁺ 163.0385）拼装，与标准答案规范化一致。

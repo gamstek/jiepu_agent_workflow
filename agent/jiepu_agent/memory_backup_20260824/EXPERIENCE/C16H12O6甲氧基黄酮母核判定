@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.68, "scope": "正离子[M+H]+MS/MS,甲氧基黄酮苷元母核判定", "last_used": 1787535743.5377982, "used_count": 0, "layer": "long-term", "created_at": 1787535743.5377984, "field": "mother_core"}
+任务目标: 由碎片证据判定C16H12O6苷元的母核大类
+候选方案: -
+度量指标(JSON): {}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: 母核为黄酮(flavone)。关键证据:A环RDA碎片153.0180(C7H5O4)为黄酮C环RDA裂解特征;互补离子对153.018+149.0595≈[M+H]+(302.0775,误差7.2mDa)为C环RDA裂解标志;DBE=11符合甲氧基黄酮。排除黄烷酮/异黄酮/查尔酮(其RDA碎片或B环连接不同)。

@@ -1,0 +1,11 @@
+#MACFIN_META {"confidence": 0.7, "scope": "待验证；仅标准答案比对，单化合物", "last_used": 1787824851.7688406, "used_count": 0, "layer": "long-term", "created_at": 1787824792.126616, "field": "molecular_formula"}
+任务目标: 由 MS/MS 谱图推断 PMF 类化合物的分子式（方法论，含 ZGC0497 与 ZGC0101 两实例）
+候选方案: -
+度量指标(JSON): {"ZGC0497_ppm":2.86,"ZGC0497_dbe":10,"ZGC0101_ppm":0.61,"ZGC0101_dbe":11}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验:
+【实例 ZGC0497-204060】母离子 [M+H]+ 实测 257.0801 对 C15H13O4+ 理论 257.08084，ppm 2.86，DBE=10，无 N 满足氮规则（偶数标称质量）。C15H12O4 经分子式筛表唯一匹配 flavanone/chalcone 母核（C15H12O2=224, DBE=10）+2 OH；flavone/isoflavone/flavonol 母核 DBE=11（H=10）与 H=12 不符排除。
+【实例 ZGC0101-204060】六甲氧基 flavone：母离子 [M+H]+ 403.1385 → 中性 C21H22O8（理论 [M+H]+ 403.13874，偏差 0.61 ppm），DBE=11 与 flavone 母核 C15H10O2 完全一致。筛表 C21H22O8 = 6OCH3 flavone（[M+H]+ 403）精确命中；flavanone/chalcone 对应 C21H24O8（[M+H]+ 405）与实测 403.1385 不匹配排除。
+方法论共性：判分子式先做 DBE+O 数筛表穷举，再核对氮规则与 ppm；flavone 母核 DBE=11，flavanone/chalcone 母核 DBE=10。

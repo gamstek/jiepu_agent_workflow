@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.66, "scope": "待验证（标准答案比对确认 SMILES 一致）", "last_used": 1787820359.2724528, "used_count": 2, "layer": "long-term", "created_at": 1787820359.2724528, "field": "smiles"}
+任务目标: 由 flavanone 骨架 + 5,7,3',4'-四OH 拼出 Eriodictyol SMILES
+候选方案: -
+度量指标(JSON): {"match":"canonical"}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: 由母核（flavanone）+ 取代基（A 环 5,7-二OH、B 环 3',4'-二OH）拼出 SMILES：Oc1ccc(cc1O)C2CC(=O)c3c(O)cc(O)cc3O2。规范化后（O=C1CC(c2ccc(O)c(O)c2)Oc2cc(O)cc(O)c21）与标准答案完全一致。SMILES 由骨架 + 已定位置的取代基直接组装，无需额外碎裂证据。

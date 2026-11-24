@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.66, "scope": "kaempferol 完整结构；[M+H]+ 正离子", "last_used": 1787537388.2477443, "used_count": 0, "layer": "long-term", "created_at": 1787537388.2477446, "field": "smiles"}
+任务目标: 由 C15H10O6 正离子谱推断完整 SMILES
+候选方案: -
+度量指标(JSON): {"smiles":"C1=CC(=CC=C1C2=C(C(=O)C3=C(C=C(C=C3O2)O)O)O)O"}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: C15H10O6 正离子谱对应 kaempferol（3,5,7,4'-四羟基黄酮醇），SMILES=C1=CC(=CC=C1C2=C(C(=O)C3=C(C=C(C=C3O2)O)O)O)O。SMILES 由母核（flavonol）+取代位（3,5,7,4' 四 OH）拼合，需母核与位置推断链完整才可写出；若母核或位置任一不确定，应如实标注而不强行给 SMILES。

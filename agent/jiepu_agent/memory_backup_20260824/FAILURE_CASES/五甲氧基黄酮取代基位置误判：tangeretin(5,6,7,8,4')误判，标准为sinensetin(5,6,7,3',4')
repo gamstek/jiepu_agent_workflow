@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.68, "scope": "", "last_used": 1787543669.4589853, "used_count": 3, "layer": "failure", "created_at": 1787541826.6182485, "field": "substituent_position"}
+任务目标: 从MS/MS谱图推断五甲氧基黄酮的取代基位置与SMILES
+候选方案: -
+度量指标(JSON): {"molecular_formula_match":true,"mother_core_match":true,"substituent_count_match":true,"substituent_position_match":false,"smiles_match":false}
+成功标签: failed
+失败类型: analysis_error
+失败原因: B环甲氧基数量误判：将B环碎片163.0753(C10H11O2)归为单一4'-OCH3，但标准为3',4'-二甲氧基(B环含2个甲氧基)，导致位置整体偏移；A环甲氧基位置(5,6,7 vs 5,6,7,8)仅凭MS/MS无法唯一确定时，未结合B环二甲氧基特征交叉约束，错误选定tangeretin(5,6,7,8,4')而非sinensetin(5,6,7,3',4')。教训：多甲氧基黄酮位置判定必须同时核对A环与B环甲氧基数量总和=5，且B环碎片若支持二甲氧基则不能归为单甲氧基。
+可复用经验: 多甲氧基黄酮(PMF)位置判定时：①必须交叉核对A环+B环甲氧基总数=总取代数；②B环含甲氧基碎片若质量差支持两个OCH3(如C10H11O2对应B环C6H4(OMe)2)则不能归为单一4'-OCH3；③A环高氧碎片(199.0237 C8H7O6/181.0131 C8H5O5)只能证明A环多甲氧基，不能区分5,6,7 vs 5,6,7,8，需结合B环甲氧基数反向约束A环剩余甲氧基数。

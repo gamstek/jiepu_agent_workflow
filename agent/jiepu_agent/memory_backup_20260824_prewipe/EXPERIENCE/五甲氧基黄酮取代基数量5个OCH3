@@ -1,0 +1,8 @@
+#MACFIN_META {"confidence": 0.68, "scope": "五甲氧基黄酮，待验证", "last_used": 1787562002.8814843, "used_count": 0, "layer": "long-term", "created_at": 1787562002.8814845, "field": "substituent_count"}
+任务目标: 从MS-MS谱图推断五甲氧基黄酮取代基数量
+候选方案: -
+度量指标(JSON): {}
+成功标签: success
+失败类型: -
+失败原因: -
+可复用经验: C20H20O7 = flavone母核C15H10O2 + 5×OCH3，取代基数量5个甲氧基确定。分子式与母核确定后，取代基数量由元素组成直接推出，无需依赖碎片。
