@@ -1,42 +1,60 @@
-# jiepu_agent · 解谱 AI Agent
+# 解谱主线 · LangGraph 版（v0.34）
 
-新版固定编排主线已迁移到 LangGraph，当前为 S1–S6 加独立 R 检索节点，支持 SQLite 检查点、单步和跨进程恢复。当前入口、安装及验证说明见 [jiepu_agent/README_WORKFLOW.md](jiepu_agent/README_WORKFLOW.md)。下文保留原多 Agent 架构说明。
+从 MS/MS 谱图推断分子式、母核、取代基及候选结构。采用 **固定阶段编排＋程序工具核算＋阶段内模型分析**，复用原版解谱提示词、Skill 与工具接口。
 
-从 MS/MS 谱图（precursor m/z + 20/40/60 eV 碎片峰）推断未知化合物结构（骨架类别、取代基数量与位置）的
-AI Agent 系统。以黄酮类为核心场景，采用 **multi-agent 编排 + 裁判打分 + 经验记忆库** 的架构。
+```text
+S1 事实整理 → S2 分子式与加合物 → R 谱库检索
+→ S3 母核 → S4 取代基与位置 → S5 组装与校验 → S6 校验报告
+```
+
+LangGraph 管理节点、条件跳转、检查点与暂停恢复；项目代码管理事实卡、工具调用、候选检查及重试/回溯条件。模型在 S2–S6 分析，S1 与 R 为程序节点。
 
 ## 目录结构
 
-```
+```text
 jiepu_agent/
-├── AGENT.md                     # 系统宪法：解谱推理协议（分子式先行、多候选输出、换大类硬性命令等）
-├── main_agent.py                # 单 Agent 入口
-├── main_multi_agent.py          # 多 Agent 编排入口
-├── main_multi_agent_web.py      # Web 服务入口
-├── macfin/                      # 核心实现
-│   ├── agents/                  # 各子智能体（碎片/检索/裁判 …）
-│   ├── constitution.py          # 宪法加载与校验
-│   ├── tools/  utils/
-│   └── web/                     # FastAPI 服务 + 前端
-│       ├── app.py  session_manager.py
-│       └── static/              # Multi-Agent 控制台前端（index.html / app.js / styles.css）
-├── memory/                      # 经验记忆库：EXPERIENCE / FAILURE_CASES / KNOWLEDGE
-├── skills/                      # 领域技能卡片（黄酮苷、花青素、C-糖苷、DART-MS/MS …）
-├── rag/                         # 文献检索/入库脚本
-├── result/                      # 运行产物存档：history/（单会话）与 multi_agent/（多智能体会话）
-└── tests/                       # 测试与 fixtures
+├── main_workflow_web.py         # 新版 Web 入口
+├── requirements-workflow.txt    # 新版运行依赖
+├── config/                     # 模型与评分配置
+├── macfin/
+│   ├── orchestration/          # 节点、状态、路由、事实卡与检查点
+│   ├── tools/                  # 共用化学计算与检索工具
+│   ├── evaluation/             # 离线指标统计
+│   └── web/                    # Web API 与 static_dev 前端扩展
+├── skills/                     # 领域规则
+├── memory/                     # 历史经验，默认只读召回
+├── docs/orchestration/          # 设计、交接与历史修改说明
+└── result/                     # 会话、运行记录和报告
 ```
 
 ## 运行
 
+在 jiepu_agent 目录激活 Python 环境后安装依赖：
+
 ```bash
-conda env create -f environment.yml     # 或 pip install -r jiepu_agent/requirements.txt
-# 依赖 .env 中的模型 API key（.env/ 已被 .gitignore 排除，本仓库不含任何密钥）
-python jiepu_agent/main_multi_agent_web.py
+python -m pip install -r requirements-workflow.txt
 ```
 
-## 说明
+环境变量填写：在`config/default.py`添加 `DEEPSEEK_API_KEY`，按需设置 `DEEPSEEK_BASE_URL`、`DEEPSEEK_MODEL`。
 
-- 语料/模型/中间数据（`models/`、`方法/`、`data/`、`*.mgf`、`*.csv`）与 `.env/` 不入库，见 `.gitignore`。
-- `jiepu_agent/result/` 保留会话存档用于复盘与回归，其中含实验谱图与推理过程；仓库为私有。
-- 开发过程记忆见 `.dsh/`（开发全过程总结、会话索引）。
+```bash
+python main_workflow_web.py --host 127.0.0.1 --port 8006 --history-dir result/workflow_history --result-dir result/workflow
+```
+
+打开 `http://127.0.0.1:8006/`。支持自动运行、单步执行、继续、流程图查看及运行记录导入/导出。单步执行一次节点尝试；暂停后用“执行下一步”或“继续全部”恢复。
+
+## 结果与评测
+
+每次运行保存事实卡、工具/模型日志、SQLite 检查点及报告；唯一 Top-1 另存 `prediction_record.json`，汇总至结果根目录的 `predictions.csv`。
+
+```bash
+python evaluate_predictions.py --predictions result/workflow/predictions.csv --labels ../batch_测试二_input.csv --output-dir result/evaluation --mces
+```
+
+按已完成结果统计骨架、取代基数量、位置和完整结构指标；`--mces` 为可选结构距离评测。真实标签仅供离线评测。
+
+## 说明与文档
+
+- 当前支持有限重试、分子式复核和有依据的母核回溯；S5 保留有效结构，仅补查未完成分支。S6 使用专用输入视图，前体元素差量压缩尚未实施。
+- 修改代码、规则或执行配置后需新建运行，旧检查点不能跨不兼容版本继续。候选通过程序检查不等于结构确证，六维证据分不是正确概率。
+-
