@@ -10,7 +10,7 @@ from pathlib import Path
 from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
 
-ENGINE_VERSION="langgraph-workflow-0.34"
+ENGINE_VERSION="langgraph-workflow-0.35"
 
 
 def fingerprint(settings,tool_version,*,family_reviews=None,execution_scope=None):
@@ -29,7 +29,7 @@ def fingerprint(settings,tool_version,*,family_reviews=None,execution_scope=None
         except PackageNotFoundError:packages[name]="unavailable"
     # Keys can be rotated. Endpoint/model/output parameters cannot silently change
     # the meaning of a resumed analysis. No key is included in the manifest.
-    profile=dict(base_url=settings.base_url.rstrip("/"),model=settings.model,max_tokens=settings.max_tokens,
+    profile=dict(base_url=settings.base_url.rstrip("/"),model=settings.model,timeout=settings.timeout,max_tokens=settings.max_tokens,
                  stage_max_tokens=settings.stage_max_tokens)
     from .calculations import library
     digest.update(json.dumps(library.library_sources(),sort_keys=True,ensure_ascii=False).encode())

@@ -1,4 +1,4 @@
-# 解谱主线 · LangGraph 版（v0.34）
+# 解谱主线 · LangGraph 版（v0.35）
 
 从 MS/MS 谱图推断分子式、母核、取代基及候选结构。采用 **固定阶段编排＋程序工具核算＋阶段内模型分析**，复用原版解谱提示词、Skill 与工具接口。
 
@@ -37,6 +37,8 @@ python -m pip install -r requirements-workflow.txt
 
 环境变量填写：在`config/default.py`添加 `DEEPSEEK_API_KEY`，按需设置 `DEEPSEEK_BASE_URL`、`DEEPSEEK_MODEL`。
 
+模型读取超时默认150秒；已有环境变量或`.env`中的`WORKFLOW_API_TIMEOUT`也需设为`150`。新版压缩模型输入，完整证据和失败展示保留，详见[v0.35说明](docs/orchestration/v0.35_输入去重与S6预算.md)。
+
 ```bash
 python main_workflow_web.py --host 127.0.0.1 --port 8006 --history-dir result/workflow_history --result-dir result/workflow
 ```
@@ -55,6 +57,6 @@ python evaluate_predictions.py --predictions result/workflow/predictions.csv --l
 
 ## 说明与文档
 
-- 当前支持有限重试、分子式复核和有依据的母核回溯；S5 保留有效结构，仅补查未完成分支。S6 使用专用输入视图，前体元素差量压缩尚未实施。
+- 当前支持有限重试、分子式复核和有依据的母核回溯；S5 保留有效结构，仅补查未完成分支。S3/S4去重共享表，S6压缩差量、统一规则预算，超时重试使用更小视图；实际效果需服务器新运行确认。
 - 修改代码、规则或执行配置后需新建运行，旧检查点不能跨不兼容版本继续。候选通过程序检查不等于结构确证，六维证据分不是正确概率。
 -

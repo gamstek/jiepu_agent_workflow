@@ -24,6 +24,7 @@ from .reporting import report_packet,validate_synthesis,inherited_rule_excerpts,
 from .rule_context import RuleRetriever, screen_modification_terms
 from .experience import memory_configuration
 from .shared_context import compact_fact_card,retry_feedback
+from .stage_input import project_stage_input
 from .schemas import ExperienceRetrieval,RuleTopic
 from .report_facts import count_label_conflict
 from .reference_validation import reference_issues
@@ -330,6 +331,8 @@ class RealNodes:
                 payload["structure_branches"]=[b.model_dump(mode="json") for b in state.structure_candidates.branches]
             payload["previous_attempt"]=feedback
         payload.update(extra)
+        if stage in (Stage.SCAFFOLD,Stage.MODIFICATION):
+            payload=project_stage_input(payload)
         return payload,evidence
 
     @staticmethod
@@ -1089,7 +1092,7 @@ class RealNodes:
         synthesis=self.client.request(Stage.REPORT,STAGE_INSTRUCTIONS[Stage.REPORT],payload,ReportSynthesis)
         synthesis=self._checked_synthesis(synthesis,payload)
         return NodeOutput(ValidationReport(**baseline,synthesis=synthesis,synthesis_status="completed",
-            rule_refs=tuple(e.evidence_id for e,_ in retrieved)),added+(input_ev,))
+            rule_refs=tuple(r["evidence_id"] for r in payload["rules"])),added+(input_ev,))
 
     def mapping(self):
         return dict(zip(Stage,(self.facts,self.formula,self.retrieval,self.scaffold,self.modification,self.assembly,self.report)))

@@ -16,7 +16,7 @@ class ModelSettings:
     base_url: str
     api_key: str = field(repr=False)
     model: str
-    timeout: float = 90
+    timeout: float = 150
     max_tokens: int = 4096
     stage_max_tokens: tuple[tuple[str, int], ...] = (("S3", 8192), ("S4", 8192), ("S6", 8192))
 
@@ -29,7 +29,7 @@ class ModelSettings:
         result = cls(base_url=os.getenv("DEEPSEEK_BASE_URL") or cfg["base_url"],
                      api_key=os.getenv("DEEPSEEK_API_KEY") or cfg.get("api_key", ""),
                      model=os.getenv("DEEPSEEK_MODEL") or cfg["model"],
-                     timeout=float(os.getenv("WORKFLOW_API_TIMEOUT", "90")),
+                     timeout=float(os.getenv("WORKFLOW_API_TIMEOUT", "150")),
                      max_tokens=int(os.getenv("WORKFLOW_MAX_TOKENS", "4096")),
                      stage_max_tokens=tuple((s,int(os.getenv("WORKFLOW_"+s+"_MAX_TOKENS","8192"))) for s in ("S3","S4","S6")))
         if not result.api_key:
@@ -70,14 +70,14 @@ class JsonModelClient:
                   "只返回一个JSON对象，不调用工具，不决定流程，不修改工具数值，不编造未提供的实验条件。"
                   "所有结论引用给出的evidence_id；未知或歧义如实保留。\n" + instructions
                   + "\n输出紧凑JSON，省略null和默认空列表；解释短句化；先覆盖强峰，不重复展开同一候选的弱峰。"
-                  + "\nJSON Schema:\n" + json.dumps(model.model_json_schema(), ensure_ascii=False))
+                  + "\nJSON Schema:\n" + json.dumps(model.model_json_schema(), ensure_ascii=False, separators=(",", ":")))
         base = self.settings.base_url.rstrip("/")
         if not base.endswith("/v1"):
             base += "/v1"
         budget_records=[r for r in self.records if not self.attempt_id or r.get("attempt_id")!=self.attempt_id]
         body = {"model": self.settings.model, "messages": [
             {"role": "system", "content": system},
-            {"role": "user", "content": json.dumps(payload, ensure_ascii=False, default=str)},
+            {"role": "user", "content": json.dumps(payload, ensure_ascii=False, default=str, separators=(",", ":"))},
         ], "temperature": 0, "max_tokens": self.settings.output_budget(stage.value,budget_records),
             "response_format": {"type": "json_object"}}
         request_key=hashlib.sha256((str(self.attempt_id)+json.dumps(body,ensure_ascii=False,sort_keys=True,default=str)).encode()).hexdigest()
@@ -92,7 +92,8 @@ class JsonModelClient:
             try:return model.model_validate_json(content)
             except ValueError as exc:raise RetryableNodeError(f"节点JSON输出无效：{str(exc)[:1200]}") from exc
         record = {"stage": stage.value, "purpose":payload.get("task","stage_analysis"),
-                  "request": body, "status": "requesting","request_key":request_key,"attempt_id":self.attempt_id}
+                  "request": body, "status": "requesting","request_key":request_key,"attempt_id":self.attempt_id,
+                  "read_timeout_seconds":self.settings.timeout}
         self.records.append(record)
         self.persist()
         try:

@@ -77,7 +77,7 @@ def tool_inventory(names):
 def workflow_catalog():
     from .calculations import TOOLS
     from .protocol import RULE_PRIORITIES,legacy_context
-    return dict(version="0.34",tool_injection="程序按阶段固定调用；LLM请求不注册tools",
+    return dict(version="0.35",tool_injection="程序按阶段固定调用；LLM请求不注册tools",
         shared_fact_card="S1原始输入与计算不修改；S2回溯仅追加来源明确的分子式与计算，S2-S6读取当前一致视图",
         formula_review=dict(sources=["S3","S4"],destination="S2",max_reviews=1,max_proposals=3,
             pool_sources=["upstream_proposal","rule_seed","model_review"],formal_admission_budget=3,

@@ -3,7 +3,9 @@ from collections import Counter
 import json
 import re
 
-VIEW_VERSION = "s6-input-1"
+from .report_compaction import compact_report_extras
+
+VIEW_VERSION = "s6-input-2"
 
 
 def _size(value):
@@ -171,8 +173,8 @@ def _peak_view(state, payload):
 def _fact_view(state, payload, protected, fragment_ids, observation_ids):
     card = state.facts_result.fact_card
     active = set(state.formula_assessment.active_formula_ids) if state.formula_assessment else set()
-    # The unchanged 160 direct differences and other external fields must still
-    # resolve to their real fragments/peaks, even for competing parent formulas.
+    # Every relationship actually sent must resolve to its real fragments and
+    # peaks, including evidence for competing parent formulas.
     external = {key: value for key, value in payload.items() if key not in (
         "fact_card", "evidence_sources", "allowed_evidence_ids", "peak_analysis", "formula_assessment")}
     strings = set(_strings(external))
@@ -231,18 +233,26 @@ def _fact_view(state, payload, protected, fragment_ids, observation_ids):
         details_ref="fact_card_evidence.json", model_can_fetch_omitted_details=False)
 
 
-def project_report_input(payload, state):
-    """Project exactly the five authorized categories; leave other fields intact."""
+def project_report_input(payload, state, *, retry_level=0):
+    """Compact model input only; mandatory assignments and validators stay intact."""
     fields = ("fact_card", "formula_assessment", "scaffolds", "modifications", "peak_analysis",
-              "fragment_relationships", "evidence_sources", "allowed_evidence_ids")
+              "fragment_relationships", "evidence_sources", "allowed_evidence_ids", "derived_precursor_losses",
+              "precursor_losses", "rules", "experience_retrievals", "experience_hits", "structures",
+              "structure_validation_summary", "candidate_score_inputs")
     before = {key: _size(payload.get(key)) for key in fields}
+    original_size = _size(payload)
     view = dict(payload)
     view["formula_assessment"] = _formula_assessment(state.formula_assessment)
     view["scaffolds"], view["modifications"] = _plans(payload)
     peak_rows, relations, protected, fragments, observations = _peak_view(state, view)
     view["peak_analysis"] = peak_rows
     view["fragment_relationships"] = relations
+    compact_report_extras(view, state, protected, fragments, observations, retry_level)
     view["fact_card"] = _fact_view(state, view, protected, fragments, observations)
+    if retry_level:
+        view["timeout_repair_task"] = dict(previous_read_timeouts=retry_level,
+            task="上次未收到模型回复，本次改用更小证据视图。综合全部候选并保留反对证据和不确定性，不重做枚举，不把省略明细当作不存在。",
+            output_contract="仍覆盖全部report_targets及五个分析主题，逐句保留真实证据引用")
     known = {row["evidence_id"]: row for row in payload["evidence_sources"]}
     used = set()
     for text in _strings({key: value for key, value in view.items() if key not in ("evidence_sources", "allowed_evidence_ids")}):
@@ -253,8 +263,10 @@ def project_report_input(payload, state):
     view["allowed_evidence_ids"] = sorted(used)
     after = {key: _size(view.get(key)) for key in fields}
     view["s6_input_view"] = dict(version=VIEW_VERSION, before_characters=before, after_characters=after,
+        timeout_retry_level=retry_level, payload_before_characters=original_size, payload_after_characters=_size(view),
         full_evidence_source_count=len(known), sent_evidence_source_count=len(used),
-        changed_categories=["fact_card", "formula_assessment", "scaffold_and_modification", "peak_and_path", "evidence_index"],
-        unchanged_categories=["rules", "derived_precursor_losses", "experience_retrievals", "experience_hits", "candidate_score_inputs"],
+        changed_categories=["fact_card", "formula_assessment", "scaffold_and_modification", "peak_and_path", "evidence_index",
+            "derived_losses", "merged_rule_budget", "experience", "structure_and_score_metadata"],
+        unchanged_categories=["original_state", "candidate_ids", "report_targets", "output_schema", "dimension_scores_and_weights", "validation_constraints"],
         boundary="这是发送视图，不改State和事实卡；引用仅来自本请求白名单。省略项不表示排除；详情路径只供审计，模型不能自动读取。pass只表示对应程序约束通过，不确认机理/位置/身份。字符数不是token数。")
     return view

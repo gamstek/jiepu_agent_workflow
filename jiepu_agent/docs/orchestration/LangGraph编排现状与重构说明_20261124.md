@@ -1,6 +1,8 @@
 # 解谱Agent：LangGraph编排现状与重构说明
 
-整理日期：2026-11-24。代码基线：`langgraph-workflow-0.34`。
+整理日期：2026-11-24，更新：2026-11-25。代码基线：`langgraph-workflow-0.35`。
+
+v0.35将默认读取超时设为150秒，新增S3/S4发送视图去重，以及S6差量表、合并规则预算、结构/评分/经验去重和超时后的精简重试。完整State、事实卡、候选、校验、重试次数及失败展示保留；详见[v0.35输入优化说明](v0.35_输入去重与S6预算.md)。本次仅静态修改，尚待服务器验证。
 
 本文所有代码路径均相对项目主代码目录 `jiepu_agent/`。原版多Agent入口、旧副本与历史输出不作为新版工作流实现依据。
 
@@ -80,7 +82,8 @@ ToolRunner                JsonModelClient
 |`macfin/orchestration/real_nodes.py`|实际阶段实现、模型上下文、固定工具顺序及修复任务|
 |`macfin/orchestration/assembly_scope.py`|S5已完成/未完成分支识别、请求范围裁剪和定向修复任务|
 |`macfin/orchestration/structure_assembly.py`|项目自定义的有限位点编辑计划及RDKit组装入口|
-|`macfin/orchestration/reporting.py`、`report_input.py`|S6报告数据包及五类输入投影视图；不替换原始State|
+|`macfin/orchestration/reporting.py`、`report_input.py`、`report_compaction.py`|S6报告数据包、证据投影、差量/规则/经验预算及超时后的更小视图；不替换原始State|
+|`macfin/orchestration/stage_input.py`|S3/S4重复峰、碎片、前体丢失和枚举明细的发送侧去重|
 |`macfin/orchestration/calculations.py`|`FactCardBuilder`、`ToolRunner`和计算适配|
 |`macfin/orchestration/model_client.py`|模型请求、JSON解析、引用校验与请求记录复用|
 |`macfin/orchestration/context_policy.py`|阶段工具权限、Skill包适用范围和运行目录表|
@@ -182,7 +185,7 @@ next_node: str # 已校验的目标节点
 - 事实卡存于`facts_result.fact_card`，保存S1输入和计算。
 - S2选择的活动分子式另存`active_formula_ids`；S3/S4不得从共享事实卡中自行重新激活未选候选。
 - 母核、修饰、SMILES和综合分析分别保存在对应阶段结果中，后续模型通过程序组装的payload读取。
-- 共享摘要由`shared_context.compact_fact_card`生成。正常S6报告再经`report_input.project_report_input`投影，压缩事实卡、母核/修饰、峰/路径、来源索引及分子式评估五类输入。原始卡、S1—S5及其他输入类别保留，压缩前后字符数和省略范围进入请求记录。
+- 共享摘要由`shared_context.compact_fact_card`生成。S3/S4再去重重复表；正常S6经`report_input.project_report_input`及`report_compaction`投影，压缩事实卡、方案、峰/路径、来源、分子式评估，并统一差量、规则、经验和结构/评分元数据的发送视图。原始卡及State保留，压缩前后字符数和省略范围进入请求记录。
 - 每次模型请求主要由阶段提示词、当前payload、JSON Schema组成，不是把全部聊天记录自动塞给每个节点。
 
 ### 5.3 追加和回溯
@@ -245,6 +248,8 @@ next_node: str # 已校验的目标节点
 模型请求不注册工具。节点程序先计算与检索，再把结果、允许引用的证据、规则片段及必要修复任务传给模型。
 
 规则按阶段、候选母核/修饰、极性、已知仪器能力及模型请求的规则主题过滤。通常最多6个规则文件、单文件4800字符、总16000字符；按完整段落选择。分子式专门复核继承此前实际加载的有限片段，不全量注入Skill。
+
+S6对检索与继承合并后的正文另设统一预算：首次12000字符，一次/两次读取超时后分别8000/5000字符。阶段协议在system中发送一次。S6真实发送范围以`report_rule_selection`为准，省略不代表化学排除，完整引用及原规则仍留在审计来源中。
 
 模型能够分析并请求下一次补充规则主题，但下一次实际读取仍由程序按范围和预算执行。知识包可加载，不等于其中每条化学规则都已验证适用于当前样品。
 

@@ -225,7 +225,7 @@ def report_packet(state,decision,selected,checks,rules,manifest,input_evidence):
         fragment_relationships=dict(scope=relations.scope,paths=[p.model_dump(mode="json") for p in relations.paths[:12]]) if relations else None,
         precursor_losses=[n.model_dump(mode="json") for n in card.neutral_losses if n.from_peak_id is None],
         derived_precursor_losses=[dict(f.model_dump(mode="json"),evidence_refs=relations.evidence_refs)
-            for f in relations.formula_loss_candidates if f.from_fragment_id is None][:160] if relations else [],
+            for f in relations.formula_loss_candidates if f.from_fragment_id is None] if relations else [],
         complementary_ions=[c.model_dump(mode="json") for c in card.complementary_ions],
         program_evidence_availability=dict(spectral_library=dict(status=state.retrieval_result.search.status if state.retrieval_result else "not_run",
                 match_count=len(state.retrieval_result.search.matches) if state.retrieval_result else 0),
@@ -242,7 +242,9 @@ def report_packet(state,decision,selected,checks,rules,manifest,input_evidence):
         allowed_evidence_ids=sorted({e.evidence_id for e in evidence}),
         evidence_sources=[dict(evidence_id=e.evidence_id,kind=e.kind,reference=e.reference,description=e.description) for e in evidence],
         context_manifest=manifest)
-    return project_report_input(packet,state)
+    read_timeouts=sum(a.stage_id==Stage.REPORT and any("ReadTimeout" in e.message for e in a.errors)
+                      for a in state.attempt_history)
+    return project_report_input(packet,state,retry_level=min(2,read_timeouts))
 
 
 def normalize_program_references(synthesis,payload):
