@@ -13,6 +13,15 @@ from .precursors import hypothesis_context
 from .report_input import project_report_input
 
 
+def extended_review_note(state):
+    """One-line note when S4 exhaustion tried the extended-window review."""
+    trigger=state.formula_review_trigger
+    if (trigger and trigger.source_stage==Stage.MODIFICATION
+            and any(p.reason.startswith("程序预核算") for p in state.formula_review_request)):
+        return "S4三次无可用修饰且无模型分子式提案；已尝试扩展窗口复核（前体5ppm仍失败，扩展窗口仅作暂定假设，不记通过）"
+    return None
+
+
 def bound_assessment_targets(required, optional):
     """Reserve primary targets before admitting optional upstream assessments."""
     primary=list({(t["target_id"],t["target_kind"]):t for t in required}.values())
@@ -86,10 +95,11 @@ def abstention_packet(state, input_ev):
         precursor_hypotheses=[h.model_dump(mode="json") for h in card.precursor_hypotheses],
         formula_candidates=[dict(candidate_id=f.candidate_id, formula=f.formula, ppm_abs=str(f.ppm_abs),
             exact_mass=str(f.exact_mass), dbe=str(f.dbe), precursor_hypothesis_id=f.precursor_hypothesis_id,
-            mass_conflict=f.mass_conflict, evidence_refs=f.evidence_refs) for f in formulas],
+            mass_conflict=f.mass_conflict, window=f.window, evidence_refs=f.evidence_refs) for f in formulas],
         formula_mass_conflicts=[dict(formula=f.formula, ppm_abs=str(f.ppm_abs)) for f in formulas if f.mass_conflict],
         formula_review=dict(count=state.formula_review_count,
             trigger=state.formula_review_trigger.model_dump(mode="json") if state.formula_review_trigger else None,
+            **({"note": extended_review_note(state)} if extended_review_note(state) else {}),
             requests=[p.model_dump(mode="json") for p in state.formula_review_request],
             records=[r.model_dump(mode="json") for r in state.formula_assessment.review_records] if state.formula_assessment else []),
         scaffolds=[dict(candidate_id=c.candidate_id, subtype=c.subtype, formula_candidate_id=c.formula_candidate_id,
@@ -213,6 +223,7 @@ def report_packet(state,decision,selected,checks,rules,manifest,input_evidence):
         structures=[c.model_dump(mode="json") for c in valid],
         formula_mass_conflicts=[f.model_dump(mode="json") for f in card.formula_candidates if f.mass_conflict],
         formula_review=dict(count=state.formula_review_count, requests=[p.model_dump(mode="json") for p in state.formula_review_request],
+            **({"note": extended_review_note(state)} if extended_review_note(state) else {}),
             records=[r.model_dump(mode="json") for r in state.formula_assessment.review_records] if state.formula_assessment else []),
         peak_analysis=[dict(target_id=a.target_id,unexplained_strong_peak_ids=a.unexplained_strong_peak_ids,
             spectrum_profile=a.spectrum_profile,missing_peak_applicability=a.missing_peak_applicability,

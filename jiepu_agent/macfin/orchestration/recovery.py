@@ -10,7 +10,7 @@ from pathlib import Path
 from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
 
-ENGINE_VERSION="langgraph-workflow-0.35"
+ENGINE_VERSION="langgraph-workflow-0.38"
 
 
 def fingerprint(settings,tool_version,*,family_reviews=None,execution_scope=None):

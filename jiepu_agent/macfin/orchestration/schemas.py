@@ -143,6 +143,8 @@ class FormulaCandidate(Contract):
     neutral_ppm_abs: Nonnegative | None = None
     origin: Literal["mass_enumeration", "fragment_hypothesis"] = "mass_enumeration"
     mass_conflict: bool = False
+    # Precursor search window is independent from the per-fragment mass tier.
+    window: Literal["standard", "extended"] = "standard"
     support_peak_ids: tuple[Text, ...] = ()
     proposal_reason: str = ""
 
@@ -711,6 +713,13 @@ class FormulaReviewRecord(Contract):
     claimed_support_peak_ids: tuple[Text, ...] = ()
     verified_support_peak_ids: tuple[Text, ...] = ()
     unmatched_support_peak_ids: tuple[Text, ...] = ()
+    # Precursor window and per-fragment tiers stay audit fields: they are not
+    # downgraded or merged with the "unmatched" state.
+    window: Literal["standard", "extended"] | None = None
+    strict_support_peak_ids: tuple[Text, ...] = ()
+    expanded_support_peak_ids: tuple[Text, ...] = ()
+    searched_no_match_peak_ids: tuple[Text, ...] = ()
+    not_computed_strong_peak_ids: tuple[Text, ...] = ()
     fact_card_candidate_id: Text | None = None
     mass_conflict: bool | None = None
     program_eligible: bool | None = None

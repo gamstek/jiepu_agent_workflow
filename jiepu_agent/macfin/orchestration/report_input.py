@@ -5,7 +5,7 @@ import re
 
 from .report_compaction import compact_report_extras
 
-VIEW_VERSION = "s6-input-2"
+VIEW_VERSION = "s6-input-3"
 
 
 def _size(value):
@@ -200,7 +200,7 @@ def _fact_view(state, payload, protected, fragment_ids, observation_ids):
         spectrum_metadata_ref="spectrum_metadata", observed_isotopes_ref="observed_isotopes",
         precursor_hypotheses=hypotheses,
         formula_inventory=[dict(candidate_id=f.candidate_id, formula=f.formula, precursor_hypothesis_id=f.precursor_hypothesis_id,
-            active=f.candidate_id in active, origin=f.origin, mass_conflict=f.mass_conflict,
+            active=f.candidate_id in active, origin=f.origin, mass_conflict=f.mass_conflict, window=f.window,
             ppm_abs=str(f.ppm_abs), dbe=str(f.dbe)) for f in card.formula_candidates],
         active_formula_details_ref="formula_candidates",
         formula_searches=[dict(_pick(_json(s), ("precursor_hypothesis_id", "elements", "ppm_tolerance", "total_found",
@@ -247,7 +247,8 @@ def project_report_input(payload, state, *, retry_level=0):
     peak_rows, relations, protected, fragments, observations = _peak_view(state, view)
     view["peak_analysis"] = peak_rows
     view["fragment_relationships"] = relations
-    compact_report_extras(view, state, protected, fragments, observations, retry_level)
+    budget_level=min(2,1+retry_level)
+    compact_report_extras(view, state, protected, fragments, observations, budget_level)
     view["fact_card"] = _fact_view(state, view, protected, fragments, observations)
     if retry_level:
         view["timeout_repair_task"] = dict(previous_read_timeouts=retry_level,
@@ -263,7 +264,8 @@ def project_report_input(payload, state, *, retry_level=0):
     view["allowed_evidence_ids"] = sorted(used)
     after = {key: _size(view.get(key)) for key in fields}
     view["s6_input_view"] = dict(version=VIEW_VERSION, before_characters=before, after_characters=after,
-        timeout_retry_level=retry_level, payload_before_characters=original_size, payload_after_characters=_size(view),
+        timeout_retry_level=retry_level, budget_level=budget_level, mode="compact_from_first_request",
+        payload_before_characters=original_size, payload_after_characters=_size(view),
         full_evidence_source_count=len(known), sent_evidence_source_count=len(used),
         changed_categories=["fact_card", "formula_assessment", "scaffold_and_modification", "peak_and_path", "evidence_index",
             "derived_losses", "merged_rule_budget", "experience", "structure_and_score_metadata"],

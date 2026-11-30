@@ -104,7 +104,7 @@ def peak_evidence_lines(state, labels, ranking=()):
                 if any(c.status=="fail" for c in row.checks):extra.append("归属检查待修复")
                 if extra:detail += "（"+"；".join(extra)+"）"
             elif row:
-                detail = "未纳入本轮碎片计算" if row.status=="not_computed" else "已搜索，尚未得到有效归属"
+                detail = "未纳入本轮碎片计算" if row.status=="not_computed" else "已按20 ppm搜索，范围内无匹配；不构成结构否决"
                 candidates = [f for f in card.fragment_formula_candidates if f.formula_candidate_id==fid and f.peak_id==peak.peak_id]
                 if candidates:
                     formula_text = "候选："+"；".join(with_ppm(f.ion_formula,f.charge,peak,f.theoretical_mz,f.ppm_abs) for f in candidates)
@@ -124,7 +124,11 @@ def fallback_conclusion(state, labels):
         f = formulas[0]
         parts.append(f"分子式候选为 **{f.formula}（理论中性单同位素质量 {float(f.exact_mass):.4f}，DBE = {f.dbe}，偏差 {float(f.ppm_abs):.2f} ppm）**。")
         if f.mass_conflict:
-            parts.append("该候选存在前体质量冲突，仅作条件假设保留。")
+            h = next((h for h in card.precursor_hypotheses if h.hypothesis_id == f.precursor_hypothesis_id), None)
+            convention = {"neutral_mass": "中性质量解释", "ion_mz": "离子m/z解释"}.get(
+                getattr(h, "mass_convention", None), "当前质量解释") if h else "当前质量解释"
+            parts.append(f"在{convention}下，{f.formula}前体偏差 {float(f.ppm_abs):.2f} ppm，保留为暂定假设；"
+                         "不判质量通过，也不否定独立成立的碎片、组成或母核证据。")
     elif formulas:
         parts.append("当前保留的分子式候选为 **" + "、".join(dict.fromkeys(f.formula for f in formulas)) + "**，尚未唯一确定。")
     if state.scaffold_assessment and state.scaffold_assessment.candidates:
@@ -177,7 +181,8 @@ def formula_details_lines(state, presenter, labels):
         else:
             disposition="not_selected"
         status=status_names[disposition]
-        if disposition=="retained" and f.mass_conflict:status="保留（质量冲突假设）"
+        if disposition=="retained" and f.mass_conflict:status="保留（暂定假设；前体质量冲突）"
+        if f.window=="extended":status+="；窗口=扩展"
         program=[];program_refs=[];pending=[]
         for check in checks:
             name=check_names.get(check.check_id.rsplit(":",1)[-1],"程序约束")

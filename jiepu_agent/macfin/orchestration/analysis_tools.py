@@ -195,7 +195,9 @@ def scaffold_screen(formulas, peaks, adduct, formula_losses=(), channel_ppm_tol=
         coverage.append(dict(formula_candidate_id=f["candidate_id"],status="covered" if count else "out_of_scope",
             template_count=count,reason="存在有限模板拆分方案，尚非家族确证" if count else
             "当前CHO母核/修饰模板未覆盖该组成；须审查模板外母核定义，不能作为化学排除"))
+    from .scaffold_constraints import registered_pair_constraints
     return dict(scope="有限CHO母核/净修饰模板；未列出或无组合不等于化学排除；诊断表仅为证据参考",
+                core_pair_constraints=registered_pair_constraints(formulas),
                 channel_matching=dict(ppm_tolerance=channel_ppm_tol,absolute_floor_mda=5,
                     weak_intensity_gate="recorded_not_required",fragment_formula_search_is_independent=True),
                 template_coverage=coverage,formula_definitions=[dict(candidate_id=f["candidate_id"],formula=f["formula"]) for f in formulas],
@@ -251,6 +253,16 @@ def evaluate_scaffold(candidate, screen):
     if identity_error:
         return dict(applicability="needs_review",tool_verdict="not_run",composition_options=[],
             checks=[dict(name="subtype_identity",status="fail",reason=identity_error)])
+    from .scaffold_constraints import core_element_excess
+    target=next((f["formula"] for f in screen.get("formula_definitions",())
+                 if f["candidate_id"]==candidate["formula_candidate_id"]),"")
+    core=CORE_TEMPLATES[subtype][1] if subtype in CORE_TEMPLATES else candidate.get("core_formula")
+    excess=core_element_excess(target,core)
+    if excess:
+        reason="母核元素数超过目标分子式："+"；".join(f"{e}:core={v['core']},target={v['target']}" for e,v in excess.items())
+        return dict(applicability="needs_review",tool_verdict="not_run",composition_options=[],
+            proposal_failure_code="core_exceeds_target",element_excess=excess,
+            checks=[dict(name="generic_core_definition",status="fail",reason=reason+"；该组合不能通过改ID或重复定义修复，须换有依据的母核/母式组合；不否决其他假设")])
     matches = [r for r in screen["rows"] if r["formula_candidate_id"] == candidate["formula_candidate_id"]
                and r["subtype"] == candidate["subtype"] and r["family_id"] == candidate["family_id"]]
     registered=screen.get("catalog",())

@@ -1,6 +1,8 @@
 # 解谱Agent：LangGraph编排现状与重构说明
 
-整理日期：2026-11-24，更新：2026-11-25。代码基线：`langgraph-workflow-0.35`。
+整理日期：2026-11-24，更新：2026-11-25。代码基线：`langgraph-workflow-0.38`。
+
+v0.38在S3写入State前逐候选检查嵌套引用，错误定位到字段，仅补查出错候选并继承已通过结果；已知`annotation_errors`混入模型输出时另存为未验证备注，实际程序审计照常执行。沿用v0.37的输出预算与母核替代组合重试，分子式复核仍按原数值条件执行。详见[v0.38说明](v0.38_候选引用定向修复与审计备注隔离.md)。
 
 v0.35将默认读取超时设为150秒，新增S3/S4发送视图去重，以及S6差量表、合并规则预算、结构/评分/经验去重和超时后的精简重试。完整State、事实卡、候选、校验、重试次数及失败展示保留；详见[v0.35输入优化说明](v0.35_输入去重与S6预算.md)。本次仅静态修改，尚待服务器验证。
 
@@ -84,6 +86,7 @@ ToolRunner                JsonModelClient
 |`macfin/orchestration/structure_assembly.py`|项目自定义的有限位点编辑计划及RDKit组装入口|
 |`macfin/orchestration/reporting.py`、`report_input.py`、`report_compaction.py`|S6报告数据包、证据投影、差量/规则/经验预算及超时后的更小视图；不替换原始State|
 |`macfin/orchestration/stage_input.py`|S3/S4重复峰、碎片、前体丢失和枚举明细的发送侧去重|
+|`macfin/orchestration/response_repair.py`、`scaffold_constraints.py`、`scaffold_reference_scope.py`、`modification_scope.py`|保值语法修复与模型审计备注隔离、母核元素约束及失败指纹、S3候选引用定向修复、S4定向补查与已通过分支继承|
 |`macfin/orchestration/calculations.py`|`FactCardBuilder`、`ToolRunner`和计算适配|
 |`macfin/orchestration/model_client.py`|模型请求、JSON解析、引用校验与请求记录复用|
 |`macfin/orchestration/context_policy.py`|阶段工具权限、Skill包适用范围和运行目录表|
@@ -249,7 +252,7 @@ next_node: str # 已校验的目标节点
 
 规则按阶段、候选母核/修饰、极性、已知仪器能力及模型请求的规则主题过滤。通常最多6个规则文件、单文件4800字符、总16000字符；按完整段落选择。分子式专门复核继承此前实际加载的有限片段，不全量注入Skill。
 
-S6对检索与继承合并后的正文另设统一预算：首次12000字符，一次/两次读取超时后分别8000/5000字符。阶段协议在system中发送一次。S6真实发送范围以`report_rule_selection`为准，省略不代表化学排除，完整引用及原规则仍留在审计来源中。
+S6对检索与继承合并后的正文另设统一预算：v0.36首次即8000字符，读取超时后5000字符；差量软预算首次24行、超时后16行，必要关系可超过预算。阶段协议在system中发送一次。S6真实发送范围以`report_rule_selection`为准，省略不代表化学排除，完整引用及原规则仍留在审计来源中。
 
 模型能够分析并请求下一次补充规则主题，但下一次实际读取仍由程序按范围和预算执行。知识包可加载，不等于其中每条化学规则都已验证适用于当前样品。
 

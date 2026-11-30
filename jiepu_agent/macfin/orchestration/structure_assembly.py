@@ -79,3 +79,57 @@ def assemble_structure(core_subtype, core_smiles, core_formula, modifications, p
         return dict(status="rejected", reason="RDKit组装未通过："+str(exc)[:500])
     return dict(status="assembled", smiles=Chem.MolToSmiles(result), plan_id=plan_id,
                 site_edits=site_edits, position_status="hypothesis_not_confirmed")
+
+
+def program_assembly(core_smiles, modifications):
+    """Deterministic fallback after model assembly is exhausted.
+
+    Registered substituent units are attached to aromatic C-H sites in atom
+    order. The result is a position hypothesis, not a chemical validation.
+    """
+    from rdkit import Chem
+    mol = Chem.MolFromSmiles(core_smiles or "")
+    if (mol is None or not mol.GetNumAtoms() or len(Chem.GetMolFrags(mol)) != 1
+            or Chem.GetFormalCharge(mol) or any(a.GetNumRadicalElectrons() for a in mol.GetAtoms())):
+        return dict(status="unavailable", reason="母核定义未通过单一中性闭壳层结构核对")
+    units = []
+    for modification in modifications:
+        name = modification.get("name"); count = int(modification.get("count") or 0)
+        if name not in ("hydroxy", "methoxy", "methyl", "acetyl") or count < 1:
+            return dict(status="unavailable", reason="存在未登记的取代类型，程序不猜测连接方式")
+        units.extend([name] * count)
+    sites = [a.GetIdx() for a in mol.GetAtoms()
+             if a.GetAtomicNum() == 6 and a.GetIsAromatic() and a.GetTotalNumHs() == 1]
+    if len(sites) < len(units):
+        return dict(status="unavailable", reason="可取代芳香C-H位点不足")
+    edited = Chem.RWMol(mol); positions = []
+    for name, site in zip(units, sites):
+        atom = edited.GetAtomWithIdx(site)
+        atom.SetNumExplicitHs(0); atom.SetNoImplicit(False)
+        if name == "hydroxy":
+            oxygen = edited.AddAtom(Chem.Atom("O"))
+            edited.AddBond(site, oxygen, Chem.BondType.SINGLE)
+        elif name == "methoxy":
+            oxygen = edited.AddAtom(Chem.Atom("O"))
+            edited.AddBond(site, oxygen, Chem.BondType.SINGLE)
+            carbon = edited.AddAtom(Chem.Atom("C"))
+            edited.AddBond(oxygen, carbon, Chem.BondType.SINGLE)
+        elif name == "methyl":
+            carbon = edited.AddAtom(Chem.Atom("C"))
+            edited.AddBond(site, carbon, Chem.BondType.SINGLE)
+        else:  # acetyl: Ar-C(=O)-CH3, net C2H2O1 after replacing an aromatic H.
+            carbon = edited.AddAtom(Chem.Atom("C"))
+            edited.AddBond(site, carbon, Chem.BondType.SINGLE)
+            oxygen = edited.AddAtom(Chem.Atom("O"))
+            edited.AddBond(carbon, oxygen, Chem.BondType.DOUBLE)
+            methyl = edited.AddAtom(Chem.Atom("C"))
+            edited.AddBond(carbon, methyl, Chem.BondType.SINGLE)
+        positions.append(dict(modification_name=name, atom_index=site))
+    try:
+        result = edited.GetMol()
+        Chem.SanitizeMol(result)
+    except Exception as exc:
+        return dict(status="unavailable", reason="RDKit程序组装未通过："+str(exc)[:300])
+    return dict(status="assembled", smiles=Chem.MolToSmiles(result), positions=positions,
+                position_status="hypothesis_not_confirmed",
+                reason="程序按已登记取代清单在芳香C-H位点确定性组装；位置为假设，非化学验证通过")

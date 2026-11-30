@@ -93,21 +93,18 @@ STAGE_INSTRUCTIONS = {
         "没有足够依据时明确说明，不编造支持或把理论同位素、未观察到含氮峰当成已验证结论。"
         "对检查通过但未保留的候选说明原因；有明确反证才放rejected，预算或证据不足导致未选则在unresolved说明，不能冒充化学否决。",
     Stage.SCAFFOLD: COMMON+FORMULA_REVIEW+
-        "元素差量丢失候选和基础峰关系已在S1按全部母式计算；当前上下文仅按S2活动分子式选取，并在S3生成有限路径。"
-        "按组成筛表→环系状态→诊断通道→连续丢失与分支一致性判断母核。"
-        "scaffold_screen给出有限模板及组分方案，subtype使用catalog精确ID，family_id与之匹配。"
-        "已登记母核只选择subtype和family_id，省略core_formula/core_smiles，程序从catalog加载标准定义；"
-        "不得把flavanone or chalcone等多个母核合写为一个subtype，必要时分别提案。"
-        "修饰型整体分子不能套裸C15/裸母核DBE约束。比较fragment_relationships路径与分支，净丢失不等于一步反应。"
-        "precursor_losses保留库未匹配的质量差，formula_loss_candidates是离子式相减并经精确质量核对的补充候选；"
-        "可据此提出未知丢失的组成假设，引用loss_candidate_id，但不能改写原no_match或冒充机制确证。"
-        "每个候选的peak_assignments优先解释全部>3%非前体峰，再解释弱诊断峰；"
-        "每项给peak_id、同一公式的fragment_candidate_id、channel、region和rule_refs；连续丢失给path_id。"
-        "候选最多3个，优先选证据充分者，不按所有算术可行模板填满数量。解释不了不编造，程序会列未解释峰。回溯只选allowed_backtrack_families。"
-        "template_coverage逐分子式记录模板覆盖；out_of_scope不等于排除。"
-        "无适用模板仍可提出候选：subtype可用catalog以外的明确亚型名，family_id使用允许的大类；同时给出基础母核core_formula和core_smiles。"
-        "程序核对母核定义的合法性、公式及元素范围；覆盖不足的提案也可交给S4继续分析和修复，但不能声称母核已验证。"
-        "已有catalog亚型不得通过改名或自定义SMILES替换其已登记拓扑；缺定义或无法核对时明确保留假设及缺证据。",
+        "本阶段只判断母核并生成有限路径，不做完整结构组装。只返回一个JSON对象：candidates是对象数组；"
+        "峰归属必须写在对应候选对象内部，禁止顶层裸数组或把peak_assignments放到顶层。"
+        "判断顺序：组成筛表→环系状态→诊断通道→连续丢失与分支一致性。scaffold_screen给出有限模板与组分方案；"
+        "subtype用catalog精确ID，family_id匹配；不得把flavanone/chalcone等多个母核合写为一个subtype。"
+        "已登记母核只选subtype和family_id，省略core_formula/core_smiles，程序加载标准定义；修饰型整体分子不套裸C15/裸母核DBE。"
+        "比较fragment_relationships路径与分支，净丢失不等于一步反应。precursor_losses保留未匹配质量差；"
+        "formula_loss_candidates是离子式相减并核对精确质量的补充候选，可引用loss_candidate_id提出未知丢失组成，但不改写原no_match或冒充机制确证。"
+        "每个候选优先解释全部>3%非前体峰，再解释弱诊断峰；每项给peak_id、同一公式的fragment_candidate_id、channel、region和rule_refs；连续丢失给path_id。"
+        "候选最多3个，优先证据充分者，不凑数；解释不了不编造，程序会列未解释峰。回溯只选allowed_backtrack_families。"
+        "template_coverage逐分子式记录；out_of_scope不等于排除。无适用模板仍可提案：subtype用明确亚型名，family_id用允许大类，"
+        "同时给core_formula和core_smiles；程序核对定义合法性与元素范围，覆盖不足可交S4，但不能称母核已验证。"
+        "已有catalog亚型不得改名或自定义SMILES替换已登记拓扑；缺定义时保留假设与缺证据。",
     Stage.MODIFICATION: COMMON+FORMULA_REVIEW+
         "从母核composition_options中选择有依据的母核+修饰方案。core_formula为基础骨架，"
         "禁止把完整目标式当未识别母核绕过拆分检查。修饰名和净变化见modification_catalog；"
@@ -178,12 +175,10 @@ for _stage in STAGE_INSTRUCTIONS:
         STAGE_INSTRUCTIONS[_stage] += "\n把候选支持/反对证据、置信度自评及歧义写入analysis字段；每条判断引用真实证据ID。analysis.target_id须等于候选ID，target_kind对应本阶段formula/scaffold/modification/structure。S2的analysis是列表，其他阶段每个候选单独填写。自评百分数可以省略，不得称为校准正确率。"
 STAGE_INSTRUCTIONS[Stage.SCAFFOLD] += "peak_assignments的confidence_level使用strong/medium/weak，表示模型对归属的自评；不是机理验证。"
 STAGE_INSTRUCTIONS[Stage.SCAFFOLD] += (
-    "candidate_evidence_comparison按公式汇总模板与前体丢失组成，必须比较它们的联合解释能力；"
-    "母核判断应同时核对修饰剥离后的组成、强峰、递进路径和分支/汇聚，不因单个诊断峰命中定案。"
-    "diagnostic_reference_hit_count为参考条目数，unique_reported_diagnostic_mz_count为工具报告m/z去重数；同峰命中多个参考化合物不算多份独立实验证据。"
-    "direct_unit_loss_matches只表示某修饰单元组成与直接丢失吻合，应与来源侧/路径联合比较；没有命中不硬否决母核。"
-    "输出先解释全部强峰，每个候选额外最多5个弱诊断峰；其他弱峰留在程序审计中，不逐行复制。"
-    "analysis每条支持/风险用短句，不重复峰归属表；invalid annotation不等于家族被化学否决，S4可补正。")
+    "candidate_evidence_comparison按公式汇总模板与前体丢失组成，比较联合解释能力；母核判断须同时核对剥离修饰后的组成、强峰、递进路径与分支/汇聚，不因单个诊断峰定案。"
+    "diagnostic_reference_hit_count为参考条目数，unique_reported_diagnostic_mz_count为工具报告m/z去重数；同峰命中多个参考不算独立实验证据。"
+    "direct_unit_loss_matches只表示单元组成与直接丢失吻合，须与来源侧/路径联合比较；未命中不硬否决母核。"
+    "先解释全部强峰，每候选最多5个弱诊断峰；其他弱峰留在程序审计。analysis用短句，不重复峰归属表；invalid annotation不等于家族否决，S4可补正。")
 STAGE_INSTRUCTIONS[Stage.MODIFICATION] += (
     "【程序方案选择优先】每个母核composition_options已有option_id。选择composition_option_id（comp-开头）即可，"
     "省略core_formula和modifications，由程序原样展开修饰名称、数量、单位净元素变化，禁止重新乘算。"
@@ -202,8 +197,8 @@ STAGE_INSTRUCTIONS[Stage.MODIFICATION] += (
     "若只能得到类别或修饰假设，core_formula/core_smiles可省略，把有证据的假设与缺证据记录下来交给S6；"
     "这类提案不会进入S5，不要为了通过检查编造母核或把未知写成已验证。")
 STAGE_INSTRUCTIONS[Stage.SCAFFOLD] += (
-    "需要补规则时用requested_rule_topics中的允许主题请求；不返回文件路径或任意工具代码。"
-    "诊断规则按完整段提供，参考标准品只是规则来源，不能把其中的结构名称当本谱答案。")
+    "需要补规则时用requested_rule_topics请求允许主题；不返回文件路径或任意工具代码。"
+    "诊断规则按完整段提供，参考标准品只是规则来源，不能把其中结构名称当本谱答案。")
 STAGE_INSTRUCTIONS[Stage.MODIFICATION] += (
     "【定向补分析】repair_task包含上一轮未解释强峰的子式、入边质量差和组成候选；逐项补充peak_assignments，"
     "区分离子式/差量吻合、来源侧假设与机理确证。原数据已能支持的分析不要仅因缺标准品就全部放弃；"
@@ -253,11 +248,15 @@ STAGE_INSTRUCTIONS[Stage.REPORT] += (
     "结构的structure_features是程序从候选SMILES计算的事实：counts为完整结构基团数、core_counts为母核基团数、added_modifications为增量。"
     "例如flavonol自带1OH再附加4OH，整体5OH；最终交付值由程序生成，不把附加4OH写成整体4OH。"
     "candidate_branches逐分支记录待修复或预算耗尽，与已被化学反证排除不同；仅最终保留结构进入结构候选列表。")
+_DIAGNOSTIC_CATALOG = (
+    "diagnostic_rule_catalog列出已实际提供且可程序核对的条款。使用这些条款时在peak_assignments.rule_claims填写rule_ref与rule_key，"
+    "同时在rule_refs引用该规则；程序核对离子式、电荷、母核和来源侧，未知条款保持未验证。"
+    "仅有文件引用不等于条款支持具体归属；未提供规则定义不能编造条款ID。")
+_DIAGNOSTIC_CATALOG_S3 = (
+    "diagnostic_rule_catalog列出可程序核对的实际条款。使用时在peak_assignments.rule_claims填rule_ref与rule_key，"
+    "同时在rule_refs引用；程序核对离子式、电荷、母核和来源侧，未知条款保持未验证。仅有文件引用不等于条款支持；未提供规则定义不能编造条款ID。")
 for _stage in (Stage.SCAFFOLD,Stage.MODIFICATION):
-    STAGE_INSTRUCTIONS[_stage] += (
-        "diagnostic_rule_catalog列出已实际提供且可程序核对的条款。使用这些条款时在peak_assignments.rule_claims填写rule_ref与rule_key，"
-        "同时在rule_refs引用该规则；程序核对离子式、电荷、母核和来源侧，未知条款保持未验证。"
-        "仅有文件引用不等于条款支持具体归属；未提供规则定义不能编造条款ID。")
+    STAGE_INSTRUCTIONS[_stage] += _DIAGNOSTIC_CATALOG_S3 if _stage==Stage.SCAFFOLD else _DIAGNOSTIC_CATALOG
 RULE_PRIORITIES = {
     Stage.RETRIEVAL: (),
     Stage.FORMULA: ("msms-decode/rules/ch2-basic-rules.md",),
@@ -267,17 +266,25 @@ RULE_PRIORITIES = {
     Stage.REPORT: ("flavonoid-pmf-msms/rules/identification-limits.md", "msms-decode/rules/ch2-basic-rules.md"),
 }
 
+_EVIDENCE_LAYERS = (
+    "【峰证据分层】evidence_layers分别记录离子式、元素差量、规则适用性、机制、环来源和位置。"
+    "已计算且元素与精确质量均吻合的前体到碎片或碎片间关系，可在peak_assignments声明explanation_basis=composition_relation，"
+    "填写有效loss_candidate_id（可同时给loss_observation_id），region必须unknown，不填诊断rule_claims，不编造rule_refs。"
+    "from_fragment_id=null表示来源为声明前体，不是缺失碎片；fragment_candidate_id须填写目标ff候选。"
+    "前体关系仅支持声明[M+H]+/[M-H]-，程序根据当前母式和前体假设推导离子式并核对ppm、元素及质量差；其他加合物保持未验证。"
+    "只有离子式匹配而没有有效关系仍不满足强峰解释；普通规则假设使用rule_hypothesis，保持原有规则审计。"
+    "composition_supported仅支持差量关系，允许生成待验证结构候选，不证明裂解机制、A/B环来源或取代位置。"
+    "S5/S6不得由这种关系确认位点，位置仍须列出歧义；强峰解释不得声称全部机制确证。"
+    "模板中可能的甲氧基组合仅用于检索PMF规则，不能据此直接判定母核或修饰。")
+_EVIDENCE_LAYERS_S3 = (
+    "【峰证据分层】evidence_layers分别记录离子式、元素差量、规则适用性、机制、环来源和位置。"
+    "已计算且元素与精确质量均吻合的前体到碎片或碎片间关系，可在peak_assignments声明explanation_basis=composition_relation，"
+    "填写有效loss_candidate_id（可同时给loss_observation_id），region=unknown，不填诊断rule_claims，不编造rule_refs；from_fragment_id=null表示声明前体。"
+    "只有离子式匹配而无有效关系仍不满足强峰解释；普通规则假设用rule_hypothesis；其他加合物保持未验证。"
+    "composition_supported仅支持差量关系，不证明机制、A/B环来源或取代位置；强峰解释不得声称机制确证。"
+    "模板甲氧基组合仅用于检索PMF规则，不能据此判定母核或修饰。")
 for _stage in (Stage.SCAFFOLD,Stage.MODIFICATION,Stage.ASSEMBLY,Stage.REPORT):
-    STAGE_INSTRUCTIONS[_stage] += (
-        "【峰证据分层】evidence_layers分别记录离子式、元素差量、规则适用性、机制、环来源和位置。"
-        "已计算且元素与精确质量均吻合的前体到碎片或碎片间关系，可在peak_assignments声明explanation_basis=composition_relation，"
-        "填写有效loss_candidate_id（可同时给loss_observation_id），region必须unknown，不填诊断rule_claims，不编造rule_refs。"
-        "from_fragment_id=null表示来源为声明前体，不是缺失碎片；fragment_candidate_id须填写目标ff候选。"
-        "前体关系仅支持声明[M+H]+/[M-H]-，程序根据当前母式和前体假设推导离子式并核对ppm、元素及质量差；其他加合物保持未验证。"
-        "只有离子式匹配而没有有效关系仍不满足强峰解释；普通规则假设使用rule_hypothesis，保持原有规则审计。"
-        "composition_supported仅支持差量关系，允许生成待验证结构候选，不证明裂解机制、A/B环来源或取代位置。"
-        "S5/S6不得由这种关系确认位点，位置仍须列出歧义；强峰解释不得声称全部机制确证。"
-        "模板中可能的甲氧基组合仅用于检索PMF规则，不能据此直接判定母核或修饰。")
+    STAGE_INSTRUCTIONS[_stage] += _EVIDENCE_LAYERS_S3 if _stage==Stage.SCAFFOLD else _EVIDENCE_LAYERS
 STAGE_INSTRUCTIONS[Stage.REPORT] += (
     "stage_definitions给出程序的阶段名称：S4为取代基与位置/碎片解释分析，S5才是结构组装与RDKit校验。"
     "S4审计失败表示尚未进入结构组装，不得写成S4结构组装阶段失败。")
@@ -287,12 +294,17 @@ STAGE_INSTRUCTIONS[Stage.FORMULA] += (
     "合格公式、强峰支持及逐假设冲突，可以保留较有支持的一条或多条假设下的公式；不得仅因原始字段名锁定h1。"
     "mass_convention=neutral_mass时，mz是由原始中性质量与声明加合物换算的条件值，不是独立实测前体。存在提示时说明具体冲突和待核对原始字段，"
     "保留实际计算结果；没有有据候选时可以不保留，不能因必须继续而编造母核。")
+_FORMULA_LOSS = (
+    "formula_loss_candidates按强峰覆盖选取，relation_selection记录预算省略与无候选的区别。"
+    "每条候选的assignment_fields绑定该目标峰、目标fragment_candidate_id、loss_candidate_id与loss_observation_id；"
+    "选择该关系时整体复制这组绑定字段，再补解释与证据，不跨行拼接ID。"
+    "repair_task的入边也提供assignment_fields，优先核对相关前体入边；这些仍是组成候选，不默认确证机制或位置。")
+_FORMULA_LOSS_S3 = (
+    "formula_loss_candidates按强峰覆盖选取，relation_selection记录预算省略与无候选的区别。"
+    "每条候选的assignment_fields绑定目标峰、fragment_candidate_id、loss_candidate_id与loss_observation_id；"
+    "选择该关系时整体复制绑定字段再补解释与证据，不跨行拼接ID。repair_task入边也提供assignment_fields；这些仍是组成候选，不默认确证机制或位置。")
 for _stage in (Stage.SCAFFOLD,Stage.MODIFICATION):
-    STAGE_INSTRUCTIONS[_stage] += (
-        "formula_loss_candidates按强峰覆盖选取，relation_selection记录预算省略与无候选的区别。"
-        "每条候选的assignment_fields绑定该目标峰、目标fragment_candidate_id、loss_candidate_id与loss_observation_id；"
-        "选择该关系时整体复制这组绑定字段，再补解释与证据，不跨行拼接ID。"
-        "repair_task的入边也提供assignment_fields，优先核对相关前体入边；这些仍是组成候选，不默认确证机制或位置。")
+    STAGE_INSTRUCTIONS[_stage] += _FORMULA_LOSS_S3 if _stage==Stage.SCAFFOLD else _FORMULA_LOSS
 STAGE_INSTRUCTIONS[Stage.REPORT] += (
     "input_consistency_warnings是程序记录的待核对输入提示，应说明其证据及范围；不将其说成已确认中性质量误填，"
     "不建议直接用真实标签理论质量替代实测前体，缺原始记录时明确保留。")
@@ -303,27 +315,45 @@ for _stage in (Stage.MODIFICATION,Stage.ASSEMBLY,Stage.REPORT):
         "strong_peak_audit=unknown可保留未解释峰进入S5，不要求编造全峰解释。无有效最低证据或存在无效归属仍须修复。"
         "peak_explanation_coverage列出强峰数量/强度覆盖率和缺口，完整保留到S5/S6；不能将合法SMILES、"
         "分子式或母核校验通过写成全部强峰已解释、机制已确证或覆盖率100%。候选仍须声明结构与位置歧义。")
+_WEAK_SPECTRUM = (
+    "\n【弱谱、弱峰组合与缺峰适用性】读取绑定当前precursor_hypothesis_id的spectrum_profiles或审计spectrum_profile。"
+    "weak_fragmentation仅为条件前体附近峰占主导/碎片弱的程序代理，不是实测碰撞能、噪声或前体身份确证。"
+    "除强峰外，联合比较至少两个不同弱/强碎片的离子式、诊断组合、递进丢失和分支；"
+    "同一个峰命中多个参考化合物只算一条观测。weak_diagnostic_hits不要求达到原表强度，仍须核对本母式下碎片候选和规则适用性。"
+    "逐项使用当前公式的fragment_candidate_id；同m/z其他母式的ID、空ID、参考通道名不能补足本式的离子式核算。"
+    "fragment_summary的matched数量仅是质量搜索支持；组装所需的弱谱组合必须另外通过组成差量或明确规则条款审计。"
+    "无强峰解释时，程序仅在弱碎裂代理成立、至少2个不同峰通过离子式及组成差量/明确规则条款核对、其中至少1个弱峰时，"
+    "允许weak_spectrum_candidate_generation；不能仅靠低强度、两个文件引用或两个质量吻合自动放行。"
+    "位置未定时给少量有依据的异构候选，明确哪些位置是为组装提出的假设；不能因弱谱无法唯一确证就拒绝全部候选。"
+    "对165、257等未观察到的诊断/丢失峰，先检查规则是否适用于当前完整修饰结构、极性、实验条件、峰表完整度和检出限。"
+    "missing_peak_applicability=unverified时只记证据缺口；弱碎裂时尤其不能据此硬排除母核，也不能编造‘低于噪声’。"
+    "母核通道匹配使用15ppm并保留原5mDa绝对下限，属于参考匹配；碎片式搜索20ppm并记录真实离子ppm，"
+    "mass_match_tier=strict为≤5ppm、expanded为>5至搜索上限，前体5ppm检查独立保留。"
+    "扩展命中不改写为≤5ppm通过；多峰同向偏差只能提出校准疑问，不能声称已校准或改写实测质量。"
+    "结论须保留弱谱、扩展命中、未解释峰、缺峰适用性与位点歧义，仍以候选排序交付，不宣称唯一确证。")
+_WEAK_SPECTRUM_S3 = (
+    "\n【弱谱与缺峰】读取绑定当前precursor_hypothesis_id的spectrum_profile。"
+    "weak_fragmentation只是条件前体附近峰占主导/碎片弱的程序代理，不是碰撞能、噪声或前体身份确证。"
+    "除强峰外，联合比较至少两个不同弱/强碎片的离子式、诊断组合、递进丢失和分支；同峰多个参考只算一条观测。"
+    "weak_diagnostic_hits不要求原表强度，仍须核对本母式碎片候选与规则适用性；逐项用当前公式的fragment_candidate_id，不用其他母式ID或空ID补足。"
+    "matched数量仅是质量搜索支持；弱谱组合须另经组成差量或明确规则条款审计。"
+    "无强峰解释时，仅在弱碎裂代理成立、至少2个不同峰通过离子式及组成差量/明确规则条款核对、其中至少1个弱峰时，允许weak_spectrum_candidate_generation。"
+    "位置未定时给少量有依据的异构候选并标假设，不因无法唯一确证而拒绝全部候选。"
+    "对165、257等未观察诊断/丢失峰，先核对规则对当前完整结构、极性和条件的适用性；missing_peak_applicability=unverified只记缺口，不硬排除母核。"
+    "母核通道15ppm并保留5mDa下限；碎片式搜索20ppm，strict≤5ppm、expanded>5至上限，前体5ppm独立；扩展命中不改写为≤5ppm通过。"
+    "结论保留弱谱、扩展命中、未解释峰、缺峰适用性与位点歧义，以候选排序交付，不宣称唯一确证。")
 for _stage in (Stage.SCAFFOLD,Stage.MODIFICATION,Stage.ASSEMBLY,Stage.REPORT):
-    STAGE_INSTRUCTIONS[_stage] += (
-        "\n【弱谱、弱峰组合与缺峰适用性】读取绑定当前precursor_hypothesis_id的spectrum_profiles或审计spectrum_profile。"
-        "weak_fragmentation仅为条件前体附近峰占主导/碎片弱的程序代理，不是实测碰撞能、噪声或前体身份确证。"
-        "除强峰外，联合比较至少两个不同弱/强碎片的离子式、诊断组合、递进丢失和分支；"
-        "同一个峰命中多个参考化合物只算一条观测。weak_diagnostic_hits不要求达到原表强度，仍须核对本母式下碎片候选和规则适用性。"
-        "逐项使用当前公式的fragment_candidate_id；同m/z其他母式的ID、空ID、参考通道名不能补足本式的离子式核算。"
-        "fragment_summary的matched数量仅是质量搜索支持；组装所需的弱谱组合必须另外通过组成差量或明确规则条款审计。"
-        "无强峰解释时，程序仅在弱碎裂代理成立、至少2个不同峰通过离子式及组成差量/明确规则条款核对、其中至少1个弱峰时，"
-        "允许weak_spectrum_candidate_generation；不能仅靠低强度、两个文件引用或两个质量吻合自动放行。"
-        "位置未定时给少量有依据的异构候选，明确哪些位置是为组装提出的假设；不能因弱谱无法唯一确证就拒绝全部候选。"
-        "对165、257等未观察到的诊断/丢失峰，先检查规则是否适用于当前完整修饰结构、极性、实验条件、峰表完整度和检出限。"
-        "missing_peak_applicability=unverified时只记证据缺口；弱碎裂时尤其不能据此硬排除母核，也不能编造‘低于噪声’。"
-        "母核通道匹配使用15ppm并保留原5mDa绝对下限，属于参考匹配；碎片式搜索20ppm并记录真实离子ppm，"
-        "mass_match_tier=strict为≤5ppm、expanded为>5至搜索上限，前体5ppm检查独立保留。"
-        "扩展命中不改写为≤5ppm通过；多峰同向偏差只能提出校准疑问，不能声称已校准或改写实测质量。"
-        "结论须保留弱谱、扩展命中、未解释峰、缺峰适用性与位点歧义，仍以候选排序交付，不宣称唯一确证。")
+    STAGE_INSTRUCTIONS[_stage] += _WEAK_SPECTRUM_S3 if _stage==Stage.SCAFFOLD else _WEAK_SPECTRUM
+_PRECURSOR_BRANCH = (
+    "\n【前体质量分支】precursor_interpretation保留原始字段及程序计算的质量解释；"
+    "parentmass含义未注明时可有ion_mz、neutral_mass两条条件假设，明确的MGF PEPMASS仍按ion_mz。"
+    "每个公式绑定precursor_hypothesis_id，丢失/互补关系和检索须沿用同一分支；不能混用另一假设的证据。"
+    "原始spectrum_metadata.precursor_mz兼容保存原质量值，可能尚未明确为离子m/z，实际计算前体须查绑定假设的mz。"
+    "以neutral_mass分支给出结果时说明质量解释及换算后的条件m/z；计算质量吻合、峰支持或谱库线索不等于原始字段已确证。")
+_PRECURSOR_BRANCH_S3 = (
+    "\n【前体质量分支】precursor_interpretation保留原始字段与程序质量解释；parentmass含义未注明时可有ion_mz、neutral_mass两条条件假设，明确的MGF PEPMASS按ion_mz。"
+    "每个公式绑定precursor_hypothesis_id，丢失/互补关系和检索沿用同一分支，不混用另一假设证据。"
+    "原始spectrum_metadata.precursor_mz兼容保存原质量值，实际计算前体须查绑定假设的mz。"
+    "以neutral_mass分支给出结果时说明质量解释及换算后条件m/z；计算质量吻合、峰支持或谱库线索不等于原始字段已确证。")
 for _stage in STAGE_INSTRUCTIONS:
-    STAGE_INSTRUCTIONS[_stage] += (
-        "\n【前体质量分支】precursor_interpretation保留原始字段及程序计算的质量解释；"
-        "parentmass含义未注明时可有ion_mz、neutral_mass两条条件假设，明确的MGF PEPMASS仍按ion_mz。"
-        "每个公式绑定precursor_hypothesis_id，丢失/互补关系和检索须沿用同一分支；不能混用另一假设的证据。"
-        "原始spectrum_metadata.precursor_mz兼容保存原质量值，可能尚未明确为离子m/z，实际计算前体须查绑定假设的mz。"
-        "以neutral_mass分支给出结果时说明质量解释及换算后的条件m/z；计算质量吻合、峰支持或谱库线索不等于原始字段已确证。")
+    STAGE_INSTRUCTIONS[_stage] += _PRECURSOR_BRANCH_S3 if _stage==Stage.SCAFFOLD else _PRECURSOR_BRANCH

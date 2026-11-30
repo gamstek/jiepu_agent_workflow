@@ -1,0 +1,2 @@
+spectrum_id,smiles,reference_group
+caffeine-demo,Cn1cnc2c1c(=O)n(C)c(=O)n2C,public_demo_not_independent_benchmark

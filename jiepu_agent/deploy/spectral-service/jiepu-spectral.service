@@ -1,0 +1,27 @@
+[Unit]
+Description=Jiepu standalone MS/MS candidate analysis service
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=jiepu-spectral
+Group=jiepu-spectral
+WorkingDirectory=/opt/jiepu-mass-spec/app
+EnvironmentFile=/opt/jiepu-mass-spec/service.env
+ExecStart=/opt/jiepu-mass-spec/venv/bin/python main_spectral_service.py --host 127.0.0.1 --port 8018
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=45
+KillMode=control-group
+UMask=0027
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/opt/jiepu-mass-spec/data /opt/jiepu-mass-spec/tools /opt/jiepu-mass-spec/cache
+MemoryMax=2500M
+TasksMax=192
+
+[Install]
+WantedBy=multi-user.target

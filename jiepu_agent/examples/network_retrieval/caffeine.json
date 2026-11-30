@@ -1,0 +1,9 @@
+{
+  "spectrum_id": "caffeine-demo",
+  "ms_level": 2,
+  "mass_convention": "ion_mz",
+  "precursor_mz": 195.088,
+  "adduct": "[M+H]+",
+  "instrument": "example, instrument not independently verified",
+  "peaks": [[83.0604, 0.002302], [110.0714, 0.023686], [138.0664, 1.0], [151.0984, 0.006146], [163.0617, 0.004557], [177.0162, 0.008612], [195.088, 0.042052]]
+}

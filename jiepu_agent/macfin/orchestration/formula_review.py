@@ -6,6 +6,38 @@ from .schemas import (FactCard, FactsResult, FormulaCandidate, FragmentFormulaCa
     FormulaLossSearch, BasicPeakRelationships, Stage, FormulaReviewTrigger)
 
 
+def scaffold_formula_supplement_needed(screen, active_formula_ids, strict_support,
+        rules_present, no_usable, repair, review_count, max_reviews):
+    """Program gate for the extra-formula precheck after S3 exhausts.
+
+    The element-feasibility arm reads only ``scaffold_screen.rows`` (an empty
+    list means no registered core fits the target formula's elements); it does
+    not use template_coverage status or model reasoning. Neither arm is a
+    chemical rejection: they only decide whether a bounded precheck is useful.
+    """
+    if not (no_usable and not repair and rules_present and review_count < max_reviews):
+        return False
+    active = tuple(active_formula_ids)
+    if not active:
+        return True
+    feasible = {row["formula_candidate_id"] for row in screen.get("rows", ())}
+    no_element_feasible_core = not any(fid in feasible for fid in active)
+    strict_thin = all(len(strict_support.get(fid, ())) < 2 for fid in active)
+    return no_element_feasible_core or strict_thin
+
+
+def modification_formula_supplement_needed(*, usable_modification, can_retry, review_count,
+        max_reviews, rules_present, model_proposals):
+    """Program gate for the extended-window precheck after S4 exhausts.
+
+    This only covers "no usable modification, no model formula proposal".
+    It never marks the S4 result as passed; the single review budget and the
+    seed admission (strict plus second independent support) still apply.
+    """
+    return bool(not usable_modification and not can_retry and review_count < max_reviews
+        and rules_present and not model_proposals)
+
+
 def checked_proposals(card, registry, proposals):
     """Shared validation for optional upstream and mandatory S2 proposals."""
     from .calculations import formula_counts, format_formula
@@ -149,11 +181,16 @@ def add_seed_evidence(state, runner, payload):
             matches = [f for f in seed["fragment_matches"] if f["peak_id"] == pid]
             if matches:
                 match = min(matches, key=lambda f: f["ppm_abs"])
-                fragments.append({k: match[k] for k in ("peak_id","ion_formula","theoretical_mz","ppm_abs","charge")})
+                fragments.append({k: match[k] for k in ("peak_id","ion_formula","theoretical_mz","ppm_abs","mass_match_tier","charge")})
         rows.append(dict(seed_id=seed["seed_id"],formula=seed["formula"],precursor_hypothesis_id=seed["precursor_hypothesis_id"],
             exact_mass=seed["exact_mass"],dbe=seed["dbe"],conditioned_precursor_mz=seed["conditioned_precursor_mz"],
             theoretical_precursor_mz=seed["theoretical_precursor_mz"],ppm_abs=seed["ppm_abs"],mass_conflict=seed["mass_conflict"],
-            eligible_for_proposal=seed["eligible_for_proposal"],verified_support_peak_ids=seed["verified_support_peak_ids"][:6],
+            window=seed.get("window","standard"),eligible_for_proposal=seed["eligible_for_proposal"],
+            verified_support_peak_ids=seed["verified_support_peak_ids"][:6],
+            strict_support_peak_ids=seed.get("strict_support_peak_ids",[])[:6],
+            expanded_support_peak_ids=seed.get("expanded_support_peak_ids",[])[:6],
+            searched_no_match_peak_ids=seed.get("searched_no_match_peak_ids",[])[:6],
+            not_computed_strong_peak_ids=seed.get("not_computed_strong_peak_ids",[])[:6],
             matched_strong_peak_count=seed["matched_strong_peak_count"],fragment_matches=fragments,
             checks=[dict(name=t["name"],status=t["status"]) for t in seed["program_checks"]],
             evidence_refs=[ev.evidence_id],rule_refs=seed["rule_refs"],scope="质量冲突仍保留，仅为复核假设，不是结构确证"))
@@ -172,11 +209,13 @@ def add_seed_evidence(state, runner, payload):
                 ppm_tolerance=args.get("ppm_tol",5.0),parent_formulas=args["parents"],
                 peak_results=[dict(peak_id=pid,status="not_run" if pid not in queried else
                     "matched" if any(r["peak_id"]==pid for r in actual) else "no_match",
-                    matches=[{k:r[k] for k in ("parent_formula","ion_formula","theoretical_mz","ppm_abs")}
+                    matches=[{k:r[k] for k in ("parent_formula","ion_formula","theoretical_mz","ppm_abs","mass_match_tier")}
                              for r in actual if r["peak_id"]==pid][:3]) for pid in sorted(requested)]))
     payload["trigger_tool_evidence"] = tool_evidence
     payload["allowed_evidence_ids"] = sorted(set(payload["allowed_evidence_ids"]) | {ev.evidence_id})
     payload["instructions"] += ("computed_formula_seeds是实际工具输出；eligible_for_proposal只表示可提交待复核假设。"
+        "前体匹配等级与碎片匹配等级分开记录：碎片统一按20ppm搜索，按每条实际绝对误差分为strict/expanded/"
+        "范围内无匹配/未计算；前体是扩展窗口不使实际strict的碎片降级，也不把三种状态统称为未匹配。"
         "优先比较这些种子，复制其真实evidence_refs、rule_refs和至少两个verified_support_peak_ids到提案；seed_id不是输出字段。"
         "质量冲突不禁止提出条件假设，不能将其说成质量通过；没有唯一确证不是拒绝所有可核算假设的充分理由。"
         "不保留有数值支持的种子时说明具体反对证据；仍允许提出表外、有实际依据的新假设。")
@@ -207,7 +246,10 @@ def build_review_pool(state, upstream, model_proposals, seed_data, seed_ev, regi
         row["evidence_refs"]=list(dict.fromkeys((*row["evidence_refs"],*(e for e in proposal.evidence_refs if e in known))))
         row["rule_refs"]=list(dict.fromkeys((*row["rule_refs"],*(e for e in proposal.rule_refs if known.get(e)=="rule"))))
         if seed:
-            row.update(prechecked=True,verified_support_peak_ids=seed["verified_support_peak_ids"],mass_conflict=seed["mass_conflict"])
+            row.update(prechecked=True,verified_support_peak_ids=seed["verified_support_peak_ids"],
+                strict_support_peak_ids=seed.get("strict_support_peak_ids",[]),
+                expanded_support_peak_ids=seed.get("expanded_support_peak_ids",[]),
+                mass_conflict=seed["mass_conflict"],window=seed.get("window","standard"))
         allowed=True
         if source=="model_review":
             allowed=set(proposal.evidence_refs)<=set(model_payload["allowed_evidence_ids"]) and set(proposal.rule_refs)<={r["evidence_id"] for r in model_payload["rules"]}
@@ -297,7 +339,9 @@ def supplement_formulas(state, runner, *, review_records=None):
         f = FormulaCandidate(candidate_id=cid, precursor_hypothesis_id=h.hypothesis_id, formula=format_formula(formula_counts(p.formula)),
             exact_mass=mass["exact_mass"], dbe=mass["dbe"], ppm_abs=ppm["ppm"], neutral_ppm_abs=neutral_ppm,
             theoretical_precursor_mz=ppm["theoretical_mz"], origin="fragment_hypothesis",
-            mass_conflict=float(ppm["ppm"]) > 5, support_peak_ids=p.support_peak_ids, proposal_reason=p.reason,
+            mass_conflict=float(ppm["ppm"]) > 5,
+            window="extended" if float(ppm["ppm"]) > 5 else "standard",
+            support_peak_ids=p.support_peak_ids, proposal_reason=p.reason,
             evidence_refs=(ev.evidence_id, ppm_ev.evidence_id, frag_ev.evidence_id))
         added_formulas.append(f); fragments.extend(fs)
         record(p,"admitted","已追加事实卡，等待S2适用约束检查及选择；质量冲突仍保留",

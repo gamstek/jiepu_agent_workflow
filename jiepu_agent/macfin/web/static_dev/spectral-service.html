@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MS/MS 候选结构分析</title>
+<style>
+:root{font-family:Inter,"Segoe UI","Microsoft YaHei",sans-serif;color:#17263e;background:#f3f6fb;line-height:1.55}
+*{box-sizing:border-box}
+body{margin:0}
+header{background:#12243f;color:white;padding:28px max(24px,calc((100vw - 1120px)/2))}
+h1{font-size:26px;margin:0}
+main{max-width:1160px;padding:28px 20px;margin:auto;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px;align-items:start}
+.card{min-width:0;background:white;border:1px solid #dce3ed;border-radius:12px;padding:24px;box-shadow:0 3px 12px #17263e05}
+h2{font-size:18px;margin:0 0 16px}
+h3{font-size:16px;margin:0 0 6px;overflow-wrap:anywhere}
+label{display:block;font-size:14px;margin:12px 0 6px}
+input,select,textarea,button{font:inherit}
+select,input[type=number],input[type=text],textarea{width:100%;border:1px solid #ccd6e3;border-radius:6px;padding:9px;background:white;color:#17263e}
+textarea{height:225px;font:13px/1.5 Consolas,monospace;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.check,.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.check{flex-wrap:nowrap;align-items:flex-start}
+button{border:0;border-radius:7px;padding:9px 14px;background:#225bd4;color:white;cursor:pointer}
+button.secondary{background:#edf2fa;color:#224270}
+button:disabled{opacity:.55;cursor:wait}
+.hint{font-size:13px;color:#526580}
+#message:not(:empty){margin-top:10px}
+.status{display:flex;align-items:center;gap:8px;color:#526580;font-size:13px;margin-bottom:16px}
+.status::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
+.good{color:#17633b}
+.error{color:#a3232e;overflow-wrap:anywhere}
+.task-meta{display:flex;gap:8px 14px;flex-wrap:wrap;align-items:center;font-size:13px;color:#526580}
+.badge{border-radius:20px;padding:2px 9px;background:#eef3fa;color:#23436b;white-space:nowrap}
+.badge.completed{background:#e8f6ed;color:#17633b}
+.badge.partial,.badge.interrupted{background:#fff2d9;color:#744a00}
+.badge.error{background:#ffedef;color:#a3232e}
+.report-link{display:inline-block;margin-top:14px;font-weight:600}
+.history{grid-column:1/-1}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{text-align:left;padding:10px 8px;border-bottom:1px solid #e3e9f2}
+td:first-child,th:first-child{padding-left:0;overflow-wrap:anywhere}
+td:nth-child(2){white-space:nowrap;color:#526580}
+tbody tr:last-child td{border-bottom:0}
+tbody tr.selected td{background:#f3f7ff}
+a{color:#225bd4;text-underline-offset:3px}
+.empty{color:#526580;padding:12px 0}
+details{margin-top:12px}
+details>summary{cursor:pointer;font-size:14px}
+@media(max-width:800px){main{grid-template-columns:1fr;gap:16px;padding:18px 12px}header,.card{padding:18px}}
+@media(max-width:480px){.row{grid-template-columns:1fr}td,th{padding:8px 4px}table{font-size:13px}}
+</style>
+<header><h1>MS/MS 候选结构分析</h1></header>
+<main>
+<section class="card">
+  <h2>提交谱图</h2>
+  <label for="input">谱图文本</label>
+  <textarea id="input" spellcheck="false" placeholder="粘贴包含 &gt;compound、&gt;parentmass、&gt;ionization、&gt;ms2peaks 的原始文本"></textarea>
+  <details>
+    <summary>检索与核验条件</summary>
+    <div class="row"><div><label for="ppm">前体容差 ppm</label><input id="ppm" type="number" value="10" min="1" max="50"></div><div><label for="fppm">碎片容差 ppm</label><input id="fppm" type="number" value="10" min="1" max="50"></div></div>
+    <div class="row"><div><label for="da">碎片绝对容差 Da</label><input id="da" type="number" value="0.002" step="0.0001" min="0.0001" max="0.1"></div><div><label for="cutoff">相对碎片强度阈值</label><input id="cutoff" type="number" value="0.01" step="0.001" min="0" max="0.5"></div></div>
+    <div class="row"><div><label for="elements">已知元素范围</label><input id="elements" type="text" value="CHNO"></div><div><label for="profile">仪器类型</label><select id="profile"><option value="qtof">Q-TOF / 未另行确认</option><option value="orbitrap">Orbitrap</option></select></div></div>
+    <label class="check"><input id="gnps" type="checkbox">同时查 GNPS，并允许向其服务器发送预处理峰表</label>
+    <div class="row"><div><label for="steps">Agent 最多决策轮数</label><input id="steps" type="number" value="30" min="4" max="60"></div><div><label for="minutes">Agent 最多运行分钟</label><input id="minutes" type="number" value="15" min="1" max="60"></div></div>
+    <label for="tokens">Agent 累计 token 预算</label><input id="tokens" type="number" value="500000" min="4000" max="500000" step="1000">
+    <p class="hint">自主 Agent 按原版 Skill 选择工具。模型调用按实际 API 用量计费，预算耗尽时保留部分结果。</p>
+  </details>
+  <div class="actions"><button id="submit">开始分析</button><button class="secondary" id="example">加载公开示例</button></div>
+  <div id="message" class="hint" role="status"></div>
+</section>
+<section class="card" id="current-task">
+  <h2>当前任务</h2>
+  <div id="ready" class="status">正在检查服务…</div>
+  <div id="detail" class="empty">提交谱图或从历史任务选择</div>
+</section>
+<section class="card history">
+  <h2>历史任务</h2>
+  <div id="jobs" class="table-wrap"><div class="empty">正在加载任务…</div></div>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const activeStates = ['queued', 'running', 'cancelling'];
+const stateLabels = {
+  queued: '等待执行', running: '分析中', cancelling: '正在取消', cancelled: '已取消',
+  interrupted: '已中断', error: '失败', completed: '已完成', partial: '部分完成',
+};
+let jobs = [];
+let selected = null;
+let refreshing = false;
+let lastDetail = null;
+let lastHistory = null;
+const dateFormat = new Intl.DateTimeFormat('zh-CN', {
+  month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false,
+});
+
+async function api(path, options) {
+  const response = await fetch(path, options);
+  if (!response.ok) {
+    let detail = response.statusText;
+    try { detail = (await response.json()).detail; } catch {}
+    throw new Error(typeof detail === 'string' ? detail : JSON.stringify(detail));
+  }
+  return response.json();
+}
+
+function text(parent, tag, value, className) {
+  const element = document.createElement(tag);
+  element.textContent = value;
+  if (className) element.className = className;
+  parent.appendChild(element);
+  return element;
+}
+
+function taskName(job) {
+  const names = job.spectrum_ids || [];
+  const first = names[0] || '未命名样品';
+  return job.sample_count > 1 ? first + ' 等 ' + job.sample_count + ' 张谱图' : first;
+}
+
+function status(parent, job) {
+  text(parent, 'span', stateLabels[job.state] || job.state, 'badge ' + job.state);
+}
+
+function renderTasks() {
+  const historyKey = JSON.stringify([selected, jobs.map(job => [job.job_id, taskName(job), job.state])]);
+  if (historyKey !== lastHistory) {
+    renderHistory();
+    lastHistory = historyKey;
+  }
+  const current = jobs.find(job => job.job_id === selected);
+  const detailKey = current && JSON.stringify([current.job_id, current.updated_at]);
+  if (detailKey !== lastDetail) {
+    renderDetail(current);
+    lastDetail = detailKey;
+  }
+}
+
+function renderHistory() {
+  const holder = $('jobs');
+  holder.replaceChildren();
+  if (!jobs.length) {
+    text(holder, 'div', '暂无任务', 'empty');
+    return;
+  }
+  const table = document.createElement('table');
+  const header = table.createTHead().insertRow();
+  for (const title of ['样品名称', '提交时间', '状态']) {
+    text(header, 'th', title).scope = 'col';
+  }
+  const body = table.createTBody();
+  for (const job of jobs) {
+    const row = body.insertRow();
+    const link = text(row.insertCell(), 'a', taskName(job));
+    link.href = '#current-task';
+    link.title = (job.spectrum_ids || []).join('、');
+    if (job.job_id === selected) {
+      row.className = 'selected';
+      link.setAttribute('aria-current', 'true');
+    }
+    link.addEventListener('click', () => {
+      selected = job.job_id;
+      renderTasks();
+    });
+    text(row.insertCell(), 'time', dateFormat.format(new Date(job.created_at))).dateTime = job.created_at;
+    status(row.insertCell(), job);
+  }
+  holder.appendChild(table);
+}
+
+function renderDetail(job) {
+  const holder = $('detail');
+  holder.replaceChildren();
+  holder.className = job ? '' : 'empty';
+  if (!job) {
+    holder.textContent = '提交谱图或从历史任务选择';
+    return;
+  }
+  const name = text(holder, 'h3', taskName(job));
+  name.title = (job.spectrum_ids || []).join('、');
+  const meta = document.createElement('div');
+  meta.className = 'task-meta';
+  status(meta, job);
+  text(meta, 'time', dateFormat.format(new Date(job.created_at))).dateTime = job.created_at;
+  if (job.summary) text(meta, 'span', '已处理 ' + job.summary.processed + '/' + job.sample_count + ' 张谱图');
+  holder.appendChild(meta);
+
+  const path = '/api/jobs/' + job.job_id;
+  if (activeStates.includes(job.state)) {
+    const sample = job.sample_count > 1 && job.current_spectrum_id;
+    text(holder, 'p', sample ? sample + ' · ' + job.stage : job.stage, 'hint');
+    const cancel = text(holder, 'button', '取消任务', 'secondary');
+    cancel.disabled = job.state === 'cancelling';
+    cancel.onclick = async () => {
+      cancel.disabled = true;
+      try { updateJob(await api(path + '/cancel', {method:'POST'})); } catch (error) {
+        text(holder, 'p', error.message, 'error');
+        cancel.disabled = false;
+      }
+    };
+  }
+  if (job.error) text(holder, 'p', job.error, 'error');
+  if (job.state === 'completed' || job.state === 'partial') {
+    const link = text(holder, 'a', '查看完整报告', 'report-link');
+    link.href = path + '/artifacts/report.html';
+    link.target = '_blank';
+    link.rel = 'noopener';
+  }
+}
+
+function updateJob(job) {
+  const index = jobs.findIndex(item => item.job_id === job.job_id);
+  if (index === -1) jobs.unshift(job);
+  else jobs[index] = job;
+  renderTasks();
+}
+
+$('example').onclick = () => {
+  $('input').value = [
+    '>compound caffeine-demo', '>parentmass 195.088', '>ionization [M+H]+', '>ms2peaks',
+    '83.0604 0.002302', '110.0714 0.023686', '138.0664 1', '151.0984 0.006146',
+    '163.0617 0.004557', '177.0162 0.008612', '195.088 0.042052',
+  ].join('\n');
+  $('cutoff').value = 0.001;
+};
+
+$('submit').onclick = async () => {
+  if (!$('input').value.trim()) {
+    $('message').textContent = '请先粘贴谱图文本。';
+    $('input').focus();
+    return;
+  }
+  $('submit').disabled = true;
+  $('message').textContent = '正在提交…';
+  try {
+    const request = {
+      input_text: $('input').value,
+      input_format: 'auto',
+      options: {
+        mode: 'agent',
+        use_model: true,
+        sources: $('gnps').checked ? ['mona', 'gnps'] : ['mona'],
+        allow_spectrum_upload: $('gnps').checked,
+        profile: $('profile').value,
+        elements: $('elements').value,
+        precursor_ppm: Number($('ppm').value),
+        fragment_ppm: Number($('fppm').value),
+        fragment_da: Number($('da').value),
+        relative_cutoff: Number($('cutoff').value),
+        agent_max_steps: Number($('steps').value),
+        agent_time_budget: Number($('minutes').value) * 60,
+        agent_token_budget: Number($('tokens').value),
+      },
+    };
+    const job = await api('/api/jobs', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(request),
+    });
+    selected = job.job_id;
+    updateJob(job);
+    $('message').textContent = '已提交任务。';
+  } catch (error) {
+    $('message').textContent = error.message;
+  } finally {
+    $('submit').disabled = false;
+  }
+};
+
+async function refresh() {
+  if (refreshing) return;
+  refreshing = true;
+  try {
+    const [ready, data] = await Promise.all([api('/ready'), api('/api/jobs')]);
+    $('ready').textContent = ready.full_ready ? '自主 Agent 已就绪' : '自主 Agent 工具链未就绪';
+    $('ready').className = 'status ' + (ready.full_ready ? 'good' : 'error');
+    const previous = jobs.find(job => job.job_id === selected);
+    jobs = data.jobs;
+    if (previous && !jobs.some(job => job.job_id === selected)) jobs.unshift(previous);
+    if (!selected && jobs.length) selected = jobs[0].job_id;
+    renderTasks();
+  } catch (error) {
+    $('ready').textContent = error.message;
+    $('ready').className = 'status error';
+  } finally {
+    refreshing = false;
+  }
+}
+refresh();
+setInterval(refresh, 3000);
+</script>
+</html>

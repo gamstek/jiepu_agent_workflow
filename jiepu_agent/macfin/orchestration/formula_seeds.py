@@ -93,15 +93,25 @@ def formula_review_seeds(rules, precursor_hypotheses, peaks, existing_formulas,
         chemistry_ok = not any(t["status"] == "fail" and t["name"] != "precursor_ppm" for t in checks)
         fragments = [f for f in fragments_by_hypothesis[h["hypothesis_id"]] if f["parent_formula"] == r["formula"]]
         matched = {f["peak_id"] for f in fragments}
+        strict = sorted({f["peak_id"] for f in fragments if f["mass_match_tier"] == "strict"})
+        expanded = sorted({f["peak_id"] for f in fragments if f["mass_match_tier"] == "expanded"})
         selected = selected_by_hypothesis[h["hypothesis_id"]]
+        searched = [p["peak_id"] for p in selected]
         verified = [p["peak_id"] for p in selected if p["peak_id"] in matched]
+        mass_conflict = float(ppm["ppm"]) > 5
         rows.append(dict(**r, seed_id=cid, conditioned_precursor_mz=h["mz"], adduct=h["adduct"],
-            theoretical_precursor_mz=ppm["theoretical_mz"], ppm_abs=ppm["ppm"], mass_conflict=float(ppm["ppm"]) > 5,
+            theoretical_precursor_mz=ppm["theoretical_mz"], ppm_abs=ppm["ppm"], mass_conflict=mass_conflict,
+            window="extended" if mass_conflict else "standard",
             program_checks=checks, chemistry_checks_pass=chemistry_ok,
             verified_support_peak_ids=verified, matched_strong_peak_count=len(verified),
             matched_strong_intensity_pct=sum(float(p["relative_intensity_pct"]) for p in selected if p["peak_id"] in matched),
-            fragment_matches=fragments, evaluated_peak_ids=[p["peak_id"] for p in selected],
-            eligible_for_proposal=chemistry_ok and len(verified) >= 2,
+            strict_support_peak_ids=strict, expanded_support_peak_ids=expanded,
+            searched_no_match_peak_ids=[p for p in searched if p not in matched],
+            not_computed_strong_peak_ids=[p["peak_id"] for p in strong if p["peak_id"] not in set(searched)],
+            fragment_matches=fragments, evaluated_peak_ids=searched,
+            # A single strict peak only screens; inclusion also needs a second
+            # independently verified peak and the rule-table origin.
+            eligible_for_proposal=chemistry_ok and len(strict) >= 1 and len(verified) >= 2,
             status="conditional_formula_hypothesis_only"))
     rows.sort(key=lambda r: (not r["eligible_for_proposal"], -r["matched_strong_peak_count"],
                             -r["matched_strong_intensity_pct"], r["neutral_mass_distance_da"], r["seed_id"]))
