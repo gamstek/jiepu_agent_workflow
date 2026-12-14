@@ -11,9 +11,11 @@ from pathlib import Path
 import httpx
 from pydantic import ValidationError
 
+from .downstream_context import SAME_ROW_INSTRUCTIONS, restore_delivery_rows, scope_branch_fragments, share_delivery_rows
 from .legacy_scaffold_table import (REVIEW_INSTRUCTIONS, TABLE_INSTRUCTIONS,
                                    compress_scaffold_path_tables, extend_scaffold_context, factor_scaffold_tables,
-                                   pack_legacy_context, pack_scaffold_review_context, pack_scaffold_short_context,
+                                   pack_delivery_context, pack_legacy_context, pack_modification_context,
+                                   pack_scaffold_review_context, pack_scaffold_short_context,
                                    scaffold_path_reference_instructions,
                                    scaffold_review_reference_instructions, scaffold_short_decoder,
                                    recorded_request_payload, unpack_legacy_context, unpack_scaffold_short_context)
@@ -42,7 +44,8 @@ _EVIDENCE_FIRST_TEMPLATE = (
     "模板空缺、未计算、预算省略及未核实的缺峰只记缺口。"
     "强峰和区分候选的反证优先；弱谱比较两个不同碎片。单峰或谱库相似度不确证身份，扩展ppm命中不算严格命中。"
     "composition_relation只用于给出assignment_fields的同母式同峰，{copy_ids}region=unknown，省略rule_claims。"
-    "规则归属用rule_hypothesis，核对同峰离子式、电荷、亚型和来源侧。组成吻合只支持组成。"
+    "规则归属用rule_hypothesis，rule_refs必填可见的rule-编号，call-工具依据不能替代。"
+    "无适用规则时只在analysis中说明通道线索。核对同峰离子式、电荷、亚型和来源侧。组成吻合只支持组成。"
     "other_peaks为省略归属明细的[峰ID,m/z,相对强度]。"
     "rule_claims填rule_ref与rule_key，引用只用本轮给出的ID。"
     "引用修复只修目标字段及相关analysis，保留母核、组成与峰归属；已审核候选由程序继承。"
@@ -149,6 +152,9 @@ class ModelSettings:
     s3_kg_split: bool = False
     s3_targeted_retry: bool = False
     s3_review_pool: bool = False
+    s4_program_composition: bool = True
+    s4_table: bool = False
+    delivery_table: bool = False
 
     def __post_init__(self):
         if self.s3_context_mode not in ("evidence_first", "legacy", "legacy_table"):
@@ -172,8 +178,9 @@ class ModelSettings:
         window = os.getenv("WORKFLOW_S3_CONTEXT_WINDOW", "").strip()
         tokenizer_file = os.getenv("WORKFLOW_S3_TOKENIZER_FILE", "").strip()
 
-        def enabled(name):
-            return os.getenv("WORKFLOW_" + name.upper(), str(getattr(cls, name))).strip().lower() in {
+        def enabled(name, default=None):
+            fallback = getattr(cls, name) if default is None else default
+            return os.getenv("WORKFLOW_" + name.upper(), str(fallback)).strip().lower() in {
                 "1", "true", "yes", "on"
             }
 
@@ -201,7 +208,10 @@ class ModelSettings:
                      s3_cache_layout=enabled("s3_cache_layout"),
                      s3_kg_split=enabled("s3_kg_split"),
                      s3_targeted_retry=enabled("s3_targeted_retry"),
-                     s3_review_pool=enabled("s3_review_pool"))
+                     s3_review_pool=enabled("s3_review_pool"),
+                     s4_program_composition=enabled("s4_program_composition"),
+                     s4_table=enabled("s4_table", bool(tokenizer_file)),
+                     delivery_table=enabled("delivery_table", bool(tokenizer_file)))
         if not result.api_key:
             raise ValueError("缺少API Key，请设置DEEPSEEK_API_KEY或jiepu_agent/.env")
         if not 1 <= result.timeout <= 300 or any(not 128 <= n <= 16384 for n in (result.max_tokens,*(n for _,n in result.stage_max_tokens))):
@@ -219,7 +229,7 @@ class ModelInputBudgetExceeded(Exception):
     """The S3 request was blocked before transport."""
 
 
-def _encode_legacy_scaffold(payload, *, scaffold_review=False):
+def _encode_legacy_scaffold(payload, *, scaffold_review=False, modification=False, delivery=False):
     original = json.dumps(payload, ensure_ascii=False, default=str, separators=(",", ":"))
     decoder = "\n" + TABLE_INSTRUCTIONS
     original_bytes = len(original.encode("utf-8"))
@@ -227,14 +237,22 @@ def _encode_legacy_scaffold(payload, *, scaffold_review=False):
                     decoder_bytes=0)
     try:
         normalized = json.loads(original)
-        packed = pack_legacy_context(normalized)
+        if delivery:
+            packed = pack_delivery_context(normalized)
+        else:
+            packed = pack_modification_context(normalized) if modification else pack_legacy_context(normalized)
         if scaffold_review:
             review = pack_scaffold_review_context(normalized)
             review_decoder = "\n" + REVIEW_INSTRUCTIONS + scaffold_review_reference_instructions(review)
             if _encoded_context_size(review) + len(review_decoder.encode("utf-8")) < _encoded_context_size(packed):
                 packed = review
                 decoder = review_decoder + decoder
-        restored = json.dumps(unpack_legacy_context(packed), ensure_ascii=False, separators=(",", ":"))
+        shared = share_delivery_rows(packed) if delivery else 0
+        restored = unpack_legacy_context(packed)
+        if shared:
+            restored = restore_delivery_rows(restored, shared)
+            decoder += SAME_ROW_INSTRUCTIONS
+        restored = json.dumps(restored, ensure_ascii=False, separators=(",", ":"))
         encoded = json.dumps(packed, ensure_ascii=False, separators=(",", ":"))
     except (KeyError, ValueError, TypeError, StopIteration) as exc:
         return original, "", dict(metadata, fallback="encoding_error", error_type=type(exc).__name__)
@@ -246,6 +264,7 @@ def _encode_legacy_scaffold(payload, *, scaffold_review=False):
         return original, "", dict(metadata, fallback="no_size_reduction", round_trip_verified=True)
     return encoded, decoder, dict(metadata, format="legacy_table", encoded_user_bytes=encoded_bytes,
                                    decoder_bytes=decoder_bytes, round_trip_verified=True,
+                                   **({"shared_delivery_fields": shared} if shared else {}),
                                    **({"scaffold_review_shared": True} if scaffold_review and decoder.startswith("\n" + REVIEW_INSTRUCTIONS) else {}))
 
 
@@ -386,6 +405,34 @@ class JsonModelClient:
 
     def _s3_input_counts(self, system, user):
         return self._s3_batch_counts((system, user))[0]
+
+    def _downstream_input(self, stage, prefix, suffix, user):
+        """Scope to the requested parents, then verify the transport and the actual token delta."""
+        system = prefix + suffix
+        if not self.settings.s3_tokenizer_file:
+            return system, user, dict(format="legacy", fallback="tokenizer_not_configured")
+        view = scope_branch_fragments(stage, json.loads(user))
+        # Lead with the selected rule material, before the specimen-specific facts.
+        if "rules" in view:
+            view = {"rules": view["rules"], **view}
+        packed, decoder, audit = _encode_legacy_scaffold(
+            view, modification=stage == "S4", delivery=stage != "S4")
+        if not decoder:
+            return system, user, audit
+        proposed = prefix + decoder + suffix
+        before, after = self._s3_batch_counts((system, user), (proposed, packed))
+        original = before["estimated_input_tokens"]
+        estimate = after["estimated_input_tokens"]
+        audit.update(before=original, proposed=estimate, saved=max(0, original-estimate), method=before["method"],
+                     projected_user_bytes=audit["original_user_bytes"], original_user_bytes=len(user.encode()))
+        if estimate >= original:
+            audit.pop("shared_delivery_fields", None)
+            audit.update(format="legacy", fallback="no_token_reduction",
+                         encoded_user_bytes=audit["original_user_bytes"], decoder_bytes=0)
+            return system, user, audit
+        if "fragment_detail_scope" in view:
+            audit["fragment_detail_scope"] = view["fragment_detail_scope"]
+        return proposed, packed, audit
 
     def scaffold_projection_is_smaller(self, original, projected):
         """Account for the additional interpretation instructions in a proposed short packet."""
@@ -984,7 +1031,6 @@ class JsonModelClient:
             if matrix and input_budget["estimated_input_tokens"] > matrix_limit:
                 request_payload, prefix = original, original_prefix
                 system, user, encoding, input_budget = encode(request_payload, prefix)
-            base_system = system
             fixed = EVIDENCE_FIRST_INSTRUCTIONS
             without_kg = (system, user, encoding, input_budget)
             limit = self._s3_limit(self._s3_remaining(budget_records), max_tokens)
@@ -1025,14 +1071,21 @@ class JsonModelClient:
             use_refs = (short_evidence and not format_source and not compact_response
                         and self.settings.s3_assignment_refs
                         and model.__name__ in ("ScaffoldChoice", "ScaffoldKGChoice")
-                        and system == base_system and packet.get("strict_relations")
+                        and system.startswith(EVIDENCE_FIRST_INSTRUCTIONS) and system.endswith(suffix)
+                        and packet.get("strict_relations")
                         and not any(r.get("analysis_context_key") == key and r.get("scaffold_assignment_failed")
                                     for r in budget_records)
                         and (not self.settings.s3_tokenizer_file or self._tokenizer().padding is None))
             if repairing_refs:
                 peaks = assignment_refs.eligible_peaks(assignment_refs.recorded_request_payload(format_source))
+            elif use_refs:
+                # Path and rule factoring can add decoder instructions. Resolve against the
+                # actual selected wire packet, even when those instructions changed.
+                visible = recorded_request_payload(dict(request=dict(messages=[dict(content=user)]),
+                                                        scaffold_context_encoding=encoding or {}))
+                peaks = assignment_refs.eligible_peaks(visible)
             else:
-                peaks = assignment_refs.eligible_peaks(packet) if use_refs else []
+                peaks = {}
             if peaks:
                 grouped_schema = assignment_refs.reply_schema(schema, peaks)
                 proposed = system.removesuffix(suffix)
@@ -1045,8 +1098,12 @@ class JsonModelClient:
                         self._s3_remaining(budget_records), max_tokens):
                     system, input_budget = proposed, counts
                     assignment_format = assignment_refs.VERSION
-                    schema = grouped_schema
-                    fixed = _GROUPED_INSTRUCTIONS + assignment_refs.INSTRUCTIONS
+                    # The original wire request keeps its enumerated schema as a budget fallback.
+                    # Only the layout renderer needs a spectrum-independent output contract.
+                    if self.settings.s3_cache_layout and not format_source:
+                        schema = assignment_refs.reply_schema(schema)
+                        fixed = _GROUPED_INSTRUCTIONS + assignment_refs.LAYOUT_INSTRUCTIONS
+                        flags.append("direct_by_formula=" + json.dumps(peaks, separators=(",", ":")))
             # Render last so the saved digests cover the actual decoder and reply schema.
             if self.settings.s3_cache_layout and short_evidence and not format_source:
                 if "candidate_evidence_matrix" in request_payload:
@@ -1062,6 +1119,11 @@ class JsonModelClient:
                 if layout and kg_retrieval is not None:
                     kg_retrieval["added_tokens"] = added
                 system, user, encoding, input_budget = selected
+        downstream_encoding = None
+        if not format_source and ((stage.value == "S4" and self.settings.s4_table)
+                or (stage.value in ("S5", "S6") and self.settings.delivery_table
+                    and request_payload.get("task") != "abstention_summary")):
+            system, user, downstream_encoding = self._downstream_input(stage.value, prefix, suffix, user)
         body = {"model": self.settings.model, "messages": [
             {"role": "system", "content": system},
             {"role": "user", "content": user},
@@ -1072,6 +1134,9 @@ class JsonModelClient:
         record = {"stage": stage.value, "purpose":request_payload.get("task","stage_analysis"),
                   "request": body, "status": "requesting","attempt_id":self.attempt_id,
                   "read_timeout_seconds":self.settings.timeout,"analysis_context_key":key,"response_model":model.__name__}
+        if downstream_encoding:
+            field = "modification_context_encoding" if stage.value == "S4" else "delivery_context_encoding"
+            record[field] = downstream_encoding
         if layout:
             record["scaffold_prompt_layout"] = layout
         if format_source:record["format_repair_for"]=format_source["request_key"]

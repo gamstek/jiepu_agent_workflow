@@ -18,6 +18,7 @@ from .context_policy import workflow_catalog
 from .evidence_display import EvidencePresenter,build_evidence_index,clean
 from .shared_context import compact_fact_card
 from .routing import assembly_admission
+from .peak_coverage import peak_coverage
 from .candidate_ranking import score_text
 from .candidate_display import CandidateLabels,candidate_progress
 from .scoring import score_candidates,load_scoring_config,DIMENSIONS
@@ -132,6 +133,29 @@ def candidate_peak_risk_lines(state):
             lines.append(f"  - 弱碎裂代理成立；已核对弱峰 {c['explained_weak_peak_count']} 个，组合证据入口{'通过' if c['weak_combination_support']['eligible'] else '未通过'}；不能据缺峰排除候选或确证位点。")
         if c["expanded_match_peak_ids"]:
             lines.append("  - 扩展质量窗匹配峰："+", ".join(c["expanded_match_peak_ids"])+"；误差>5ppm且≤本次碎片搜索上限20ppm，属于候选支持，不能称为严格质量确证。")
+    return lines
+
+
+def composition_coverage_lines(state, labels):
+    """Compare each branch without counting independent annotations as model coverage."""
+    audits = [c.peak_audit for c in state.modification_assessment.candidates
+              if c.peak_audit] if state.modification_assessment else []
+    kind = "modification"
+    if not audits and state.scaffold_assessment:
+        audits = state.scaffold_assessment.peak_audits
+        kind = "scaffold"
+    if not any(row.program_composition_assignment for audit in audits for row in audit.rows):
+        return []
+    lines = ["", "#### 强峰归属与程序补录",
+             "各列按峰号去重。程序补录只核验组成，不计入模型归属覆盖率。"
+             "同分子式、同前体的共有差量不能区分母核亚型或确定位点。",
+             "", "|方案|强碎片峰|模型已归属|仅程序补录组成|其余未归属|", "|---|---:|---:|---:|---:|"]
+    for audit in audits:
+        strong = {r.peak_id for r in audit.rows if r.is_strong and r.status != "precursor"}
+        assigned = set(peak_coverage(audit)["explained_strong_peak_ids"])
+        program = {r.peak_id for r in audit.rows if r.program_composition_assignment} & (strong - assigned)
+        name = labels.label(kind, audit.target_id).replace("|", "／").replace("\n", " ")
+        lines.append(f"|{name}|{len(strong)}|{len(assigned)}|{len(program)}|{len(strong - assigned - program)}|")
     return lines
 
 
@@ -329,7 +353,12 @@ def render_report(state, tool_calls=(),scoring_config=None):
     if synthesis or ranking:
         if ranking and ranking[0]["score"] is not None:
             leaders=ranking[:1]
+            prediction=build_prediction_record(state,scoring_config)
+            tied = len(prediction["tied_top_candidate_ids"])
             label="首选候选"
+            if tied > 1:
+                label="并列候选中的首条记录"
+                lines += [f"**{tied} 个结构并列最高分。** Top-1 按生成顺序登记，分数无法区分这些结构。", ""]
             for row in leaders:
                 c,a=row["candidate"],row["assessment"]
                 detail=score_map[c.candidate_id]
@@ -340,17 +369,19 @@ def render_report(state, tool_calls=(),scoring_config=None):
                 if a:lines.append("不确定性："+labels.text(a.uncertainty))
             summary_lines += [""]+lines
             lines=[]
-            prediction=build_prediction_record(state,scoring_config)
             primary=prediction["primary_candidate"]
-            lines += ["", "本次用于Top-1记录的唯一首选：", "|字段|预测值|", "|---|---|",
+            heading = "本次 Top-1 登记结果" if tied > 1 else "本次用于Top-1记录的唯一首选"
+            lines += ["", heading, "", "|字段|预测值|", "|---|---|",
                 f"|分子式|{primary['molecular_formula']}|",
                 f"|骨架类别|{primary['mother_core_name']}（{primary['mother_core']}）|",
                 f"|取代基数量|{primary['substituent_count']}|",
                 f"|取代基位置|{primary['substituent_position']}|",
                 f"|完整SMILES|`{primary['canonical_smiles']}`|"]
-            if len(prediction["tied_top_candidate_ids"])>1:
-                lines.append("存在最高分并列；按原生成顺序固定第一项作为Top-1，其余保留，不表示第一项有额外证据优势。")
+            lines.append("")
             lines.append("以上按临时六维规则排序，未经统计校准，不是结构正确率；其余候选继续保留。")
+            if any("graph_contrast" in r["dimensions"]["peak_explainability"] for r in scores):
+                lines.append("同分结构已比较实测峰与候选分子图的连通片段组成。该比较仅用于排序，未确证裂解路径或位点。"
+                             "逐峰依据见 candidate_scores.json 中的 graph_contrast。")
             remaining=[r for r in ranking if r not in leaders]
             if remaining:
                 lines += ["", "其他保留候选（按六维证据分降序）："]
@@ -365,7 +396,7 @@ def render_report(state, tool_calls=(),scoring_config=None):
                 values=["未计算" if detail["dimensions"][k]["score"] is None else f"{detail['dimensions'][k]['score']:.2f}" for k in DIMENSIONS]
                 lines.append(f"|{detail['display_label']}|{detail['overall_score']:.2f}|{detail['evidence_coverage_pct']:g}%|"+"|".join(values)+"|")
     candidate_lines=lines
-    lines=summary_lines
+    lines=summary_lines + composition_coverage_lines(state, labels)
     sections={s.topic:s for s in synthesis.sections} if synthesis else {}
     for number,topic in zip(("一","二","三","四"),("分子式","母核","取代基与位置","碎片与路径")):
         lines += ["", "### "+number+"、"+topic]

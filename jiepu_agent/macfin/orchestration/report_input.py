@@ -116,13 +116,9 @@ def _peak_view(state, payload):
         mentioned_ids.update(re.findall(r"(?<![A-Za-z0-9_])p\d+(?![A-Za-z0-9_])", text))
         mentioned_mz.update(round(float(m), 4) for m in re.findall(r"(?<![\d.])\d{2,4}\.\d{3,6}(?![\d.])", text))
     discussed = {p.peak_id for p in card.spectrum.peaks if p.peak_id in mentioned_ids or round(float(p.mz), 4) in mentioned_mz}
-    assignments = []
-    for audit in audits:
-        for row in audit.rows:
-            if row.assignment:
-                assignments.append(row.assignment)
-                if row.assignment.path_id:
-                    path_ids.add(row.assignment.path_id)
+    assignments = [a for audit in audits for row in audit.rows
+                   for a in (row.assignment, row.program_composition_assignment) if a]
+    path_ids.update(a.path_id for a in assignments if a.path_id)
     paths = [all_paths[pid] for pid in all_paths if pid in path_ids]
     # Preserve referenced paths even if they lay beyond the previous first-12 view.
     protected = {pid for audit in audits for pid in audit.unexplained_strong_peak_ids} | discussed
@@ -133,13 +129,24 @@ def _peak_view(state, payload):
     fragment_ids = {a.fragment_candidate_id for a in assignments if a.fragment_candidate_id}
     loss_ids = {a.loss_candidate_id for a in assignments if a.loss_candidate_id}
     observation_ids = {a.loss_observation_id for a in assignments if a.loss_observation_id}
+    # A secondary contrast can cite weak products outside the default view.
+    for score in payload.get("candidate_score_inputs", ()):
+        contrast = score["dimensions"]["peak_explainability"].get("graph_contrast", {})
+        for item in contrast.get("support", ()):
+            protected.add(item["peak_id"])
+            fragment_ids.add(item["fragment_id"])
+            loss_ids.add(item["loss_id"])
+            observation_ids.add(item["observation_id"])
     observation_ids.update(lid for path in paths for lid in path.loss_ids)
     formula_ids = {c.candidate_id: c.formula_candidate_id for c in state.scaffold_assessment.candidates} if state.scaffold_assessment else {}
     for mod in mods:
         formula_ids[mod.candidate_id] = formula_ids.get(mod.scaffold_candidate_id)
-    columns = ["peak_id", "status", "assignment", "evidence_layers", "mass_match_tier", "checks"]
     for audit in audits:
+        columns = ["peak_id", "status", "assignment", "evidence_layers", "mass_match_tier", "checks"]
         visible = [r for r in audit.rows if r.is_strong or r.assignment or r.peak_id in protected or r.status == "precursor"]
+        with_program = any(r.program_composition_assignment for r in visible)
+        if with_program:
+            columns.append("program_composition_assignment")
         protected.update(r.peak_id for r in visible)
         rows.append(dict(target_id=audit.target_id, formula_candidate_id=formula_ids.get(audit.target_id),
             unexplained_strong_peak_ids=list(audit.unexplained_strong_peak_ids),
@@ -150,7 +157,10 @@ def _peak_view(state, payload):
                 "fragment_candidate_id", "path_id", "loss_candidate_id", "loss_observation_id", "region", "channel",
                 "explanation_basis", "rule_refs", "rule_claims", "evidence_refs", "confidence_level")) if r.assignment else None,
                 _pick(_json(r.evidence_layers), ("ion_formula", "element_difference", "rule_applicability", "mechanism", "region", "position")),
-                r.mass_match_tier, _checks([_json(c) for c in r.checks])] for r in visible],
+                r.mass_match_tier, _checks([_json(c) for c in r.checks])] + ([
+                    _pick(_json(r.program_composition_assignment), ("fragment_candidate_id", "loss_candidate_id",
+                        "loss_observation_id", "evidence_refs")) if r.program_composition_assignment else None
+                ] if with_program else []) for r in visible],
             total_row_count=len(audit.rows), omitted_row_count=len(audit.rows)-len(visible),
             omitted_status_counts=dict(Counter(r.status for r in audit.rows if r not in visible))))
     composition_rows = []
@@ -247,6 +257,11 @@ def project_report_input(payload, state, *, retry_level=0):
     view["scaffolds"], view["modifications"] = _plans(payload)
     peak_rows, relations, protected, fragments, observations = _peak_view(state, view)
     view["peak_analysis"] = peak_rows
+    if any("program_composition_assignment" in row["columns"] for row in peak_rows):
+        view["program_composition_scope"] = (
+            "program_composition_assignment是程序独立核验的组成，不计入模型归属覆盖率。"
+            "同分子式同前体共享的严格差量对各亚型均成立。不能因某候选抄录更多组成关系就判定其亚型更可靠。"
+            "比较亚型需独立区分证据，机制及位置未核实则明确保留。")
     view["fragment_relationships"] = relations
     budget_level=min(2,1+retry_level)
     compact_report_extras(view, state, protected, fragments, observations, budget_level)

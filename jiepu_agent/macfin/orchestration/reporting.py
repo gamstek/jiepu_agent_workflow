@@ -291,24 +291,57 @@ def normalize_program_references(synthesis,payload):
     return type(synthesis).model_validate(data),repairs
 
 
+def _complete_subtypes(payload, retained):
+    """A named branch may have full coverage while another branch has gaps."""
+    subtypes = {s["candidate_id"]: s.get("subtype") for s in payload.get("scaffolds", ())}
+    mods = {m["candidate_id"]: m for m in payload.get("modifications", ())}
+    complete = {}
+    for structure in payload.get("structures", ()):
+        if structure["candidate_id"] not in retained:
+            continue
+        mod = mods.get(structure.get("modification_candidate_id"), {})
+        subtype = subtypes.get(mod.get("scaffold_candidate_id"))
+        if not subtype:
+            continue
+        coverage = mod.get("assembly_admission", {}).get("peak_explanation_coverage", {})
+        n = coverage.get("strong_peak_count")
+        verified = (isinstance(n, int) and n > 0 and coverage.get("explained_strong_peak_count") == n
+                    and coverage.get("count_coverage_pct") == 100 and coverage.get("intensity_coverage_pct") == 100
+                    and not coverage.get("unexplained_strong_peak_ids") and not coverage.get("annotation_error_count"))
+        complete[subtype] = complete.get(subtype, True) and verified
+    return {k for k, ok in complete.items() if ok}
+
+
+def _claims_full_coverage(text, complete_subtypes=()):
+    for sentence in re.split(r"[。；;\n]", text):
+        # Only a prefixed, single-branch statement can inherit a local scope.
+        scoped = re.match(r"\s*([a-zA-Z0-9_-]+)\s*分支", sentence)
+        local = bool(scoped and scoped[1] in complete_subtypes and not re.search(
+            r"分支|候选|结构|母核|亚型|其他|其它|其余|整体|所有|全谱|全部|总体|[a-zA-Z]{4,}", sentence[scoped.end():]))
+        for clause in re.split(r"[，,]", sentence):
+            if re.search(r"尚未|不能|不得|不应|并非|不是|不代表|不意味着|无法|未能", clause):
+                continue
+            if re.search(r"(?:全部|所有)(?:的)?强峰.{0,12}(?:已解释|得到解释|已归属|通过验证|解释完成)|"
+                         r"(?:没有|无|不存在)未解释强峰", clause):
+                return True
+            if not local and re.search(r"(?:强峰|峰解释).{0,8}覆盖率.{0,5}100\s*%", clause):
+                return True
+    return False
+
+
 def validate_synthesis(synthesis,payload):
     validate_report_facts(synthesis,payload)
     admissions={m["candidate_id"]:m.get("assembly_admission",{}) for m in payload.get("modifications",())}
     structure_gaps={c["candidate_id"]:admissions.get(c.get("modification_candidate_id"),{}).get("peak_explanation_coverage",{}).get(
         "unexplained_strong_peak_ids",[]) for c in payload.get("structures",())}
     retained=set(payload.get("program_verdict",{}).get("selected_structure_ids",()))
-    def claims_complete(text):
-        for clause in re.split(r"[。；;，,\n]",text):
-            if re.search(r"尚未|不能|不得|不应|并非|不是|不代表|不意味着|无法|未能",clause):continue
-            if re.search(r"(?:全部|所有)(?:的)?强峰.{0,12}(?:已解释|得到解释|已归属|通过验证|解释完成)|"
-                         r"(?:没有|无|不存在)未解释强峰|(?:强峰|峰解释).{0,8}覆盖率.{0,5}100\s*%",clause):return True
-        return False
     if any(structure_gaps.get(cid) for cid in retained):
         global_texts=[synthesis.headline,*[s.text for section in synthesis.sections for s in section.statements]]
-        if any(claims_complete(text) for text in global_texts):
+        complete = _complete_subtypes(payload, retained)
+        if any(_claims_full_coverage(text, complete) for text in global_texts):
             raise ValueError("保留结构仍有未解释强峰，候选生成及结构校验通过不能表述为全部强峰已解释")
     for assessment in synthesis.candidate_assessments:
-        if structure_gaps.get(assessment.target_id) and any(claims_complete(s.text) for s in assessment.supports):
+        if structure_gaps.get(assessment.target_id) and any(_claims_full_coverage(s.text) for s in assessment.supports):
             raise ValueError("该结构候选仍有未解释强峰，不能宣称峰解释覆盖率100%")
     sources={e["evidence_id"]:e["reference"] for e in payload.get("evidence_sources",())
              if e.get("kind")=="rule" and e["reference"].startswith("skills/")}

@@ -1,0 +1,4706 @@
+{
+  "manifest": {
+    "seed": 20261215,
+    "source": "flavonoid_CAS_msms_template_filled.csv",
+    "source_sha256": "b4653da133ace5f98c8aca7588254b22c459856f6be0c977a56b52ce0e618e4e",
+    "eligible_count": 10,
+    "entries": {
+      "B01": {
+        "row": 16,
+        "sha256": "9cb97abca4ff1ab52c6bbf82d1c559f63cfc2daf2d01c9cb8ca7ae49e001c864"
+      },
+      "B04": {
+        "row": 15,
+        "sha256": "7d1c19645b64ee4bbfc145cbdcd5af0020a1b6f01ec157fc946facaed844eca0"
+      },
+      "B05": {
+        "row": 19,
+        "sha256": "b349111ae58df14602ec6a0a63d091cc981e5dafe40c6153af2a8d8dd518154d"
+      },
+      "B07": {
+        "row": 26,
+        "sha256": "c391b6989fae204bb8e45a25e26c748949f0dd7065554eec9b93eaeee6942410"
+      },
+      "B08": {
+        "row": 13,
+        "sha256": "656d38ee4f227bbb531ee498114e49bc9a8edd5be783b6f52728cde40e4adb09"
+      },
+      "B10": {
+        "row": 24,
+        "sha256": "fe7ff0c7206442541547260dd78f637da3804ce6b1c3a6c54f40af294beee499"
+      },
+      "B11": {
+        "row": 23,
+        "sha256": "504c0697802f7f9d2d92e072e10c07d3631814f88f167c4b7c753bd5b7fa2f38"
+      },
+      "B12": {
+        "row": 22,
+        "sha256": "ec93c60ee44ffa7d4a55da6924547045b929e1de827290925cad08da32ac998a"
+      },
+      "B13": {
+        "row": 20,
+        "sha256": "12f213c0b7aa50bb8955be9f9fc1a93b6030b73d7e77021094cbbea5a76d246e"
+      },
+      "B14": {
+        "row": 14,
+        "sha256": "0f19ef855ad9df713faa6cac1197922b88ccbd1e79832356395097d4b590a30e"
+      }
+    },
+    "blind_sha256": "b8da146fb8de8ec77c789edd41488aa45bc0929389383286910265b719eb874e"
+  },
+  "receipts_verified": 103,
+  "totals": {
+    "legacy": {
+      "mother_core": 8,
+      "substituent_count": 10,
+      "substituent_position": 0,
+      "smiles": 0,
+      "stereo": 0,
+      "smiles_top3": 0,
+      "exact_available": 0,
+      "count_available": 10,
+      "tied_exact": 0,
+      "tied_count": 10,
+      "active_formula_match": 10,
+      "scaffold_top1": 9,
+      "scaffold_top3": 10,
+      "scaffold_available": 10,
+      "s4_simple_compatible": 10,
+      "s5_exact": 0,
+      "tied_runs": 9,
+      "leaders": 36,
+      "qualified": 41,
+      "unknown_positions": 0,
+      "unique_hits": 0,
+      "graph_applied": 0,
+      "prompt_tokens": 2978384,
+      "completion_tokens": 169397,
+      "total_tokens": 3147781,
+      "prompt_cache_hit_tokens": 468603,
+      "prompt_cache_miss_tokens": 2509781,
+      "calls": 53,
+      "http": 473.4009,
+      "elapsed": 526.9321,
+      "median": 53.6458,
+      "hit_pct": 15.733,
+      "stages": {
+        "S1": {
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 0,
+          "calls": 0,
+          "http": 0,
+          "elapsed": 2.9285,
+          "median": 0.2672,
+          "hit_pct": null
+        },
+        "S2": {
+          "prompt_tokens": 331261,
+          "completion_tokens": 20565,
+          "total_tokens": 351826,
+          "prompt_cache_hit_tokens": 176251,
+          "prompt_cache_miss_tokens": 155010,
+          "calls": 10,
+          "http": 69.9294,
+          "elapsed": 70.6362,
+          "median": 7.1538,
+          "hit_pct": 53.206
+        },
+        "R": {
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 0,
+          "calls": 0,
+          "http": 0,
+          "elapsed": 0.5149,
+          "median": 0.0428,
+          "hit_pct": null
+        },
+        "S3": {
+          "prompt_tokens": 717141,
+          "completion_tokens": 43031,
+          "total_tokens": 760172,
+          "prompt_cache_hit_tokens": 58880,
+          "prompt_cache_miss_tokens": 658261,
+          "calls": 10,
+          "http": 112.6011,
+          "elapsed": 115.2082,
+          "median": 11.3984,
+          "hit_pct": 8.21
+        },
+        "S4": {
+          "prompt_tokens": 709636,
+          "completion_tokens": 23180,
+          "total_tokens": 732816,
+          "prompt_cache_hit_tokens": 112512,
+          "prompt_cache_miss_tokens": 597124,
+          "calls": 12,
+          "http": 64.4683,
+          "elapsed": 69.1736,
+          "median": 6.8384,
+          "hit_pct": 15.855
+        },
+        "S5": {
+          "prompt_tokens": 598281,
+          "completion_tokens": 22603,
+          "total_tokens": 620884,
+          "prompt_cache_hit_tokens": 68480,
+          "prompt_cache_miss_tokens": 529801,
+          "calls": 11,
+          "http": 64.2104,
+          "elapsed": 66.794,
+          "median": 6.2514,
+          "hit_pct": 11.446
+        },
+        "S6": {
+          "prompt_tokens": 622065,
+          "completion_tokens": 60018,
+          "total_tokens": 682083,
+          "prompt_cache_hit_tokens": 52480,
+          "prompt_cache_miss_tokens": 569585,
+          "calls": 10,
+          "http": 162.1917,
+          "elapsed": 164.041,
+          "median": 16.3743,
+          "hit_pct": 8.436
+        }
+      }
+    },
+    "optimized": {
+      "mother_core": 6,
+      "substituent_count": 9,
+      "substituent_position": 3,
+      "smiles": 3,
+      "stereo": 3,
+      "smiles_top3": 4,
+      "exact_available": 4,
+      "count_available": 9,
+      "tied_exact": 4,
+      "tied_count": 9,
+      "active_formula_match": 10,
+      "scaffold_top1": 6,
+      "scaffold_top3": 9,
+      "scaffold_available": 9,
+      "s4_simple_compatible": 9,
+      "s5_exact": 4,
+      "tied_runs": 8,
+      "leaders": 40,
+      "qualified": 51,
+      "unknown_positions": 0,
+      "unique_hits": 0,
+      "graph_applied": 6,
+      "prompt_tokens": 1957868,
+      "completion_tokens": 123110,
+      "total_tokens": 2080978,
+      "prompt_cache_hit_tokens": 573696,
+      "prompt_cache_miss_tokens": 1384172,
+      "calls": 50,
+      "http": 354.2213,
+      "elapsed": 418.1803,
+      "median": 43.7857,
+      "hit_pct": 29.302,
+      "stages": {
+        "S1": {
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 0,
+          "calls": 0,
+          "http": 0,
+          "elapsed": 2.8714,
+          "median": 0.2645,
+          "hit_pct": null
+        },
+        "S2": {
+          "prompt_tokens": 331261,
+          "completion_tokens": 20356,
+          "total_tokens": 351617,
+          "prompt_cache_hit_tokens": 174208,
+          "prompt_cache_miss_tokens": 157053,
+          "calls": 10,
+          "http": 69.4816,
+          "elapsed": 70.1408,
+          "median": 7.2952,
+          "hit_pct": 52.589
+        },
+        "R": {
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 0,
+          "calls": 0,
+          "http": 0,
+          "elapsed": 0.5295,
+          "median": 0.0516,
+          "hit_pct": null
+        },
+        "S3": {
+          "prompt_tokens": 305996,
+          "completion_tokens": 27143,
+          "total_tokens": 333139,
+          "prompt_cache_hit_tokens": 22784,
+          "prompt_cache_miss_tokens": 283212,
+          "calls": 12,
+          "http": 73.1059,
+          "elapsed": 82.8497,
+          "median": 8.8812,
+          "hit_pct": 7.446
+        },
+        "S4": {
+          "prompt_tokens": 418399,
+          "completion_tokens": 22475,
+          "total_tokens": 440874,
+          "prompt_cache_hit_tokens": 127744,
+          "prompt_cache_miss_tokens": 290655,
+          "calls": 9,
+          "http": 58.0479,
+          "elapsed": 62.4567,
+          "median": 6.7688,
+          "hit_pct": 30.532
+        },
+        "S5": {
+          "prompt_tokens": 369042,
+          "completion_tokens": 15787,
+          "total_tokens": 384829,
+          "prompt_cache_hit_tokens": 152064,
+          "prompt_cache_miss_tokens": 216978,
+          "calls": 9,
+          "http": 41.7396,
+          "elapsed": 44.8635,
+          "median": 4.7913,
+          "hit_pct": 41.205
+        },
+        "S6": {
+          "prompt_tokens": 533170,
+          "completion_tokens": 37349,
+          "total_tokens": 570519,
+          "prompt_cache_hit_tokens": 96896,
+          "prompt_cache_miss_tokens": 436274,
+          "calls": 10,
+          "http": 111.8463,
+          "elapsed": 115.5487,
+          "median": 12.129,
+          "hit_pct": 18.174
+        }
+      }
+    },
+    "contrast_off": {
+      "mother_core": 6,
+      "substituent_count": 9,
+      "substituent_position": 3,
+      "smiles": 3,
+      "stereo": 3,
+      "smiles_top3": 4,
+      "exact_available": 4,
+      "count_available": 9,
+      "tied_exact": 4,
+      "tied_count": 9,
+      "tied_runs": 9,
+      "leaders": 51,
+      "qualified": 51,
+      "unknown_positions": 0,
+      "unique_hits": 0,
+      "graph_applied": 0
+    }
+  },
+  "cases": {
+    "B01": {
+      "row": 16,
+      "true_core": "flavone",
+      "true_counts": {
+        "hydroxy": 4,
+        "methoxy": 0,
+        "methyl": 0,
+        "carboxylic_hydroxy": 0
+      },
+      "true_formula": "C15H10O6",
+      "legacy": {
+        "status": "candidate",
+        "primary": "str-f2-flavone-4OH-a",
+        "predicted_core": "flavone",
+        "predicted_counts": {
+          "hydroxy": 4,
+          "methoxy": 0,
+          "methyl": 0,
+          "carboxylic_hydroxy": 0
+        },
+        "substituent_count": true,
+        "mother_core": true,
+        "smiles": false,
+        "substituent_position": false,
+        "stereo": false,
+        "smiles_top3": false,
+        "exact_ranks": [],
+        "exact_available": false,
+        "count_available": true,
+        "tied_exact": false,
+        "tied_count": true,
+        "ties": 6,
+        "qualified": 6,
+        "score": 34.85,
+        "gap": 0.0,
+        "graph": [],
+        "blocked": [],
+        "input_hash": "9e313e0de80e52bf89dc2982af4d0d329bba284cc2dc4da0a656b9d78aed7877",
+        "peaks": 95,
+        "finished": "finished",
+        "synthesis": "completed",
+        "decision": "candidate_set",
+        "failed_attempts": [],
+        "active_formula_match": true,
+        "scaffold_top1": true,
+        "scaffold_top3": true,
+        "scaffold_available": true,
+        "scaffolds": [
+          "flavone",
+          "flavonol",
+          "isoflavone"
+        ],
+        "s4_branches": 3,
+        "s4_simple_compatible": true,
+        "s5_generated": 6,
+        "s5_exact": false,
+        "elapsed": 57.1396,
+        "calls": 5,
+        "http": 51.8923,
+        "prompt_tokens": 305074,
+        "completion_tokens": 18919,
+        "total_tokens": 323993,
+        "prompt_cache_hit_tokens": 23424,
+        "prompt_cache_miss_tokens": 281650,
+        "stages": {
+          "S1": {
+            "calls": 0,
+            "http": 0,
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 0,
+            "elapsed": 0.333,
+            "attempts": 1
+          },
+          "S2": {
+            "calls": 1,
+            "http": 8.6002,
+            "prompt_tokens": 34620,
+            "completion_tokens": 2760,
+            "total_tokens": 37380,
+            "prompt_cache_hit_tokens": 2176,
+            "prompt_cache_miss_tokens": 32444,
+            "elapsed": 8.6692,
+            "attempts": 1
+          },
+          "R": {
+            "calls": 0,
+            "http": 0,
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 0,
+            "elapsed": 0.0437,
+            "attempts": 1
+          },
+          "S3": {
+            "calls": 1,
+            "http": 12.353,
+            "prompt_tokens": 77255,
+            "completion_tokens": 4855,
+            "total_tokens": 82110,
+            "prompt_cache_hit_tokens": 5888,
+            "prompt_cache_miss_tokens": 71367,
+            "elapsed": 12.6419,
+            "attempts": 1
+          },
+          "S4": {
+            "calls": 1,
+            "http": 6.2896,
+            "prompt_tokens": 61603,
+            "completion_tokens": 2293,
+            "total_tokens": 63896,
+            "prompt_cache_hit_tokens": 6784,
+            "prompt_cache_miss_tokens": 54819,
+            "elapsed": 6.6115,
+            "attempts": 1
+          },
+          "S5": {
+            "calls": 1,
+            "http": 8.04,
+            "prompt_tokens": 59857,
+            "completion_tokens": 2875,
+            "total_tokens": 62732,
+            "prompt_cache_hit_tokens": 3328,
+            "prompt_cache_miss_tokens": 56529,
+            "elapsed": 8.2188,
+            "attempts": 1
+          },
+          "S6": {
+            "calls": 1,
+            "http": 16.6095,
+            "prompt_tokens": 71739,
+            "completion_tokens": 6136,
+            "total_tokens": 77875,
+            "prompt_cache_hit_tokens": 5248,
+            "prompt_cache_miss_tokens": 66491,
+            "elapsed": 16.8743,
+            "attempts": 1
+          }
+        }
+      },
+      "optimized": {
+        "status": "candidate",
+        "primary": "struct-f2-flavonol-01",
+        "predicted_core": "flavonol",
+        "predicted_counts": {
+          "hydroxy": 4,
+          "methoxy": 0,
+          "methyl": 0,
+          "carboxylic_hydroxy": 0
+        },
+        "substituent_count": true,
+        "mother_core": false,
+        "smiles": false,
+        "substituent_position": false,
+        "stereo": false,
+        "smiles_top3": false,
+        "exact_ranks": [],
+        "exact_available": false,
+        "count_available": true,
+        "tied_exact": false,
+        "tied_count": true,
+        "ties": 4,
+        "qualified": 6,
+        "score": 53.9,
+        "gap": 0.0,
+        "graph": [
+          {
+            "rank": 1,
+            "basis": "audited_strong",
+            "peaks": [
+              "p0052"
+            ],
+            "support": [
+              "p0052"
+            ],
+            "gain": 4.1965
+          },
+          {
+            "rank": 2,
+            "basis": "audited_strong",
+            "peaks": [
+              "p0052"
+            ],
+            "support": [
+              "p0052"
+            ],
+            "gain": 4.1965
+          },
+          {
+            "rank": 3,
+            "basis": "audited_strong",
+            "peaks": [
+              "p0052"
+            ],
+            "support": [
+              "p0052"
+            ],
+            "gain": 4.1965
+          },
+          {
+            "rank": 4,
+            "basis": "audited_strong",
+            "peaks": [
+              "p0052"
+            ],
+            "support": [
+              "p0052"
+            ],
+            "gain": 4.1965
+          },
+          {
+            "rank": 5,
+            "basis": "audited_strong",
+            "peaks": [
+              "p0052"
+            ],
+            "support": [],
+            "gain": 0.0
+          },
+          {
+            "rank": 6,
+            "basis": "audited_strong",
+            "peaks": [
+              "p0052"
+            ],
+            "support": [],
+            "gain": 0.0
+          }
+        ],
+        "blocked": [],
+        "input_hash": "9e313e0de80e52bf89dc2982af4d0d329bba284cc2dc4da0a656b9d78aed7877",
+        "peaks": 95,
+        "finished": "finished",
+        "synthesis": "completed",
+        "decision": "candidate_set",
+        "failed_attempts": [],
+        "active_formula_match": true,
+        "scaffold_top1": false,
+        "scaffold_top3": true,
+        "scaffold_available": true,
+        "scaffolds": [
+          "flavonol",
+          "flavone",
+          "isoflavone"
+        ],
+        "s4_branches": 3,
+        "s4_simple_compatible": true,
+        "s5_generated": 6,
+        "s5_exact": false,
+        "elapsed": 46.151,
+        "calls": 5,
+        "http": 39.8124,
+        "prompt_tokens": 219969,
+        "completion_tokens": 14411,
+        "total_tokens": 234380,
+        "prompt_cache_hit_tokens": 75008,
+        "prompt_cache_miss_tokens": 144961,
+        "stages": {
+          "S1": {
+            "calls": 0,
+            "http": 0,
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 0,
+            "elapsed": 0.2949,
+            "attempts": 1
+          },
+          "S2": {
+            "calls": 1,
+            "http": 7.5629,
+            "prompt_tokens": 34620,
+            "completion_tokens": 2383,
+            "total_tokens": 37003,
+            "prompt_cache_hit_tokens": 34432,
+            "prompt_cache_miss_tokens": 188,
+            "elapsed": 7.626,
+            "attempts": 1
+          },
+          "R": {
+            "calls": 0,
+            "http": 0,
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 0,
+            "elapsed": 0.0479,
+            "attempts": 1
+          },
+          "S3": {
+            "calls": 1,
+            "http": 7.9291,
+            "prompt_tokens": 32171,
+            "completion_tokens": 3080,
+            "total_tokens": 35251,
+            "prompt_cache_hit_tokens": 1280,
+            "prompt_cache_miss_tokens": 30891,
+            "elapsed": 8.7863,
+            "attempts": 1
+          },
+          "S4": {
+            "calls": 1,
+            "http": 6.036,
+            "prompt_tokens": 46646,
+            "completion_tokens": 2328,
+            "total_tokens": 48974,
+            "prompt_cache_hit_tokens": 11648,
+            "prompt_cache_miss_tokens": 34998,
+            "elapsed": 6.5144,
+            "attempts": 1
+          },
+          "S5": {
+            "calls": 1,
+            "http": 5.2962,
+            "prompt_tokens": 42696,
+            "completion_tokens": 2076,
+            "total_tokens": 44772,
+            "prompt_cache_hit_tokens": 16896,
+            "prompt_cache_miss_tokens": 25800,
+            "elapsed": 5.6318,
+            "attempts": 1
+          },
+          "S6": {
+            "calls": 1,
+            "http": 12.9882,
+            "prompt_tokens": 63836,
+            "completion_tokens": 4544,
+            "total_tokens": 68380,
+            "prompt_cache_hit_tokens": 10752,
+            "prompt_cache_miss_tokens": 53084,
+            "elapsed": 13.335,
+            "attempts": 1
+          }
+        },
+        "contrast_checks": {
+          "shared_strong_peaks": 1,
+          "discriminating_ions": 5,
+          "audited_strong_differences": 1,
+          "selected": 1,
+          "basis": "audited_strong",
+          "duplicate_graph_ids": 0,
+          "report_graphs_verified": true,
+          "off_leaders": 6,
+          "primary_unchanged": true
+        },
+        "pipeline_checks": {
+          "s3_routes": [
+            "evidence_first"
+          ],
+          "s3_rules": [
+            [
+              "DI-1"
+            ]
+          ],
+          "kg_selected": 3,
+          "count_basis": 3,
+          "preferred": 0,
+          "s4_supplements": 0,
+          "downstream_tables": 3
+        }
+      },
+      "contrast_off": {
+        "status": "candidate",
+        "primary": "struct-f2-flavonol-01",
+        "predicted_core": "flavonol",
+        "predicted_counts": {
+          "hydroxy": 4,
+          "methoxy": 0,
+          "methyl": 0,
+          "carboxylic_hydroxy": 0
+        },
+        "substituent_count": true,
+        "mother_core": false,
+        "smiles": false,
+        "substituent_position": false,
+        "stereo": false,
+        "smiles_top3": false,
+        "exact_ranks": [],
+        "exact_available": false,
+        "count_available": true,
+        "tied_exact": false,
+        "tied_count": true,
+        "ties": 6,
+        "qualified": 6,
+        "score": 53.07,
+        "gap": 0.0,
+        "graph": []
+      }
+    },
+    "B04": {
+      "row": 15,
+      "true_core": "flavone",
+      "true_counts": {
+        "hydroxy": 2,
+        "methoxy": 0,
+        "methyl": 0,
+        "carboxylic_hydroxy": 0
+      },
+      "true_formula": "C15H10O4",
+      "legacy": {
+        "status": "candidate",
+        "primary": "str-flavone-oh2-a",
+        "predicted_core": "flavone",
+        "predicted_counts": {
+          "hydroxy": 2,
+          "methoxy": 0,
+          "methyl": 0,
+          "carboxylic_hydroxy": 0
+        },
+        "substituent_count": true,
+        "mother_core": true,
+        "smiles": false,
+        "substituent_position": false,
+        "stereo": false,
+        "smiles_top3": false,
+        "exact_ranks": [],
+        "exact_available": false,
+        "count_available": true,
+        "tied_exact": false,
+        "tied_count": true,
+        "ties": 7,
+        "qualified": 7,
+        "score": 32.36,
+        "gap": 0.0,
+        "graph": [],
+        "blocked": [],
+        "input_hash": "b825ca77c6b45171343938d5846f205871c953048657c5db239df5739aaa31f0",
+        "peaks": 49,
+        "finished": "finished",
+        "synthesis": "completed",
+        "decision": "candidate_set",
+        "failed_attempts": [],
+        "active_formula_match": true,
+        "scaffold_top1": true,
+        "scaffold_top3": true,
+        "scaffold_available": true,
+        "scaffolds": [
+          "flavone",
+          "flavonol",
+          "isoflavone"
+        ],
+        "s4_branches": 3,
+        "s4_simple_compatible": true,
+        "s5_generated": 7,
+        "s5_exact": false,
+        "elapsed": 44.6458,
+        "calls": 5,
+        "http": 41.9141,
+        "prompt_tokens": 243925,
+        "completion_tokens": 15686,
+        "total_tokens": 259611,
+        "prompt_cache_hit_tokens": 49019,
+        "prompt_cache_miss_tokens": 194906,
+        "stages": {
+          "S1": {
+            "calls": 0,
+            "http": 0,
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 0,
+            "elapsed": 0.1465,
+            "attempts": 1
+          },
+          "S2": {
+            "calls": 1,
+            "http": 5.7662,
+            "prompt_tokens": 27905,
+            "completion_tokens": 1646,
+            "total_tokens": 29551,
+            "prompt_cache_hit_tokens": 27771,
+            "prompt_cache_miss_tokens": 134,
+            "elapsed": 5.815,
+            "attempts": 1
+          },
+          "R": {
+            "calls": 0,
+            "http": 0,
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 0,
+            "elapsed": 0.0277,
+            "attempts": 1
+          },
+          "S3": {
+            "calls": 1,
+            "http": 9.0467,
+            "prompt_tokens": 59049,
+            "completion_tokens": 3475,
+            "total_tokens": 62524,
+            "prompt_cache_hit_tokens": 5888,
+            "prompt_cache_miss_tokens": 53161,
+            "elapsed": 9.1743,
+            "attempts": 1
+          },
+          "S4": {
+            "calls": 1,
+            "http": 4.8345,
+            "prompt_tokens": 48950,
+            "completion_tokens": 1890,
+            "total_tokens": 50840,
+            "prompt_cache_hit_tokens": 6784,
+            "prompt_cache_miss_tokens": 42166,
+            "elapsed": 5.0955,
+            "attempts": 1
+          },
+          "S5": {
+            "calls": 1,
+            "http": 7.5675,
+            "prompt_tokens": 46569,
+            "completion_tokens": 2955,
+            "total_tokens": 49524,
+            "prompt_cache_hit_tokens": 3328,
+            "prompt_cache_miss_tokens": 43241,
+            "elapsed": 7.7151,
+            "attempts": 1
+          },
+          "S6": {
+            "calls": 1,
+            "http": 14.6992,
+            "prompt_tokens": 61452,
+            "completion_tokens": 5720,
+            "total_tokens": 67172,
+            "prompt_cache_hit_tokens": 5248,
+            "prompt_cache_miss_tokens": 56204,
+            "elapsed": 14.8054,
+            "attempts": 1
+          }
+        }
+      },
+      "optimized": {
+        "status": "candidate",
+        "primary": "struct-f1-flavone-01",
+        "predicted_core": "flavone",
+        "predicted_counts": {
+          "hydroxy": 2,
+          "methoxy": 0,
+          "methyl": 0,
+          "carboxylic_hydroxy": 0
+        },
+        "substituent_count": true,
+        "mother_core": true,
+        "smiles": false,
+        "substituent_position": false,
+        "stereo": false,
+        "smiles_top3": false,
+        "exact_ranks": [],
+        "exact_available": false,
+        "count_available": true,
+        "tied_exact": false,
+        "tied_count": true,
+        "ties": 4,
+        "qualified": 6,
+        "score": 32.29,
+        "gap": 0.0,
+        "graph": [
+          {
+            "rank": 1,
+            "basis": "audited_strong",
+            "peaks": [
+              "p0032"
+            ],
+            "support": [
+              "p0032"
+            ],
+            "gain": 11.6519
+          },
+          {
+            "rank": 2,
+            "basis": "audited_strong",
+            "peaks": [
+              "p0032"
+            ],
+            "support": [
+              "p0032"
+            ],
+            "gain": 11.6519
+          },
+          {
+            "rank": 3,
+            "basis": "audited_strong",
+            "peaks": [
+              "p0032"
+            ],
+            "support": [
+              "p0032"
+            ],
+            "gain": 11.6519
+          },
+          {
+            "rank": 4,
+            "basis": "audited_strong",
+            "peaks": [
+              "p0032"
+            ],
+            "support": [
+              "p0032"
+            ],
+            "gain": 11.6519
+          },
+          {
+            "rank": 5,
+            "basis": "audited_strong",
+            "peaks": [
+              "p0032"
+            ],
+            "support": [],
+            "gain": 0.0
+          },
+          {
+            "rank": 6,
+            "basis": "audited_strong",
+            "peaks": [
+              "p0032"
+            ],
+            "support": [],
+            "gain": 0.0
+          }
+        ],
+        "blocked": [],
+        "input_hash": "b825ca77c6b45171343938d5846f205871c953048657c5db239df5739aaa31f0",
+        "peaks": 49,
+        "finished": "finished",
+        "synthesis": "completed",
+        "decision": "candidate_set",
+        "failed_attempts": [],
+        "active_formula_match": true,
+        "scaffold_top1": true,
+        "scaffold_top3": true,
+        "scaffold_available": true,
+        "scaffolds": [
+          "flavone",
+          "flavonol",
+          "isoflavone"
+        ],
+        "s4_branches": 3,
+        "s4_simple_compatible": true,
+        "s5_generated": 6,
+        "s5_exact": false,
+        "elapsed": 39.7463,
+        "calls": 5,
+        "http": 35.7227,
+        "prompt_tokens": 185636,
+        "completion_tokens": 12173,
+        "total_tokens": 197809,
+        "prompt_cache_hit_tokens": 42880,
+        "prompt_cache_miss_tokens": 142756,
+        "stages": {
+          "S1": {
+            "calls": 0,
+            "http": 0,
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 0,
+            "elapsed": 0.1677,
+            "attempts": 1
+          },
+          "S2": {
+            "calls": 1,
+            "http": 6.015,
+            "prompt_tokens": 27905,
+            "completion_tokens": 1707,
+            "total_tokens": 29612,
+            "prompt_cache_hit_tokens": 2048,
+            "prompt_cache_miss_tokens": 25857,
+            "elapsed": 6.0541,
+            "attempts": 1
+          },
+          "R": {
+            "calls": 0,
+            "http": 0,
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 0,
+            "elapsed": 0.029,
+            "attempts": 1
+          },
+          "S3": {
+            "calls": 1,
+            "http": 6.1007,
+            "prompt_tokens": 25541,
+            "completion_tokens": 2366,
+            "total_tokens": 27907,
+            "prompt_cache_hit_tokens": 1024,
+            "prompt_cache_miss_tokens": 24517,
+            "elapsed": 6.7277,
+            "attempts": 1
+          },
+          "S4": {
+            "calls": 1,
+            "http": 6.54,
+            "prompt_tokens": 41221,
+            "completion_tokens": 2481,
+            "total_tokens": 43702,
+            "prompt_cache_hit_tokens": 12160,
+            "prompt_cache_miss_tokens": 29061,
+            "elapsed": 6.9212,
+            "attempts": 1
+          },
+          "S5": {
+            "calls": 1,
+            "http": 4.4025,
+            "prompt_tokens": 38211,
+            "completion_tokens": 1663,
+            "total_tokens": 39874,
+            "prompt_cache_hit_tokens": 16896,
+            "prompt_cache_miss_tokens": 21315,
+            "elapsed": 4.6732,
+            "attempts": 1
+          },
+          "S6": {
+            "calls": 1,
+            "http": 12.6645,
+            "prompt_tokens": 52758,
+            "completion_tokens": 3956,
+            "total_tokens": 56714,
+            "prompt_cache_hit_tokens": 10752,
+            "prompt_cache_miss_tokens": 42006,
+            "elapsed": 12.9885,
+            "attempts": 1
+          }
+        },
+        "contrast_checks": {
+          "shared_strong_peaks": 1,
+          "discriminating_ions": 5,
+          "audited_strong_differences": 1,
+          "selected": 1,
+          "basis": "audited_strong",
+          "duplicate_graph_ids": 0,
+          "report_graphs_verified": true,
+          "off_leaders": 6,
+          "primary_unchanged": true
+        },
+        "pipeline_checks": {
+          "s3_routes": [
+            "evidence_first"
+          ],
+          "s3_rules": [
+            [
+              "DI-1"
+            ]
+          ],
+          "kg_selected": 4,
+          "count_basis": 3,
+          "preferred": 0,
+          "s4_supplements": 0,
+          "downstream_tables": 3
+        }
+      },
+      "contrast_off": {
+        "status": "candidate",
+        "primary": "struct-f1-flavone-01",
+        "predicted_core": "flavone",
+        "predicted_counts": {
+          "hydroxy": 2,
+          "methoxy": 0,
+          "methyl": 0,
+          "carboxylic_hydroxy": 0
+        },
+        "substituent_count": true,
+        "mother_core": true,
+        "smiles": false,
+        "substituent_position": false,
+        "stereo": false,
+        "smiles_top3": false,
+        "exact_ranks": [],
+        "exact_available": false,
+        "count_available": true,
+        "tied_exact": false,
+        "tied_count": true,
+        "ties": 6,
+        "qualified": 6,
+        "score": 29.96,
+        "gap": 0.0,
+        "graph": []
+      }
+    },
+    "B05": {
+      "row": 19,
+      "true_core": "isoflavone",
+      "true_counts": {
+        "hydroxy": 3,
+        "methoxy": 0,
+        "methyl": 0,
+        "carboxylic_hydroxy": 0
+      },
+      "true_formula": "C15H10O5",
+      "legacy": {
+        "status": "candidate",
+        "primary": "str-flavonol-oh2-a",
+        "predicted_core": "flavonol",
+        "predicted_counts": {
+          "hydroxy": 3,
+          "methoxy": 0,
+          "methyl": 0,
+          "carboxylic_hydroxy": 0
+        },
+        "substituent_count": true,
+        "mother_core": false,
+        "smiles": false,
+        "substituent_position": false,
+        "stereo": false,
+        "smiles_top3": false,
+        "exact_ranks": [],
+        "exact_available": false,
+        "count_available": true,
+        "tied_exact": false,
+        "tied_count": true,
+        "ties": 5,
+        "qualified": 5,
+        "score": 25.68,
+        "gap": 0.0,
+        "graph": [],
+        "blocked": [],
+        "input_hash": "503ff39cb2d14e13acc9dbe7953a15ee7dc4b266842d8009e374d4f6d60cd060",
+        "peaks": 100,
+        "finished": "finished",
+        "synthesis": "completed",
+        "decision": "candidate_set",
+        "failed_attempts": [
+          [
+            "S4",
+            [
+              "ModificationBranchIncomplete"
+            ]
+          ],
+          [
+            "S5",
+            [
+              "StructureProposalRepair"
+            ]
+          ]
+        ],
+        "active_formula_match": true,
+        "scaffold_top1": true,
+        "scaffold_top3": true,
+        "scaffold_available": true,
+        "scaffolds": [
+          "isoflavone",
+          "flavone",
+          "flavonol"
+        ],
+        "s4_branches": 3,
+        "s4_simple_compatible": true,
+        "s5_generated": 5,
+        "s5_exact": false,
+        "elapsed": 59.1967,
+        "calls": 7,
+        "http": 52.1412,
+        "prompt_tokens": 385472,
+        "completion_tokens": 19592,
+        "total_tokens": 405064,
+        "prompt_cache_hit_tokens": 80896,
+        "prompt_cache_miss_tokens": 304576,
+        "stages": {
+          "S1": {
+            "calls": 0,
+            "http": 0,
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 0,
+            "elapsed": 0.3003,
+            "attempts": 1
+          },
+          "S2": {
+            "calls": 1,
+            "http": 4.9073,
+            "prompt_tokens": 30911,
+            "completion_tokens": 1384,
+            "total_tokens": 32295,
+            "prompt_cache_hit_tokens": 2048,
+            "prompt_cache_miss_tokens": 28863,
+            "elapsed": 4.9749,
+            "attempts": 1
+          },
+          "R": {
+            "calls": 0,
+            "http": 0,
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 0,
+            "elapsed": 0.0731,
+            "attempts": 1
+          },
+          "S3": {
+            "calls": 1,
+            "http": 11.629,
+            "prompt_tokens": 67006,
+            "completion_tokens": 4750,
+            "total_tokens": 71756,
+            "prompt_cache_hit_tokens": 5888,
+            "prompt_cache_miss_tokens": 61118,
+            "elapsed": 11.9337,
+            "attempts": 1
+          },
+          "S4": {
+            "calls": 2,
+            "http": 10.507,
+            "prompt_tokens": 117739,
+            "completion_tokens": 3920,
+            "total_tokens": 121659,
+            "prompt_cache_hit_tokens": 29184,
+            "prompt_cache_miss_tokens": 88555,
+            "elapsed": 11.4504,
+            "attempts": 2
+          },
+          "S5": {
+            "calls": 2,
+            "http": 8.9883,
+            "prompt_tokens": 108949,
+            "completion_tokens": 3040,
+            "total_tokens": 111989,
+            "prompt_cache_hit_tokens": 38528,
+            "prompt_cache_miss_tokens": 70421,
+            "elapsed": 9.9287,
+            "attempts": 2
+          },
+          "S6": {
+            "calls": 1,
+            "http": 16.1096,
+            "prompt_tokens": 60867,
+            "completion_tokens": 6498,
+            "total_tokens": 67365,
+            "prompt_cache_hit_tokens": 5248,
+            "prompt_cache_miss_tokens": 55619,
+            "elapsed": 16.4139,
+            "attempts": 1
+          }
+        }
+      },
+      "optimized": {
+        "status": "candidate",
+        "primary": "struct-f3-isoflavone-1",
+        "predicted_core": "isoflavone",
+        "predicted_counts": {
+          "hydroxy": 3,
+          "methoxy": 0,
+          "methyl": 0,
+          "carboxylic_hydroxy": 0
+        },
+        "substituent_count": true,
+        "mother_core": true,
+        "smiles": true,
+        "substituent_position": true,
+        "stereo": true,
+        "smiles_top3": true,
+        "exact_ranks": [
+          1
+        ],
+        "exact_available": true,
+        "count_available": true,
+        "tied_exact": true,
+        "tied_count": true,
+        "ties": 6,
+        "qualified": 6,
+        "score": 21.34,
+        "gap": 0.0,
+        "graph": [],
+        "blocked": [],
+        "input_hash": "503ff39cb2d14e13acc9dbe7953a15ee7dc4b266842d8009e374d4f6d60cd060",
+        "peaks": 100,
+        "finished": "finished",
+        "synthesis": "completed",
+        "decision": "candidate_set",
+        "failed_attempts": [],
+        "active_formula_match": true,
+        "scaffold_top1": true,
+        "scaffold_top3": true,
+        "scaffold_available": true,
+        "scaffolds": [
+          "isoflavone",
+          "flavone",
+          "flavonol"
+        ],
+        "s4_branches": 3,
+        "s4_simple_compatible": true,
+        "s5_generated": 6,
+        "s5_exact": true,
+        "elapsed": 43.883,
+        "calls": 5,
+        "http": 35.972,
+        "prompt_tokens": 213206,
+        "completion_tokens": 13140,
+        "total_tokens": 226346,
+        "prompt_cache_hit_tokens": 77824,
+        "prompt_cache_miss_tokens": 135382,
+        "stages": {
+          "S1": {
+            "calls": 0,
+            "http": 0,
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 0,
+            "elapsed": 0.292,
+            "attempts": 1
+          },
+          "S2": {
+            "calls": 1,
+            "http": 5.311,
+            "prompt_tokens": 30911,
+            "completion_tokens": 1427,
+            "total_tokens": 32338,
+            "prompt_cache_hit_tokens": 30720,
+            "prompt_cache_miss_tokens": 191,
+            "elapsed": 5.4143,
+            "attempts": 1
+          },
+          "R": {
+            "calls": 0,
+            "http": 0,
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 0,
+            "elapsed": 0.0603,
+            "attempts": 1
+          },
+          "S3": {
+            "calls": 1,
+            "http": 7.4879,
+            "prompt_tokens": 36249,
+            "completion_tokens": 2894,
+            "total_tokens": 39143,
+            "prompt_cache_hit_tokens": 3456,
+            "prompt_cache_miss_tokens": 32793,
+            "elapsed": 8.3686,
+            "attempts": 1
+          },
+          "S4": {
+            "calls": 1,
+            "http": 7.3201,
+            "prompt_tokens": 47469,
+            "completion_tokens": 3065,
+            "total_tokens": 50534,
+            "prompt_cache_hit_tokens": 16000,
+            "prompt_cache_miss_tokens": 31469,
+            "elapsed": 7.8648,
+            "attempts": 1
+          },
+          "S5": {
+            "calls": 1,
+            "http": 5.4124,
+            "prompt_tokens": 41638,
+            "completion_tokens": 2066,
+            "total_tokens": 43704,
+            "prompt_cache_hit_tokens": 16896,
+            "prompt_cache_miss_tokens": 24742,
+            "elapsed": 5.8745,
+            "attempts": 1
+          },
+          "S6": {
+            "calls": 1,
+            "http": 10.4406,
+            "prompt_tokens": 56939,
+            "completion_tokens": 3688,
+            "total_tokens": 60627,
+            "prompt_cache_hit_tokens": 10752,
+            "prompt_cache_miss_tokens": 46187,
+            "elapsed": 10.8356,
+            "attempts": 1
+          }
+        },
+        "contrast_checks": {
+          "shared_strong_peaks": 3,
+          "discriminating_ions": 1,
+          "audited_strong_differences": 0,
+          "selected": 0,
+          "basis": "unresolved",
+          "duplicate_graph_ids": 0,
+          "report_graphs_verified": true,
+          "off_leaders": 6,
+          "primary_unchanged": true
+        },
+        "pipeline_checks": {
+          "s3_routes": [
+            "evidence_first"
+          ],
+          "s3_rules": [
+            [
+              "DI-1"
+            ]
+          ],
+          "kg_selected": 4,
+          "count_basis": 3,
+          "preferred": 0,
+          "s4_supplements": 0,
+          "downstream_tables": 3
+        }
+      },
+      "contrast_off": {
+        "status": "candidate",
+        "primary": "struct-f3-isoflavone-1",
+        "predicted_core": "isoflavone",
+        "predicted_counts": {
+          "hydroxy": 3,
+          "methoxy": 0,
+          "methyl": 0,
+          "carboxylic_hydroxy": 0
+        },
+        "substituent_count": true,
+        "mother_core": true,
+        "smiles": true,
+        "substituent_position": true,
+        "stereo": true,
+        "smiles_top3": true,
+        "exact_ranks": [
+          1
+        ],
+        "exact_available": true,
+        "count_available": true,
+        "tied_exact": true,
+        "tied_count": true,
+        "ties": 6,
+        "qualified": 6,
+        "score": 21.34,
+        "gap": 0.0,
+        "graph": []
+      }
+    },
+    "B07": {
+      "row": 26,
+      "true_core": "flavanone",
+      "true_counts": {
+        "hydroxy": 2,
+        "methoxy": 0,
+        "methyl": 0,
+        "carboxylic_hydroxy": 0
+      },
+      "true_formula": "C15H12O4",
+      "legacy": {
+        "status": "candidate",
+        "primary": "str-flavanone-2oh-a",
+        "predicted_core": "flavanone",
+        "predicted_counts": {
+          "hydroxy": 2,
+          "methoxy": 0,
+          "methyl": 0,
+          "carboxylic_hydroxy": 0
+        },
+        "substituent_count": true,
+        "mother_core": true,
+        "smiles": false,
+        "substituent_position": false,
+        "stereo": false,
+        "smiles_top3": false,
+        "exact_ranks": [],
+        "exact_available": false,
+        "count_available": true,
+        "tied_exact": false,
+        "tied_count": true,
+        "ties": 2,
+        "qualified": 4,
+        "score": 34.1,
+        "gap": 0.0,
+        "graph": [],
+        "blocked": [],
+        "input_hash": "6ee3a95e13f135dbb8d57487288880132e8bc504e7d2e0f1b0d2eb17b44aa505",
+        "peaks": 80,
+        "finished": "finished",
+        "synthesis": "completed",
+        "decision": "candidate_set",
+        "failed_attempts": [],
+        "active_formula_match": true,
+        "scaffold_top1": true,
+        "scaffold_top3": true,
+        "scaffold_available": true,
+        "scaffolds": [
+          "flavanone",
+          "chalcone"
+        ],
+        "s4_branches": 2,
+        "s4_simple_compatible": true,
+        "s5_generated": 4,
+        "s5_exact": false,
+        "elapsed": 52.963,
+        "calls": 5,
+        "http": 48.7638,
+        "prompt_tokens": 253211,
+        "completion_tokens": 17732,
+        "total_tokens": 270943,
+        "prompt_cache_hit_tokens": 23424,
+        "prompt_cache_miss_tokens": 229787,
+        "stages": {
+          "S1": {
+            "calls": 0,
+            "http": 0,
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 0,
+            "elapsed": 0.2319,
+            "attempts": 1
+          },
+          "S2": {
+            "calls": 1,
+            "http": 6.4314,
+            "prompt_tokens": 30956,
+            "completion_tokens": 1687,
+            "total_tokens": 32643,
+            "prompt_cache_hit_tokens": 2176,
+            "prompt_cache_miss_tokens": 28780,
+            "elapsed": 6.4916,
+            "attempts": 1
+          },
+          "R": {
+            "calls": 0,
+            "http": 0,
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 0,
+            "elapsed": 0.0384,
+            "attempts": 1
+          },
+          "S3": {
+            "calls": 1,
+            "http": 10.7011,
+            "prompt_tokens": 61735,
+            "completion_tokens": 4028,
+            "total_tokens": 65763,
+            "prompt_cache_hit_tokens": 5888,
+            "prompt_cache_miss_tokens": 55847,
+            "elapsed": 10.8631,
+            "attempts": 1
+          },
+          "S4": {
+            "calls": 1,
+            "http": 7.4711,
+            "prompt_tokens": 55433,
+            "completion_tokens": 3081,
+            "total_tokens": 58514,
+            "prompt_cache_hit_tokens": 6784,
+            "prompt_cache_miss_tokens": 48649,
+            "elapsed": 7.812,
+            "attempts": 1
+          },
+          "S5": {
+            "calls": 1,
+            "http": 6.1261,
+            "prompt_tokens": 50401,
+            "completion_tokens": 2355,
+            "total_tokens": 52756,
+            "prompt_cache_hit_tokens": 3328,
+            "prompt_cache_miss_tokens": 47073,
+            "elapsed": 6.2905,
+            "attempts": 1
+          },
+          "S6": {
+            "calls": 1,
+            "http": 18.0341,
+            "prompt_tokens": 54686,
+            "completion_tokens": 6581,
+            "total_tokens": 61267,
+            "prompt_cache_hit_tokens": 5248,
+            "prompt_cache_miss_tokens": 49438,
+            "elapsed": 18.1631,
+            "attempts": 1
+          }
+        }
+      },
+      "optimized": {
+        "status": "candidate",
+        "primary": "struct-f1-flavanone-dh-1",
+        "predicted_core": "flavanone",
+        "predicted_counts": {
+          "hydroxy": 2,
+          "methoxy": 0,
+          "methyl": 0,
+          "carboxylic_hydroxy": 0
+        },
+        "substituent_count": true,
+        "mother_core": true,
+        "smiles": false,
+        "substituent_position": false,
+        "stereo": false,
+        "smiles_top3": false,
+        "exact_ranks": [],
+        "exact_available": false,
+        "count_available": true,
+        "tied_exact": false,
+        "tied_count": true,
+        "ties": 1,
+        "qualified": 4,
+        "score": 34.73,
+        "gap": 0.13,
+        "graph": [
+          {
+            "rank": 1,
+            "basis": "audited_strong",
+            "peaks": [
+              "p0035",
+              "p0014"
+            ],
+            "support": [
+              "p0035",
+              "p0014"
+            ],
+            "gain": 15.1976
+          },
+          {
+            "rank": 2,
+            "basis": "audited_strong",
+            "peaks": [
+              "p0035",
+              "p0014"
+            ],
+            "support": [
+              "p0035"
+            ],
+            "gain": 14.5238
+          },
+          {
+            "rank": 3,
+            "basis": "audited_strong",
+            "peaks": [
+              "p0035",
+              "p0014"
+            ],
+            "support": [],
+            "gain": 0.0
+          },
+          {
+            "rank": 4,
+            "basis": "audited_strong",
+            "peaks": [
+              "p0035",
+              "p0014"
+            ],
+            "support": [],
+            "gain": 0.0
+          }
+        ],
+        "blocked": [],
+        "input_hash": "6ee3a95e13f135dbb8d57487288880132e8bc504e7d2e0f1b0d2eb17b44aa505",
+        "peaks": 80,
+        "finished": "finished",
+        "synthesis": "completed",
+        "decision": "candidate_set",
+        "failed_attempts": [],
+        "active_formula_match": true,
+        "scaffold_top1": true,
+        "scaffold_top3": true,
+        "scaffold_available": true,
+        "scaffolds": [
+          "flavanone",
+          "chalcone"
+        ],
+        "s4_branches": 2,
+        "s4_simple_compatible": true,
+        "s5_generated": 4,
+        "s5_exact": false,
+        "elapsed": 36.783,
+        "calls": 6,
+        "http": 31.0047,
+        "prompt_tokens": 206505,
+        "completion_tokens": 10540,
+        "total_tokens": 217045,
+        "prompt_cache_hit_tokens": 76544,
+        "prompt_cache_miss_tokens": 129961,
+        "stages": {
+          "S1": {
+            "calls": 0,
+            "http": 0,
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 0,
+            "elapsed": 0.237,
+            "attempts": 1
+          },
+          "S2": {
+            "calls": 1,
+            "http": 6.0126,
+            "prompt_tokens": 30956,
+            "completion_tokens": 1815,
+            "total_tokens": 32771,
+            "prompt_cache_hit_tokens": 30720,
+            "prompt_cache_miss_tokens": 236,
+            "elapsed": 6.0627,
+            "attempts": 1
+          },
+          "R": {
+            "calls": 0,
+            "http": 0,
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 0,
+            "elapsed": 0.0559,
+            "attempts": 1
+          },
+          "S3": {
+            "calls": 2,
+            "http": 8.7964,
+            "prompt_tokens": 40653,
+            "completion_tokens": 3467,
+            "total_tokens": 44120,
+            "prompt_cache_hit_tokens": 1792,
+            "prompt_cache_miss_tokens": 38861,
+            "elapsed": 9.6381,
+            "attempts": 1
+          },
+          "S4": {
+            "calls": 1,
+            "http": 3.6939,
+            "prompt_tokens": 45700,
+            "completion_tokens": 1339,
+            "total_tokens": 47039,
+            "prompt_cache_hit_tokens": 16384,
+            "prompt_cache_miss_tokens": 29316,
+            "elapsed": 4.1986,
+            "attempts": 1
+          },
+          "S5": {
+            "calls": 1,
+            "http": 2.2504,
+            "prompt_tokens": 37540,
+            "completion_tokens": 615,
+            "total_tokens": 38155,
+            "prompt_cache_hit_tokens": 16896,
+            "prompt_cache_miss_tokens": 20644,
+            "elapsed": 2.4985,
+            "attempts": 1
+          },
+          "S6": {
+            "calls": 1,
+            "http": 10.2514,
+            "prompt_tokens": 51656,
+            "completion_tokens": 3304,
+            "total_tokens": 54960,
+            "prompt_cache_hit_tokens": 10752,
+            "prompt_cache_miss_tokens": 40904,
+            "elapsed": 10.5852,
+            "attempts": 1
+          }
+        },
+        "contrast_checks": {
+          "shared_strong_peaks": 7,
+          "discriminating_ions": 7,
+          "audited_strong_differences": 2,
+          "selected": 2,
+          "basis": "audited_strong",
+          "duplicate_graph_ids": 0,
+          "report_graphs_verified": true,
+          "off_leaders": 4,
+          "primary_unchanged": true
+        },
+        "pipeline_checks": {
+          "s3_routes": [
+            "evidence_first",
+            "scaffold_local_review"
+          ],
+          "s3_rules": [
+            [],
+            []
+          ],
+          "kg_selected": 4,
+          "count_basis": 2,
+          "preferred": 0,
+          "s4_supplements": 0,
+          "downstream_tables": 3
+        }
+      },
+      "contrast_off": {
+        "status": "candidate",
+        "primary": "struct-f1-flavanone-dh-1",
+        "predicted_core": "flavanone",
+        "predicted_counts": {
+          "hydroxy": 2,
+          "methoxy": 0,
+          "methyl": 0,
+          "carboxylic_hydroxy": 0
+        },
+        "substituent_count": true,
+        "mother_core": true,
+        "smiles": false,
+        "substituent_position": false,
+        "stereo": false,
+        "smiles_top3": false,
+        "exact_ranks": [],
+        "exact_available": false,
+        "count_available": true,
+        "tied_exact": false,
+        "tied_count": true,
+        "ties": 4,
+        "qualified": 4,
+        "score": 31.7,
+        "gap": 0.0,
+        "graph": []
+      }
+    },
+    "B08": {
+      "row": 13,
+      "true_core": "flavone",
+      "true_counts": {
+        "hydroxy": 3,
+        "methoxy": 0,
+        "methyl": 0,
+        "carboxylic_hydroxy": 0
+      },
+      "true_formula": "C15H10O5",
+      "legacy": {
+        "status": "candidate",
+        "primary": "struct-mod-sc-f1-flavone-01-a",
+        "predicted_core": "flavone",
+        "predicted_counts": {
+          "hydroxy": 3,
+          "methoxy": 0,
+          "methyl": 0,
+          "carboxylic_hydroxy": 0
+        },
+        "substituent_count": true,
+        "mother_core": true,
+        "smiles": false,
+        "substituent_position": false,
+        "stereo": false,
+        "smiles_top3": false,
+        "exact_ranks": [],
+        "exact_available": false,
+        "count_available": true,
+        "tied_exact": false,
+        "tied_count": true,
+        "ties": 3,
+        "qualified": 3,
+        "score": 33.86,
+        "gap": 0.0,
+        "graph": [],
+        "blocked": [],
+        "input_hash": "2f4826b6c8af0fa7749334efd61c3ef5a51b01ee9bab5d81928dfb0bdc300fa1",
+        "peaks": 66,
+        "finished": "finished",
+        "synthesis": "completed",
+        "decision": "candidate_set",
+        "failed_attempts": [],
+        "active_formula_match": true,
+        "scaffold_top1": true,
+        "scaffold_top3": true,
+        "scaffold_available": true,
+        "scaffolds": [
+          "flavone"
+        ],
+        "s4_branches": 1,
+        "s4_simple_compatible": true,
+        "s5_generated": 3,
+        "s5_exact": false,
+        "elapsed": 44.4545,
+        "calls": 5,
+        "http": 41.1447,
+        "prompt_tokens": 253504,
+        "completion_tokens": 14210,
+        "total_tokens": 267714,
+        "prompt_cache_hit_tokens": 53248,
+        "prompt_cache_miss_tokens": 200256,
+        "stages": {
+          "S1": {
+            "calls": 0,
+            "http": 0,
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 0,
+            "elapsed": 0.1867,
+            "attempts": 1
+          },
+          "S2": {
+            "calls": 1,
+            "http": 7.3103,
+            "prompt_tokens": 32152,
+            "completion_tokens": 2251,
+            "total_tokens": 34403,
+            "prompt_cache_hit_tokens": 32000,
+            "prompt_cache_miss_tokens": 152,
+            "elapsed": 7.3643,
+            "attempts": 1
+          },
+          "R": {
+            "calls": 0,
+            "http": 0,
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 0,
+            "elapsed": 0.0304,
+            "attempts": 1
+          },
+          "S3": {
+            "calls": 1,
+            "http": 10.4397,
+            "prompt_tokens": 71434,
+            "completion_tokens": 3805,
+            "total_tokens": 75239,
+            "prompt_cache_hit_tokens": 5888,
+            "prompt_cache_miss_tokens": 65546,
+            "elapsed": 10.6236,
+            "attempts": 1
+          },
+          "S4": {
+            "calls": 1,
+            "http": 3.1849,
+            "prompt_tokens": 52938,
+            "completion_tokens": 1091,
+            "total_tokens": 54029,
+            "prompt_cache_hit_tokens": 6784,
+            "prompt_cache_miss_tokens": 46154,
+            "elapsed": 3.526,
+            "attempts": 1
+          },
+          "S5": {
+            "calls": 1,
+            "http": 4.6646,
+            "prompt_tokens": 43498,
+            "completion_tokens": 1429,
+            "total_tokens": 44927,
+            "prompt_cache_hit_tokens": 3328,
+            "prompt_cache_miss_tokens": 40170,
+            "elapsed": 4.7717,
+            "attempts": 1
+          },
+          "S6": {
+            "calls": 1,
+            "http": 15.5452,
+            "prompt_tokens": 53482,
+            "completion_tokens": 5634,
+            "total_tokens": 59116,
+            "prompt_cache_hit_tokens": 5248,
+            "prompt_cache_miss_tokens": 48234,
+            "elapsed": 15.6476,
+            "attempts": 1
+          }
+        }
+      },
+      "optimized": {
+        "status": "candidate",
+        "primary": "struct-f1-flavone-01",
+        "predicted_core": "flavone",
+        "predicted_counts": {
+          "hydroxy": 3,
+          "methoxy": 0,
+          "methyl": 0,
+          "carboxylic_hydroxy": 0
+        },
+        "substituent_count": true,
+        "mother_core": true,
+        "smiles": false,
+        "substituent_position": false,
+        "stereo": false,
+        "smiles_top3": false,
+        "exact_ranks": [],
+        "exact_available": false,
+        "count_available": true,
+        "tied_exact": false,
+        "tied_count": true,
+        "ties": 5,
+        "qualified": 6,
+        "score": 34.64,
+        "gap": 0.0,
+        "graph": [
+          {
+            "rank": 1,
+            "basis": "audited_strong",
+            "peaks": [
+              "p0043",
+              "p0031"
+            ],
+            "support": [
+              "p0043",
+              "p0031"
+            ],
+            "gain": 15.8806
+          },
+          {
+            "rank": 2,
+            "basis": "audited_strong",
+            "peaks": [
+              "p0043",
+              "p0031"
+            ],
+            "support": [
+              "p0043",
+              "p0031"
+            ],
+            "gain": 15.8806
+          },
+          {
+            "rank": 3,
+            "basis": "audited_strong",
+            "peaks": [
+              "p0043",
+              "p0031"
+            ],
+            "support": [
+              "p0043",
+              "p0031"
+            ],
+            "gain": 15.8806
+          },
+          {
+            "rank": 4,
+            "basis": "audited_strong",
+            "peaks": [
+              "p0043",
+              "p0031"
+            ],
+            "support": [
+              "p0043",
+              "p0031"
+            ],
+            "gain": 15.8806
+          },
+          {
+            "rank": 5,
+            "basis": "audited_strong",
+            "peaks": [
+              "p0043",
+              "p0031"
+            ],
+            "support": [
+              "p0043",
+              "p0031"
+            ],
+            "gain": 15.8806
+          },
+          {
+            "rank": 6,
+            "basis": "audited_strong",
+            "peaks": [
+              "p0043",
+              "p0031"
+            ],
+            "support": [],
+            "gain": 0.0
+          }
+        ],
+        "blocked": [],
+        "input_hash": "2f4826b6c8af0fa7749334efd61c3ef5a51b01ee9bab5d81928dfb0bdc300fa1",
+        "peaks": 66,
+        "finished": "finished",
+        "synthesis": "completed",
+        "decision": "candidate_set",
+        "failed_attempts": [],
+        "active_formula_match": true,
+        "scaffold_top1": true,
+        "scaffold_top3": true,
+        "scaffold_available": true,
+        "scaffolds": [
+          "flavone",
+          "isoflavone",
+          "flavonol"
+        ],
+        "s4_branches": 3,
+        "s4_simple_compatible": true,
+        "s5_generated": 6,
+        "s5_exact": false,
+        "elapsed": 43.6883,
+        "calls": 5,
+        "http": 38.8644,
+        "prompt_tokens": 208968,
+        "completion_tokens": 14211,
+        "total_tokens": 223179,
+        "prompt_cache_hit_tokens": 46208,
+        "prompt_cache_miss_tokens": 162760,
+        "stages": {
+          "S1": {
+            "calls": 0,
+            "http": 0,
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 0,
+            "elapsed": 0.1876,
+            "attempts": 1
+          },
+          "S2": {
+            "calls": 1,
+            "http": 7.4217,
+            "prompt_tokens": 32152,
+            "completion_tokens": 2269,
+            "total_tokens": 34421,
+            "prompt_cache_hit_tokens": 2048,
+            "prompt_cache_miss_tokens": 30104,
+            "elapsed": 7.4677,
+            "attempts": 1
+          },
+          "R": {
+            "calls": 0,
+            "http": 0,
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 0,
+            "elapsed": 0.0301,
+            "attempts": 1
+          },
+          "S3": {
+            "calls": 1,
+            "http": 8.5712,
+            "prompt_tokens": 30646,
+            "completion_tokens": 3231,
+            "total_tokens": 33877,
+            "prompt_cache_hit_tokens": 1280,
+            "prompt_cache_miss_tokens": 29366,
+            "elapsed": 9.2616,
+            "attempts": 1
+          },
+          "S4": {
+            "calls": 1,
+            "http": 6.3738,
+            "prompt_tokens": 44933,
+            "completion_tokens": 2632,
+            "total_tokens": 47565,
+            "prompt_cache_hit_tokens": 15232,
+            "prompt_cache_miss_tokens": 29701,
+            "elapsed": 6.799,
+            "attempts": 1
+          },
+          "S5": {
+            "calls": 1,
+            "http": 3.9906,
+            "prompt_tokens": 40622,
+            "completion_tokens": 1526,
+            "total_tokens": 42148,
+            "prompt_cache_hit_tokens": 16896,
+            "prompt_cache_miss_tokens": 23726,
+            "elapsed": 4.2983,
+            "attempts": 1
+          },
+          "S6": {
+            "calls": 1,
+            "http": 12.5071,
+            "prompt_tokens": 60615,
+            "completion_tokens": 4553,
+            "total_tokens": 65168,
+            "prompt_cache_hit_tokens": 10752,
+            "prompt_cache_miss_tokens": 49863,
+            "elapsed": 12.8933,
+            "attempts": 1
+          }
+        },
+        "contrast_checks": {
+          "shared_strong_peaks": 2,
+          "discriminating_ions": 4,
+          "audited_strong_differences": 2,
+          "selected": 2,
+          "basis": "audited_strong",
+          "duplicate_graph_ids": 0,
+          "report_graphs_verified": true,
+          "off_leaders": 6,
+          "primary_unchanged": true
+        },
+        "pipeline_checks": {
+          "s3_routes": [
+            "evidence_first"
+          ],
+          "s3_rules": [
+            [
+              "DI-1"
+            ]
+          ],
+          "kg_selected": 4,
+          "count_basis": 3,
+          "preferred": 0,
+          "s4_supplements": 0,
+          "downstream_tables": 3
+        }
+      },
+      "contrast_off": {
+        "status": "candidate",
+        "primary": "struct-f1-flavone-01",
+        "predicted_core": "flavone",
+        "predicted_counts": {
+          "hydroxy": 3,
+          "methoxy": 0,
+          "methyl": 0,
+          "carboxylic_hydroxy": 0
+        },
+        "substituent_count": true,
+        "mother_core": true,
+        "smiles": false,
+        "substituent_position": false,
+        "stereo": false,
+        "smiles_top3": false,
+        "exact_ranks": [],
+        "exact_available": false,
+        "count_available": true,
+        "tied_exact": false,
+        "tied_count": true,
+        "ties": 6,
+        "qualified": 6,
+        "score": 31.46,
+        "gap": 0.0,
+        "graph": []
+      }
+    },
+    "B10": {
+      "row": 24,
+      "true_core": "flavanone",
+      "true_counts": {
+        "hydroxy": 3,
+        "methoxy": 1,
+        "methyl": 0,
+        "carboxylic_hydroxy": 0
+      },
+      "true_formula": "C16H14O6",
+      "legacy": {
+        "status": "candidate",
+        "primary": "str-f2-flavanone-1",
+        "predicted_core": "flavanone",
+        "predicted_counts": {
+          "hydroxy": 3,
+          "methoxy": 1,
+          "methyl": 0,
+          "carboxylic_hydroxy": 0
+        },
+        "substituent_count": true,
+        "mother_core": true,
+        "smiles": false,
+        "substituent_position": false,
+        "stereo": false,
+        "smiles_top3": false,
+        "exact_ranks": [],
+        "exact_available": false,
+        "count_available": true,
+        "tied_exact": false,
+        "tied_count": true,
+        "ties": 2,
+        "qualified": 5,
+        "score": 33.6,
+        "gap": 0.0,
+        "graph": [],
+        "blocked": [],
+        "input_hash": "c86c89451df6d2b331cfdb9f49c11248f8ca8b87259c0b605401f7400073d1fd",
+        "peaks": 100,
+        "finished": "finished",
+        "synthesis": "completed",
+        "decision": "candidate_set",
+        "failed_attempts": [],
+        "active_formula_match": true,
+        "scaffold_top1": true,
+        "scaffold_top3": true,
+        "scaffold_available": true,
+        "scaffolds": [
+          "flavanone",
+          "chalcone",
+          "flavanonol"
+        ],
+        "s4_branches": 3,
+        "s4_simple_compatible": true,
+        "s5_generated": 5,
+        "s5_exact": false,
+        "elapsed": 62.6404,
+        "calls": 5,
+        "http": 53.0593,
+        "prompt_tokens": 338417,
+        "completion_tokens": 19371,
+        "total_tokens": 357788,
+        "prompt_cache_hit_tokens": 59904,
+        "prompt_cache_miss_tokens": 278513,
+        "stages": {
+          "S1": {
+            "calls": 0,
+            "http": 0,
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 0,
+            "elapsed": 0.4949,
+            "attempts": 1
+          },
+          "S2": {
+            "calls": 1,
+            "http": 8.3185,
+            "prompt_tokens": 38850,
+            "completion_tokens": 2555,
+            "total_tokens": 41405,
+            "prompt_cache_hit_tokens": 38656,
+            "prompt_cache_miss_tokens": 194,
+            "elapsed": 8.4773,
+            "attempts": 1
+          },
+          "R": {
+            "calls": 0,
+            "http": 0,
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 0,
+            "elapsed": 0.1037,
+            "attempts": 1
+          },
+          "S3": {
+            "calls": 1,
+            "http": 14.6401,
+            "prompt_tokens": 84282,
+            "completion_tokens": 5905,
+            "total_tokens": 90187,
+            "prompt_cache_hit_tokens": 5888,
+            "prompt_cache_miss_tokens": 78394,
+            "elapsed": 15.0756,
+            "attempts": 1
+          },
+          "S4": {
+            "calls": 1,
+            "http": 6.4685,
+            "prompt_tokens": 71228,
+            "completion_tokens": 2141,
+            "total_tokens": 73369,
+            "prompt_cache_hit_tokens": 6784,
+            "prompt_cache_miss_tokens": 64444,
+            "elapsed": 7.0652,
+            "attempts": 1
+          },
+          "S5": {
+            "calls": 1,
+            "http": 7.5286,
+            "prompt_tokens": 69113,
+            "completion_tokens": 2788,
+            "total_tokens": 71901,
+            "prompt_cache_hit_tokens": 3328,
+            "prompt_cache_miss_tokens": 65785,
+            "elapsed": 7.8314,
+            "attempts": 1
+          },
+          "S6": {
+            "calls": 1,
+            "http": 16.1036,
+            "prompt_tokens": 74944,
+            "completion_tokens": 5982,
+            "total_tokens": 80926,
+            "prompt_cache_hit_tokens": 5248,
+            "prompt_cache_miss_tokens": 69696,
+            "elapsed": 16.3348,
+            "attempts": 1
+          }
+        }
+      },
+      "optimized": {
+        "status": "no_valid_structure",
+        "primary": null,
+        "predicted_core": "",
+        "predicted_counts": null,
+        "substituent_count": false,
+        "mother_core": false,
+        "smiles": false,
+        "substituent_position": false,
+        "stereo": false,
+        "smiles_top3": false,
+        "exact_ranks": [],
+        "exact_available": false,
+        "count_available": false,
+        "tied_exact": false,
+        "tied_count": false,
+        "ties": 0,
+        "qualified": 0,
+        "score": null,
+        "gap": null,
+        "graph": [],
+        "blocked": [
+          {
+            "stage": "S3",
+            "status": "input_budget_exceeded",
+            "budget": {
+              "method": "configured_tokenizer_with_envelope_reserve",
+              "system": 6685,
+              "user": 113368,
+              "envelope_reserve": 64,
+              "estimated_input_tokens": 120117,
+              "remaining_before": 120000,
+              "limit": 120000
+            }
+          }
+        ],
+        "input_hash": "c86c89451df6d2b331cfdb9f49c11248f8ca8b87259c0b605401f7400073d1fd",
+        "peaks": 100,
+        "finished": "finished",
+        "synthesis": "completed",
+        "decision": "abstain",
+        "failed_attempts": [],
+        "active_formula_match": true,
+        "scaffold_top1": false,
+        "scaffold_top3": false,
+        "scaffold_available": false,
+        "scaffolds": [],
+        "s4_branches": 0,
+        "s4_simple_compatible": false,
+        "s5_generated": 0,
+        "s5_exact": false,
+        "elapsed": 19.7895,
+        "calls": 2,
+        "http": 12.2232,
+        "prompt_tokens": 43694,
+        "completion_tokens": 3985,
+        "total_tokens": 47679,
+        "prompt_cache_hit_tokens": 2304,
+        "prompt_cache_miss_tokens": 41390,
+        "stages": {
+          "S1": {
+            "calls": 0,
+            "http": 0,
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 0,
+            "elapsed": 0.4894,
+            "attempts": 1
+          },
+          "S2": {
+            "calls": 1,
+            "http": 7.3243,
+            "prompt_tokens": 38850,
+            "completion_tokens": 2308,
+            "total_tokens": 41158,
+            "prompt_cache_hit_tokens": 2176,
+            "prompt_cache_miss_tokens": 36674,
+            "elapsed": 7.4062,
+            "attempts": 1
+          },
+          "R": {
+            "calls": 0,
+            "http": 0,
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 0,
+            "elapsed": 0.1025,
+            "attempts": 1
+          },
+          "S3": {
+            "calls": 0,
+            "http": 0,
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 0,
+            "elapsed": 2.1007,
+            "attempts": 1
+          },
+          "S4": {
+            "calls": 0,
+            "http": 0,
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 0,
+            "elapsed": 0,
+            "attempts": 0
+          },
+          "S5": {
+            "calls": 0,
+            "http": 0,
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 0,
+            "elapsed": 0,
+            "attempts": 0
+          },
+          "S6": {
+            "calls": 1,
+            "http": 4.8989,
+            "prompt_tokens": 4844,
+            "completion_tokens": 1677,
+            "total_tokens": 6521,
+            "prompt_cache_hit_tokens": 128,
+            "prompt_cache_miss_tokens": 4716,
+            "elapsed": 5.2025,
+            "attempts": 1
+          }
+        },
+        "contrast_checks": {
+          "off_leaders": 0,
+          "primary_unchanged": true
+        },
+        "pipeline_checks": {
+          "s3_routes": [],
+          "s3_rules": [],
+          "kg_selected": 0,
+          "count_basis": 0,
+          "preferred": 0,
+          "s4_supplements": 0,
+          "downstream_tables": 0
+        }
+      },
+      "contrast_off": {
+        "status": "no_valid_structure",
+        "primary": null,
+        "predicted_core": "",
+        "predicted_counts": null,
+        "substituent_count": false,
+        "mother_core": false,
+        "smiles": false,
+        "substituent_position": false,
+        "stereo": false,
+        "smiles_top3": false,
+        "exact_ranks": [],
+        "exact_available": false,
+        "count_available": false,
+        "tied_exact": false,
+        "tied_count": false,
+        "ties": 0,
+        "qualified": 0,
+        "score": null,
+        "gap": null,
+        "graph": []
+      }
+    },
+    "B11": {
+      "row": 23,
+      "true_core": "flavonol",
+      "true_counts": {
+        "hydroxy": 4,
+        "methoxy": 0,
+        "methyl": 0,
+        "carboxylic_hydroxy": 0
+      },
+      "true_formula": "C15H10O6",
+      "legacy": {
+        "status": "candidate",
+        "primary": "str-f2-flavonol-1",
+        "predicted_core": "flavonol",
+        "predicted_counts": {
+          "hydroxy": 4,
+          "methoxy": 0,
+          "methyl": 0,
+          "carboxylic_hydroxy": 0
+        },
+        "substituent_count": true,
+        "mother_core": true,
+        "smiles": false,
+        "substituent_position": false,
+        "stereo": false,
+        "smiles_top3": false,
+        "exact_ranks": [],
+        "exact_available": false,
+        "count_available": true,
+        "tied_exact": false,
+        "tied_count": true,
+        "ties": 3,
+        "qualified": 3,
+        "score": 36.61,
+        "gap": 0.0,
+        "graph": [],
+        "blocked": [],
+        "input_hash": "398c6705b996519f1f301d51f414268fe58422d5c3d7d7692405c06f711b9a9f",
+        "peaks": 100,
+        "finished": "finished",
+        "synthesis": "completed",
+        "decision": "candidate_set",
+        "failed_attempts": [],
+        "active_formula_match": true,
+        "scaffold_top1": true,
+        "scaffold_top3": true,
+        "scaffold_available": true,
+        "scaffolds": [
+          "flavonol",
+          "flavone",
+          "isoflavone"
+        ],
+        "s4_branches": 3,
+        "s4_simple_compatible": true,
+        "s5_generated": 3,
+        "s5_exact": false,
+        "elapsed": 56.631,
+        "calls": 5,
+        "http": 49.8371,
+        "prompt_tokens": 322366,
+        "completion_tokens": 17888,
+        "total_tokens": 340254,
+        "prompt_cache_hit_tokens": 23296,
+        "prompt_cache_miss_tokens": 299070,
+        "stages": {
+          "S1": {
+            "calls": 0,
+            "http": 0,
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 0,
+            "elapsed": 0.3885,
+            "attempts": 1
+          },
+          "S2": {
+            "calls": 1,
+            "http": 7.9861,
+            "prompt_tokens": 37580,
+            "completion_tokens": 2394,
+            "total_tokens": 39974,
+            "prompt_cache_hit_tokens": 2048,
+            "prompt_cache_miss_tokens": 35532,
+            "elapsed": 8.0579,
+            "attempts": 1
+          },
+          "R": {
+            "calls": 0,
+            "http": 0,
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 0,
+            "elapsed": 0.0673,
+            "attempts": 1
+          },
+          "S3": {
+            "calls": 1,
+            "http": 13.4571,
+            "prompt_tokens": 83507,
+            "completion_tokens": 5371,
+            "total_tokens": 88878,
+            "prompt_cache_hit_tokens": 5888,
+            "prompt_cache_miss_tokens": 77619,
+            "elapsed": 13.8736,
+            "attempts": 1
+          },
+          "S4": {
+            "calls": 1,
+            "http": 5.7617,
+            "prompt_tokens": 69685,
+            "completion_tokens": 2172,
+            "total_tokens": 71857,
+            "prompt_cache_hit_tokens": 6784,
+            "prompt_cache_miss_tokens": 62901,
+            "elapsed": 6.2045,
+            "attempts": 1
+          },
+          "S5": {
+            "calls": 1,
+            "http": 5.5197,
+            "prompt_tokens": 64282,
+            "completion_tokens": 1863,
+            "total_tokens": 66145,
+            "prompt_cache_hit_tokens": 3328,
+            "prompt_cache_miss_tokens": 60954,
+            "elapsed": 5.7043,
+            "attempts": 1
+          },
+          "S6": {
+            "calls": 1,
+            "http": 17.1125,
+            "prompt_tokens": 67312,
+            "completion_tokens": 6088,
+            "total_tokens": 73400,
+            "prompt_cache_hit_tokens": 5248,
+            "prompt_cache_miss_tokens": 62064,
+            "elapsed": 17.2971,
+            "attempts": 1
+          }
+        }
+      },
+      "optimized": {
+        "status": "candidate",
+        "primary": "struct-f2-flavonol-1",
+        "predicted_core": "flavonol",
+        "predicted_counts": {
+          "hydroxy": 4,
+          "methoxy": 0,
+          "methyl": 0,
+          "carboxylic_hydroxy": 0
+        },
+        "substituent_count": true,
+        "mother_core": true,
+        "smiles": true,
+        "substituent_position": true,
+        "stereo": true,
+        "smiles_top3": true,
+        "exact_ranks": [
+          1
+        ],
+        "exact_available": true,
+        "count_available": true,
+        "tied_exact": true,
+        "tied_count": true,
+        "ties": 4,
+        "qualified": 6,
+        "score": 34.62,
+        "gap": 0.0,
+        "graph": [
+          {
+            "rank": 1,
+            "basis": "audited_strong",
+            "peaks": [
+              "p0033"
+            ],
+            "support": [
+              "p0033"
+            ],
+            "gain": 2.0893
+          },
+          {
+            "rank": 2,
+            "basis": "audited_strong",
+            "peaks": [
+              "p0033"
+            ],
+            "support": [
+              "p0033"
+            ],
+            "gain": 2.0893
+          },
+          {
+            "rank": 3,
+            "basis": "audited_strong",
+            "peaks": [
+              "p0033"
+            ],
+            "support": [
+              "p0033"
+            ],
+            "gain": 2.0893
+          },
+          {
+            "rank": 4,
+            "basis": "audited_strong",
+            "peaks": [
+              "p0033"
+            ],
+            "support": [
+              "p0033"
+            ],
+            "gain": 2.0893
+          },
+          {
+            "rank": 5,
+            "basis": "audited_strong",
+            "peaks": [
+              "p0033"
+            ],
+            "support": [],
+            "gain": 0.0
+          },
+          {
+            "rank": 6,
+            "basis": "audited_strong",
+            "peaks": [
+              "p0033"
+            ],
+            "support": [],
+            "gain": 0.0
+          }
+        ],
+        "blocked": [],
+        "input_hash": "398c6705b996519f1f301d51f414268fe58422d5c3d7d7692405c06f711b9a9f",
+        "peaks": 100,
+        "finished": "finished",
+        "synthesis": "completed",
+        "decision": "candidate_set",
+        "failed_attempts": [],
+        "active_formula_match": true,
+        "scaffold_top1": true,
+        "scaffold_top3": true,
+        "scaffold_available": true,
+        "scaffolds": [
+          "flavonol",
+          "flavone",
+          "isoflavone"
+        ],
+        "s4_branches": 3,
+        "s4_simple_compatible": true,
+        "s5_generated": 6,
+        "s5_exact": true,
+        "elapsed": 50.6326,
+        "calls": 6,
+        "http": 42.7038,
+        "prompt_tokens": 235197,
+        "completion_tokens": 14547,
+        "total_tokens": 249744,
+        "prompt_cache_hit_tokens": 80128,
+        "prompt_cache_miss_tokens": 155069,
+        "stages": {
+          "S1": {
+            "calls": 0,
+            "http": 0,
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 0,
+            "elapsed": 0.3674,
+            "attempts": 1
+          },
+          "S2": {
+            "calls": 1,
+            "http": 8.6544,
+            "prompt_tokens": 37580,
+            "completion_tokens": 2482,
+            "total_tokens": 40062,
+            "prompt_cache_hit_tokens": 37376,
+            "prompt_cache_miss_tokens": 204,
+            "elapsed": 8.724,
+            "attempts": 1
+          },
+          "R": {
+            "calls": 0,
+            "http": 0,
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 0,
+            "elapsed": 0.0553,
+            "attempts": 1
+          },
+          "S3": {
+            "calls": 2,
+            "http": 9.4796,
+            "prompt_tokens": 37613,
+            "completion_tokens": 3205,
+            "total_tokens": 40818,
+            "prompt_cache_hit_tokens": 2944,
+            "prompt_cache_miss_tokens": 34669,
+            "elapsed": 10.3686,
+            "attempts": 1
+          },
+          "S4": {
+            "calls": 1,
+            "http": 8.5517,
+            "prompt_tokens": 50817,
+            "completion_tokens": 3497,
+            "total_tokens": 54314,
+            "prompt_cache_hit_tokens": 12160,
+            "prompt_cache_miss_tokens": 38657,
+            "elapsed": 9.0512,
+            "attempts": 1
+          },
+          "S5": {
+            "calls": 1,
+            "http": 5.5097,
+            "prompt_tokens": 43620,
+            "completion_tokens": 2070,
+            "total_tokens": 45690,
+            "prompt_cache_hit_tokens": 16896,
+            "prompt_cache_miss_tokens": 26724,
+            "elapsed": 6.0008,
+            "attempts": 1
+          },
+          "S6": {
+            "calls": 1,
+            "http": 10.5084,
+            "prompt_tokens": 65567,
+            "completion_tokens": 3293,
+            "total_tokens": 68860,
+            "prompt_cache_hit_tokens": 10752,
+            "prompt_cache_miss_tokens": 54815,
+            "elapsed": 10.9691,
+            "attempts": 1
+          }
+        },
+        "contrast_checks": {
+          "shared_strong_peaks": 6,
+          "discriminating_ions": 6,
+          "audited_strong_differences": 1,
+          "selected": 1,
+          "basis": "audited_strong",
+          "duplicate_graph_ids": 0,
+          "report_graphs_verified": true,
+          "off_leaders": 6,
+          "primary_unchanged": true
+        },
+        "pipeline_checks": {
+          "s3_routes": [
+            "evidence_first",
+            "scaffold_local_review"
+          ],
+          "s3_rules": [
+            [
+              "DI-2"
+            ],
+            []
+          ],
+          "kg_selected": 4,
+          "count_basis": 3,
+          "preferred": 0,
+          "s4_supplements": 0,
+          "downstream_tables": 3
+        }
+      },
+      "contrast_off": {
+        "status": "candidate",
+        "primary": "struct-f2-flavonol-1",
+        "predicted_core": "flavonol",
+        "predicted_counts": {
+          "hydroxy": 4,
+          "methoxy": 0,
+          "methyl": 0,
+          "carboxylic_hydroxy": 0
+        },
+        "substituent_count": true,
+        "mother_core": true,
+        "smiles": true,
+        "substituent_position": true,
+        "stereo": true,
+        "smiles_top3": true,
+        "exact_ranks": [
+          1
+        ],
+        "exact_available": true,
+        "count_available": true,
+        "tied_exact": true,
+        "tied_count": true,
+        "ties": 6,
+        "qualified": 6,
+        "score": 34.21,
+        "gap": 0.0,
+        "graph": []
+      }
+    },
+    "B12": {
+      "row": 22,
+      "true_core": "flavonol",
+      "true_counts": {
+        "hydroxy": 4,
+        "methoxy": 0,
+        "methyl": 0,
+        "carboxylic_hydroxy": 0
+      },
+      "true_formula": "C15H10O6",
+      "legacy": {
+        "status": "candidate",
+        "primary": "struct-f1-flavone-01",
+        "predicted_core": "flavone",
+        "predicted_counts": {
+          "hydroxy": 4,
+          "methoxy": 0,
+          "methyl": 0,
+          "carboxylic_hydroxy": 0
+        },
+        "substituent_count": true,
+        "mother_core": false,
+        "smiles": false,
+        "substituent_position": false,
+        "stereo": false,
+        "smiles_top3": false,
+        "exact_ranks": [],
+        "exact_available": false,
+        "count_available": true,
+        "tied_exact": false,
+        "tied_count": true,
+        "ties": 1,
+        "qualified": 1,
+        "score": 34.05,
+        "gap": null,
+        "graph": [],
+        "blocked": [],
+        "input_hash": "9a7c91f1946738df6ca6dcd641f9533b043c723edd09ded7f1f563e5e68e0006",
+        "peaks": 100,
+        "finished": "finished",
+        "synthesis": "completed",
+        "decision": "candidate_set",
+        "failed_attempts": [],
+        "active_formula_match": true,
+        "scaffold_top1": false,
+        "scaffold_top3": true,
+        "scaffold_available": true,
+        "scaffolds": [
+          "flavone",
+          "flavonol"
+        ],
+        "s4_branches": 2,
+        "s4_simple_compatible": true,
+        "s5_generated": 2,
+        "s5_exact": false,
+        "elapsed": 54.3287,
+        "calls": 5,
+        "http": 47.9172,
+        "prompt_tokens": 309652,
+        "completion_tokens": 16518,
+        "total_tokens": 326170,
+        "prompt_cache_hit_tokens": 58368,
+        "prompt_cache_miss_tokens": 251284,
+        "stages": {
+          "S1": {
+            "calls": 0,
+            "http": 0,
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 0,
+            "elapsed": 0.3954,
+            "attempts": 1
+          },
+          "S2": {
+            "calls": 1,
+            "http": 7.4725,
+            "prompt_tokens": 37358,
+            "completion_tokens": 2169,
+            "total_tokens": 39527,
+            "prompt_cache_hit_tokens": 37120,
+            "prompt_cache_miss_tokens": 238,
+            "elapsed": 7.5515,
+            "attempts": 1
+          },
+          "R": {
+            "calls": 0,
+            "http": 0,
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 0,
+            "elapsed": 0.0545,
+            "attempts": 1
+          },
+          "S3": {
+            "calls": 1,
+            "http": 12.0578,
+            "prompt_tokens": 84583,
+            "completion_tokens": 4175,
+            "total_tokens": 88758,
+            "prompt_cache_hit_tokens": 5888,
+            "prompt_cache_miss_tokens": 78695,
+            "elapsed": 12.4041,
+            "attempts": 1
+          },
+          "S4": {
+            "calls": 1,
+            "http": 7.8742,
+            "prompt_tokens": 67923,
+            "completion_tokens": 2959,
+            "total_tokens": 70882,
+            "prompt_cache_hit_tokens": 6784,
+            "prompt_cache_miss_tokens": 61139,
+            "elapsed": 8.3053,
+            "attempts": 1
+          },
+          "S5": {
+            "calls": 1,
+            "http": 4.8043,
+            "prompt_tokens": 56168,
+            "completion_tokens": 1440,
+            "total_tokens": 57608,
+            "prompt_cache_hit_tokens": 3328,
+            "prompt_cache_miss_tokens": 52840,
+            "elapsed": 5.0168,
+            "attempts": 1
+          },
+          "S6": {
+            "calls": 1,
+            "http": 15.7084,
+            "prompt_tokens": 63620,
+            "completion_tokens": 5775,
+            "total_tokens": 69395,
+            "prompt_cache_hit_tokens": 5248,
+            "prompt_cache_miss_tokens": 58372,
+            "elapsed": 15.8941,
+            "attempts": 1
+          }
+        }
+      },
+      "optimized": {
+        "status": "candidate",
+        "primary": "struct-f1-flavone-01",
+        "predicted_core": "flavone",
+        "predicted_counts": {
+          "hydroxy": 4,
+          "methoxy": 0,
+          "methyl": 0,
+          "carboxylic_hydroxy": 0
+        },
+        "substituent_count": true,
+        "mother_core": false,
+        "smiles": false,
+        "substituent_position": false,
+        "stereo": false,
+        "smiles_top3": true,
+        "exact_ranks": [
+          2
+        ],
+        "exact_available": true,
+        "count_available": true,
+        "tied_exact": true,
+        "tied_count": true,
+        "ties": 6,
+        "qualified": 6,
+        "score": 31.65,
+        "gap": 0.0,
+        "graph": [],
+        "blocked": [],
+        "input_hash": "9a7c91f1946738df6ca6dcd641f9533b043c723edd09ded7f1f563e5e68e0006",
+        "peaks": 100,
+        "finished": "finished",
+        "synthesis": "completed",
+        "decision": "candidate_set",
+        "failed_attempts": [],
+        "active_formula_match": true,
+        "scaffold_top1": false,
+        "scaffold_top3": true,
+        "scaffold_available": true,
+        "scaffolds": [
+          "flavone",
+          "flavonol",
+          "isoflavone"
+        ],
+        "s4_branches": 3,
+        "s4_simple_compatible": true,
+        "s5_generated": 6,
+        "s5_exact": true,
+        "elapsed": 49.2952,
+        "calls": 5,
+        "http": 40.1782,
+        "prompt_tokens": 238835,
+        "completion_tokens": 13791,
+        "total_tokens": 252626,
+        "prompt_cache_hit_tokens": 45312,
+        "prompt_cache_miss_tokens": 193523,
+        "stages": {
+          "S1": {
+            "calls": 0,
+            "http": 0,
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 0,
+            "elapsed": 0.3867,
+            "attempts": 1
+          },
+          "S2": {
+            "calls": 1,
+            "http": 7.1141,
+            "prompt_tokens": 37358,
+            "completion_tokens": 2008,
+            "total_tokens": 39366,
+            "prompt_cache_hit_tokens": 2176,
+            "prompt_cache_miss_tokens": 35182,
+            "elapsed": 7.1842,
+            "attempts": 1
+          },
+          "R": {
+            "calls": 0,
+            "http": 0,
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 0,
+            "elapsed": 0.0678,
+            "attempts": 1
+          },
+          "S3": {
+            "calls": 1,
+            "http": 9.6556,
+            "prompt_tokens": 41763,
+            "completion_tokens": 3632,
+            "total_tokens": 45395,
+            "prompt_cache_hit_tokens": 3328,
+            "prompt_cache_miss_tokens": 38435,
+            "elapsed": 10.969,
+            "attempts": 1
+          },
+          "S4": {
+            "calls": 1,
+            "http": 7.3346,
+            "prompt_tokens": 50361,
+            "completion_tokens": 2717,
+            "total_tokens": 53078,
+            "prompt_cache_hit_tokens": 12160,
+            "prompt_cache_miss_tokens": 38201,
+            "elapsed": 7.9622,
+            "attempts": 1
+          },
+          "S5": {
+            "calls": 1,
+            "http": 4.5408,
+            "prompt_tokens": 43592,
+            "completion_tokens": 1817,
+            "total_tokens": 45409,
+            "prompt_cache_hit_tokens": 16896,
+            "prompt_cache_miss_tokens": 26696,
+            "elapsed": 4.9094,
+            "attempts": 1
+          },
+          "S6": {
+            "calls": 1,
+            "http": 11.5331,
+            "prompt_tokens": 65761,
+            "completion_tokens": 3617,
+            "total_tokens": 69378,
+            "prompt_cache_hit_tokens": 10752,
+            "prompt_cache_miss_tokens": 55009,
+            "elapsed": 12.102,
+            "attempts": 1
+          }
+        },
+        "contrast_checks": {
+          "shared_strong_peaks": 2,
+          "discriminating_ions": 1,
+          "audited_strong_differences": 0,
+          "selected": 0,
+          "basis": "unresolved",
+          "duplicate_graph_ids": 0,
+          "report_graphs_verified": true,
+          "off_leaders": 6,
+          "primary_unchanged": true
+        },
+        "pipeline_checks": {
+          "s3_routes": [
+            "evidence_first"
+          ],
+          "s3_rules": [
+            [
+              "DI-1"
+            ]
+          ],
+          "kg_selected": 5,
+          "count_basis": 3,
+          "preferred": 0,
+          "s4_supplements": 0,
+          "downstream_tables": 3
+        }
+      },
+      "contrast_off": {
+        "status": "candidate",
+        "primary": "struct-f1-flavone-01",
+        "predicted_core": "flavone",
+        "predicted_counts": {
+          "hydroxy": 4,
+          "methoxy": 0,
+          "methyl": 0,
+          "carboxylic_hydroxy": 0
+        },
+        "substituent_count": true,
+        "mother_core": false,
+        "smiles": false,
+        "substituent_position": false,
+        "stereo": false,
+        "smiles_top3": true,
+        "exact_ranks": [
+          2
+        ],
+        "exact_available": true,
+        "count_available": true,
+        "tied_exact": true,
+        "tied_count": true,
+        "ties": 6,
+        "qualified": 6,
+        "score": 31.65,
+        "gap": 0.0,
+        "graph": []
+      }
+    },
+    "B13": {
+      "row": 20,
+      "true_core": "isoflavone",
+      "true_counts": {
+        "hydroxy": 2,
+        "methoxy": 0,
+        "methyl": 0,
+        "carboxylic_hydroxy": 0
+      },
+      "true_formula": "C15H10O4",
+      "legacy": {
+        "status": "candidate",
+        "primary": "struct-isoflavone-2oh-a",
+        "predicted_core": "isoflavone",
+        "predicted_counts": {
+          "hydroxy": 2,
+          "methoxy": 0,
+          "methyl": 0,
+          "carboxylic_hydroxy": 0
+        },
+        "substituent_count": true,
+        "mother_core": true,
+        "smiles": false,
+        "substituent_position": false,
+        "stereo": false,
+        "smiles_top3": false,
+        "exact_ranks": [],
+        "exact_available": false,
+        "count_available": true,
+        "tied_exact": false,
+        "tied_count": true,
+        "ties": 4,
+        "qualified": 4,
+        "score": 33.43,
+        "gap": 0.0,
+        "graph": [],
+        "blocked": [],
+        "input_hash": "76c7b25756ab5e43cc38dcb2e6c67501a7b567557a344e8e0c2e2effa41ed786",
+        "peaks": 95,
+        "finished": "finished",
+        "synthesis": "completed",
+        "decision": "candidate_set",
+        "failed_attempts": [
+          [
+            "S4",
+            [
+              "ModificationBranchIncomplete"
+            ]
+          ]
+        ],
+        "active_formula_match": true,
+        "scaffold_top1": true,
+        "scaffold_top3": true,
+        "scaffold_available": true,
+        "scaffolds": [
+          "isoflavone",
+          "flavone"
+        ],
+        "s4_branches": 2,
+        "s4_simple_compatible": true,
+        "s5_generated": 4,
+        "s5_exact": false,
+        "elapsed": 48.0713,
+        "calls": 6,
+        "http": 43.2801,
+        "prompt_tokens": 306897,
+        "completion_tokens": 14666,
+        "total_tokens": 321563,
+        "prompt_cache_hit_tokens": 45696,
+        "prompt_cache_miss_tokens": 261201,
+        "stages": {
+          "S1": {
+            "calls": 0,
+            "http": 0,
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 0,
+            "elapsed": 0.2171,
+            "attempts": 1
+          },
+          "S2": {
+            "calls": 1,
+            "http": 6.2386,
+            "prompt_tokens": 30601,
+            "completion_tokens": 1727,
+            "total_tokens": 32328,
+            "prompt_cache_hit_tokens": 2176,
+            "prompt_cache_miss_tokens": 28425,
+            "elapsed": 6.2913,
+            "attempts": 1
+          },
+          "R": {
+            "calls": 0,
+            "http": 0,
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 0,
+            "elapsed": 0.0419,
+            "attempts": 1
+          },
+          "S3": {
+            "calls": 1,
+            "http": 8.1673,
+            "prompt_tokens": 64490,
+            "completion_tokens": 2927,
+            "total_tokens": 67417,
+            "prompt_cache_hit_tokens": 5888,
+            "prompt_cache_miss_tokens": 58602,
+            "elapsed": 8.3212,
+            "attempts": 1
+          },
+          "S4": {
+            "calls": 2,
+            "http": 7.0617,
+            "prompt_tokens": 108450,
+            "completion_tokens": 1923,
+            "total_tokens": 110373,
+            "prompt_cache_hit_tokens": 29056,
+            "prompt_cache_miss_tokens": 79394,
+            "elapsed": 7.7658,
+            "attempts": 2
+          },
+          "S5": {
+            "calls": 1,
+            "http": 6.0522,
+            "prompt_tokens": 47695,
+            "completion_tokens": 2247,
+            "total_tokens": 49942,
+            "prompt_cache_hit_tokens": 3328,
+            "prompt_cache_miss_tokens": 44367,
+            "elapsed": 6.2122,
+            "attempts": 1
+          },
+          "S6": {
+            "calls": 1,
+            "http": 15.7603,
+            "prompt_tokens": 55661,
+            "completion_tokens": 5842,
+            "total_tokens": 61503,
+            "prompt_cache_hit_tokens": 5248,
+            "prompt_cache_miss_tokens": 50413,
+            "elapsed": 15.9664,
+            "attempts": 1
+          }
+        }
+      },
+      "optimized": {
+        "status": "candidate",
+        "primary": "struct-f1-isoflavone-2oh-a",
+        "predicted_core": "isoflavone",
+        "predicted_counts": {
+          "hydroxy": 2,
+          "methoxy": 0,
+          "methyl": 0,
+          "carboxylic_hydroxy": 0
+        },
+        "substituent_count": true,
+        "mother_core": true,
+        "smiles": true,
+        "substituent_position": true,
+        "stereo": true,
+        "smiles_top3": true,
+        "exact_ranks": [
+          1
+        ],
+        "exact_available": true,
+        "count_available": true,
+        "tied_exact": true,
+        "tied_count": true,
+        "ties": 5,
+        "qualified": 6,
+        "score": 31.85,
+        "gap": 0.0,
+        "graph": [
+          {
+            "rank": 1,
+            "basis": "audited_strong",
+            "peaks": [
+              "p0046"
+            ],
+            "support": [
+              "p0046"
+            ],
+            "gain": 4.1321
+          },
+          {
+            "rank": 2,
+            "basis": "audited_strong",
+            "peaks": [
+              "p0046"
+            ],
+            "support": [
+              "p0046"
+            ],
+            "gain": 4.1321
+          },
+          {
+            "rank": 3,
+            "basis": "audited_strong",
+            "peaks": [
+              "p0046"
+            ],
+            "support": [
+              "p0046"
+            ],
+            "gain": 4.1321
+          },
+          {
+            "rank": 4,
+            "basis": "audited_strong",
+            "peaks": [
+              "p0046"
+            ],
+            "support": [
+              "p0046"
+            ],
+            "gain": 4.1321
+          },
+          {
+            "rank": 5,
+            "basis": "audited_strong",
+            "peaks": [
+              "p0046"
+            ],
+            "support": [
+              "p0046"
+            ],
+            "gain": 4.1321
+          },
+          {
+            "rank": 6,
+            "basis": "audited_strong",
+            "peaks": [
+              "p0046"
+            ],
+            "support": [],
+            "gain": 0.0
+          }
+        ],
+        "blocked": [],
+        "input_hash": "76c7b25756ab5e43cc38dcb2e6c67501a7b567557a344e8e0c2e2effa41ed786",
+        "peaks": 95,
+        "finished": "finished",
+        "synthesis": "completed",
+        "decision": "candidate_set",
+        "failed_attempts": [],
+        "active_formula_match": true,
+        "scaffold_top1": true,
+        "scaffold_top3": true,
+        "scaffold_available": true,
+        "scaffolds": [
+          "isoflavone",
+          "flavone",
+          "flavonol"
+        ],
+        "s4_branches": 3,
+        "s4_simple_compatible": true,
+        "s5_generated": 6,
+        "s5_exact": true,
+        "elapsed": 46.1025,
+        "calls": 6,
+        "http": 40.7024,
+        "prompt_tokens": 208437,
+        "completion_tokens": 14189,
+        "total_tokens": 222626,
+        "prompt_cache_hit_tokens": 78848,
+        "prompt_cache_miss_tokens": 129589,
+        "stages": {
+          "S1": {
+            "calls": 0,
+            "http": 0,
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 0,
+            "elapsed": 0.2304,
+            "attempts": 1
+          },
+          "S2": {
+            "calls": 1,
+            "http": 6.4024,
+            "prompt_tokens": 30601,
+            "completion_tokens": 1661,
+            "total_tokens": 32262,
+            "prompt_cache_hit_tokens": 30464,
+            "prompt_cache_miss_tokens": 137,
+            "elapsed": 6.4506,
+            "attempts": 1
+          },
+          "R": {
+            "calls": 0,
+            "http": 0,
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 0,
+            "elapsed": 0.0363,
+            "attempts": 1
+          },
+          "S3": {
+            "calls": 2,
+            "http": 8.2589,
+            "prompt_tokens": 34555,
+            "completion_tokens": 2837,
+            "total_tokens": 37392,
+            "prompt_cache_hit_tokens": 4736,
+            "prompt_cache_miss_tokens": 29819,
+            "elapsed": 8.9761,
+            "attempts": 1
+          },
+          "S4": {
+            "calls": 1,
+            "http": 5.8545,
+            "prompt_tokens": 46457,
+            "completion_tokens": 2117,
+            "total_tokens": 48574,
+            "prompt_cache_hit_tokens": 16000,
+            "prompt_cache_miss_tokens": 30457,
+            "elapsed": 6.4068,
+            "attempts": 1
+          },
+          "S5": {
+            "calls": 1,
+            "http": 8.285,
+            "prompt_tokens": 40773,
+            "completion_tokens": 3379,
+            "total_tokens": 44152,
+            "prompt_cache_hit_tokens": 16896,
+            "prompt_cache_miss_tokens": 23877,
+            "elapsed": 8.5385,
+            "attempts": 1
+          },
+          "S6": {
+            "calls": 1,
+            "http": 11.9016,
+            "prompt_tokens": 56051,
+            "completion_tokens": 4195,
+            "total_tokens": 60246,
+            "prompt_cache_hit_tokens": 10752,
+            "prompt_cache_miss_tokens": 45299,
+            "elapsed": 12.156,
+            "attempts": 1
+          }
+        },
+        "contrast_checks": {
+          "shared_strong_peaks": 5,
+          "discriminating_ions": 2,
+          "audited_strong_differences": 1,
+          "selected": 1,
+          "basis": "audited_strong",
+          "duplicate_graph_ids": 0,
+          "report_graphs_verified": true,
+          "off_leaders": 6,
+          "primary_unchanged": true
+        },
+        "pipeline_checks": {
+          "s3_routes": [
+            "evidence_first",
+            "scaffold_local_review"
+          ],
+          "s3_rules": [
+            [
+              "DI-2"
+            ],
+            []
+          ],
+          "kg_selected": 4,
+          "count_basis": 3,
+          "preferred": 0,
+          "s4_supplements": 0,
+          "downstream_tables": 3
+        }
+      },
+      "contrast_off": {
+        "status": "candidate",
+        "primary": "struct-f1-isoflavone-2oh-a",
+        "predicted_core": "isoflavone",
+        "predicted_counts": {
+          "hydroxy": 2,
+          "methoxy": 0,
+          "methyl": 0,
+          "carboxylic_hydroxy": 0
+        },
+        "substituent_count": true,
+        "mother_core": true,
+        "smiles": true,
+        "substituent_position": true,
+        "stereo": true,
+        "smiles_top3": true,
+        "exact_ranks": [
+          1
+        ],
+        "exact_available": true,
+        "count_available": true,
+        "tied_exact": true,
+        "tied_count": true,
+        "ties": 6,
+        "qualified": 6,
+        "score": 31.03,
+        "gap": 0.0,
+        "graph": []
+      }
+    },
+    "B14": {
+      "row": 14,
+      "true_core": "flavone",
+      "true_counts": {
+        "hydroxy": 3,
+        "methoxy": 0,
+        "methyl": 0,
+        "carboxylic_hydroxy": 0
+      },
+      "true_formula": "C15H10O5",
+      "legacy": {
+        "status": "candidate",
+        "primary": "str-f2-flavonoid-1",
+        "predicted_core": "flavone",
+        "predicted_counts": {
+          "hydroxy": 3,
+          "methoxy": 0,
+          "methyl": 0,
+          "carboxylic_hydroxy": 0
+        },
+        "substituent_count": true,
+        "mother_core": true,
+        "smiles": false,
+        "substituent_position": false,
+        "stereo": false,
+        "smiles_top3": false,
+        "exact_ranks": [],
+        "exact_available": false,
+        "count_available": true,
+        "tied_exact": false,
+        "tied_count": true,
+        "ties": 3,
+        "qualified": 3,
+        "score": 34.98,
+        "gap": 0.0,
+        "graph": [],
+        "blocked": [],
+        "input_hash": "88bb54d0b46a0bfcf02f95809e1e475c8cc6c6ac5783c0f78d9fdabe8b441306",
+        "peaks": 63,
+        "finished": "finished",
+        "synthesis": "completed",
+        "decision": "candidate_set",
+        "failed_attempts": [],
+        "active_formula_match": true,
+        "scaffold_top1": true,
+        "scaffold_top3": true,
+        "scaffold_available": true,
+        "scaffolds": [
+          "flavone",
+          "isoflavone",
+          "flavonol"
+        ],
+        "s4_branches": 3,
+        "s4_simple_compatible": true,
+        "s5_generated": 3,
+        "s5_exact": false,
+        "elapsed": 46.8611,
+        "calls": 5,
+        "http": 43.4511,
+        "prompt_tokens": 259866,
+        "completion_tokens": 14815,
+        "total_tokens": 274681,
+        "prompt_cache_hit_tokens": 51328,
+        "prompt_cache_miss_tokens": 208538,
+        "stages": {
+          "S1": {
+            "calls": 0,
+            "http": 0,
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 0,
+            "elapsed": 0.2342,
+            "attempts": 1
+          },
+          "S2": {
+            "calls": 1,
+            "http": 6.8983,
+            "prompt_tokens": 30328,
+            "completion_tokens": 1992,
+            "total_tokens": 32320,
+            "prompt_cache_hit_tokens": 30080,
+            "prompt_cache_miss_tokens": 248,
+            "elapsed": 6.9432,
+            "attempts": 1
+          },
+          "R": {
+            "calls": 0,
+            "http": 0,
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 0,
+            "elapsed": 0.0342,
+            "attempts": 1
+          },
+          "S3": {
+            "calls": 1,
+            "http": 10.1093,
+            "prompt_tokens": 63800,
+            "completion_tokens": 3740,
+            "total_tokens": 67540,
+            "prompt_cache_hit_tokens": 5888,
+            "prompt_cache_miss_tokens": 57912,
+            "elapsed": 10.2971,
+            "attempts": 1
+          },
+          "S4": {
+            "calls": 1,
+            "http": 5.0151,
+            "prompt_tokens": 55687,
+            "completion_tokens": 1710,
+            "total_tokens": 57397,
+            "prompt_cache_hit_tokens": 6784,
+            "prompt_cache_miss_tokens": 48903,
+            "elapsed": 5.3374,
+            "attempts": 1
+          },
+          "S5": {
+            "calls": 1,
+            "http": 4.9191,
+            "prompt_tokens": 51749,
+            "completion_tokens": 1611,
+            "total_tokens": 53360,
+            "prompt_cache_hit_tokens": 3328,
+            "prompt_cache_miss_tokens": 48421,
+            "elapsed": 5.1045,
+            "attempts": 1
+          },
+          "S6": {
+            "calls": 1,
+            "http": 16.5093,
+            "prompt_tokens": 58302,
+            "completion_tokens": 5762,
+            "total_tokens": 64064,
+            "prompt_cache_hit_tokens": 5248,
+            "prompt_cache_miss_tokens": 53054,
+            "elapsed": 16.6443,
+            "attempts": 1
+          }
+        }
+      },
+      "optimized": {
+        "status": "candidate",
+        "primary": "struct-isoflavone-1",
+        "predicted_core": "isoflavone",
+        "predicted_counts": {
+          "hydroxy": 3,
+          "methoxy": 0,
+          "methyl": 0,
+          "carboxylic_hydroxy": 0
+        },
+        "substituent_count": true,
+        "mother_core": false,
+        "smiles": false,
+        "substituent_position": false,
+        "stereo": false,
+        "smiles_top3": false,
+        "exact_ranks": [],
+        "exact_available": false,
+        "count_available": true,
+        "tied_exact": false,
+        "tied_count": true,
+        "ties": 5,
+        "qualified": 5,
+        "score": 32.58,
+        "gap": 0.0,
+        "graph": [],
+        "blocked": [],
+        "input_hash": "88bb54d0b46a0bfcf02f95809e1e475c8cc6c6ac5783c0f78d9fdabe8b441306",
+        "peaks": 63,
+        "finished": "finished",
+        "synthesis": "completed",
+        "decision": "candidate_set",
+        "failed_attempts": [],
+        "active_formula_match": true,
+        "scaffold_top1": false,
+        "scaffold_top3": true,
+        "scaffold_available": true,
+        "scaffolds": [
+          "isoflavone",
+          "flavone",
+          "flavonol"
+        ],
+        "s4_branches": 3,
+        "s4_simple_compatible": true,
+        "s5_generated": 6,
+        "s5_exact": false,
+        "elapsed": 42.1089,
+        "calls": 5,
+        "http": 37.0375,
+        "prompt_tokens": 197421,
+        "completion_tokens": 12123,
+        "total_tokens": 209544,
+        "prompt_cache_hit_tokens": 48640,
+        "prompt_cache_miss_tokens": 148781,
+        "stages": {
+          "S1": {
+            "calls": 0,
+            "http": 0,
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 0,
+            "elapsed": 0.2183,
+            "attempts": 1
+          },
+          "S2": {
+            "calls": 1,
+            "http": 7.6632,
+            "prompt_tokens": 30328,
+            "completion_tokens": 2296,
+            "total_tokens": 32624,
+            "prompt_cache_hit_tokens": 2048,
+            "prompt_cache_miss_tokens": 28280,
+            "elapsed": 7.751,
+            "attempts": 1
+          },
+          "R": {
+            "calls": 0,
+            "http": 0,
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 0,
+            "elapsed": 0.0444,
+            "attempts": 1
+          },
+          "S3": {
+            "calls": 1,
+            "http": 6.8265,
+            "prompt_tokens": 26805,
+            "completion_tokens": 2431,
+            "total_tokens": 29236,
+            "prompt_cache_hit_tokens": 2944,
+            "prompt_cache_miss_tokens": 23861,
+            "elapsed": 7.653,
+            "attempts": 1
+          },
+          "S4": {
+            "calls": 1,
+            "http": 6.3433,
+            "prompt_tokens": 44795,
+            "completion_tokens": 2299,
+            "total_tokens": 47094,
+            "prompt_cache_hit_tokens": 16000,
+            "prompt_cache_miss_tokens": 28795,
+            "elapsed": 6.7385,
+            "attempts": 1
+          },
+          "S5": {
+            "calls": 1,
+            "http": 2.052,
+            "prompt_tokens": 40350,
+            "completion_tokens": 575,
+            "total_tokens": 40925,
+            "prompt_cache_hit_tokens": 16896,
+            "prompt_cache_miss_tokens": 23454,
+            "elapsed": 2.4385,
+            "attempts": 1
+          },
+          "S6": {
+            "calls": 1,
+            "http": 14.1525,
+            "prompt_tokens": 55143,
+            "completion_tokens": 4522,
+            "total_tokens": 59665,
+            "prompt_cache_hit_tokens": 10752,
+            "prompt_cache_miss_tokens": 44391,
+            "elapsed": 14.4815,
+            "attempts": 1
+          }
+        },
+        "contrast_checks": {
+          "shared_strong_peaks": 2,
+          "discriminating_ions": 1,
+          "audited_strong_differences": 0,
+          "selected": 0,
+          "basis": "unresolved",
+          "duplicate_graph_ids": 1,
+          "report_graphs_verified": true,
+          "off_leaders": 5,
+          "primary_unchanged": true
+        },
+        "pipeline_checks": {
+          "s3_routes": [
+            "evidence_first"
+          ],
+          "s3_rules": [
+            []
+          ],
+          "kg_selected": 4,
+          "count_basis": 3,
+          "preferred": 0,
+          "s4_supplements": 0,
+          "downstream_tables": 3
+        }
+      },
+      "contrast_off": {
+        "status": "candidate",
+        "primary": "struct-isoflavone-1",
+        "predicted_core": "isoflavone",
+        "predicted_counts": {
+          "hydroxy": 3,
+          "methoxy": 0,
+          "methyl": 0,
+          "carboxylic_hydroxy": 0
+        },
+        "substituent_count": true,
+        "mother_core": false,
+        "smiles": false,
+        "substituent_position": false,
+        "stereo": false,
+        "smiles_top3": false,
+        "exact_ranks": [],
+        "exact_available": false,
+        "count_available": true,
+        "tied_exact": false,
+        "tied_count": true,
+        "ties": 5,
+        "qualified": 5,
+        "score": 32.58,
+        "gap": 0.0,
+        "graph": []
+      }
+    }
+  },
+  "post_fix": {
+    "case": "B10",
+    "arm": "corrected",
+    "results": {
+      "status": "candidate",
+      "primary": "str-f2-flavanone-comp8b1c-a",
+      "predicted_core": "flavanone",
+      "predicted_counts": {
+        "hydroxy": 3,
+        "methoxy": 1,
+        "methyl": 0,
+        "carboxylic_hydroxy": 0
+      },
+      "substituent_count": true,
+      "mother_core": true,
+      "smiles": true,
+      "substituent_position": true,
+      "stereo": false,
+      "smiles_top3": true,
+      "exact_ranks": [
+        1
+      ],
+      "exact_available": true,
+      "count_available": true,
+      "tied_exact": true,
+      "tied_count": true,
+      "ties": 5,
+      "qualified": 8,
+      "score": 33.57,
+      "gap": 0.0,
+      "graph": [
+        {
+          "rank": 1,
+          "basis": "audited_strong",
+          "peaks": [
+            "p0058",
+            "p0050"
+          ],
+          "support": [
+            "p0058",
+            "p0050"
+          ],
+          "gain": 11.2871
+        },
+        {
+          "rank": 2,
+          "basis": "audited_strong",
+          "peaks": [
+            "p0058",
+            "p0050"
+          ],
+          "support": [
+            "p0058",
+            "p0050"
+          ],
+          "gain": 11.2871
+        },
+        {
+          "rank": 3,
+          "basis": "audited_strong",
+          "peaks": [
+            "p0058",
+            "p0050"
+          ],
+          "support": [
+            "p0058",
+            "p0050"
+          ],
+          "gain": 11.2871
+        },
+        {
+          "rank": 4,
+          "basis": "audited_strong",
+          "peaks": [
+            "p0058",
+            "p0050"
+          ],
+          "support": [
+            "p0058",
+            "p0050"
+          ],
+          "gain": 11.2871
+        },
+        {
+          "rank": 5,
+          "basis": "audited_strong",
+          "peaks": [
+            "p0058",
+            "p0050"
+          ],
+          "support": [
+            "p0058",
+            "p0050"
+          ],
+          "gain": 11.2871
+        },
+        {
+          "rank": 6,
+          "basis": "audited_strong",
+          "peaks": [
+            "p0058",
+            "p0050"
+          ],
+          "support": [],
+          "gain": 0.0
+        },
+        {
+          "rank": 7,
+          "basis": "audited_strong",
+          "peaks": [
+            "p0058",
+            "p0050"
+          ],
+          "support": [],
+          "gain": 0.0
+        },
+        {
+          "rank": 8,
+          "basis": "audited_strong",
+          "peaks": [
+            "p0058",
+            "p0050"
+          ],
+          "support": [],
+          "gain": 0.0
+        }
+      ],
+      "blocked": [],
+      "input_hash": "c86c89451df6d2b331cfdb9f49c11248f8ca8b87259c0b605401f7400073d1fd",
+      "peaks": 100,
+      "finished": "finished",
+      "synthesis": "completed",
+      "decision": "candidate_set",
+      "failed_attempts": [],
+      "active_formula_match": true,
+      "scaffold_top1": true,
+      "scaffold_top3": true,
+      "scaffold_available": true,
+      "scaffolds": [
+        "flavanone",
+        "chalcone",
+        "flavanonol"
+      ],
+      "s4_branches": 5,
+      "s4_simple_compatible": true,
+      "s5_generated": 8,
+      "s5_exact": true,
+      "elapsed": 63.0625,
+      "calls": 5,
+      "http": 48.9533,
+      "prompt_tokens": 329400,
+      "completion_tokens": 17195,
+      "total_tokens": 346595,
+      "prompt_cache_hit_tokens": 79872,
+      "prompt_cache_miss_tokens": 249528,
+      "stages": {
+        "S1": {
+          "calls": 0,
+          "http": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 0,
+          "elapsed": 0.4947,
+          "attempts": 1
+        },
+        "S2": {
+          "calls": 1,
+          "http": 8.5332,
+          "prompt_tokens": 38850,
+          "completion_tokens": 2578,
+          "total_tokens": 41428,
+          "prompt_cache_hit_tokens": 38656,
+          "prompt_cache_miss_tokens": 194,
+          "elapsed": 8.6143,
+          "attempts": 1
+        },
+        "R": {
+          "calls": 0,
+          "http": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 0,
+          "elapsed": 0.0712,
+          "attempts": 1
+        },
+        "S3": {
+          "calls": 1,
+          "http": 14.761,
+          "prompt_tokens": 113503,
+          "completion_tokens": 5836,
+          "total_tokens": 119339,
+          "prompt_cache_hit_tokens": 3840,
+          "prompt_cache_miss_tokens": 109663,
+          "elapsed": 17.1068,
+          "attempts": 1
+        },
+        "S4": {
+          "calls": 1,
+          "http": 7.8699,
+          "prompt_tokens": 51071,
+          "completion_tokens": 2732,
+          "total_tokens": 53803,
+          "prompt_cache_hit_tokens": 16384,
+          "prompt_cache_miss_tokens": 34687,
+          "elapsed": 8.7265,
+          "attempts": 1
+        },
+        "S5": {
+          "calls": 1,
+          "http": 5.8497,
+          "prompt_tokens": 51057,
+          "completion_tokens": 2244,
+          "total_tokens": 53301,
+          "prompt_cache_hit_tokens": 14080,
+          "prompt_cache_miss_tokens": 36977,
+          "elapsed": 6.687,
+          "attempts": 1
+        },
+        "S6": {
+          "calls": 1,
+          "http": 11.9395,
+          "prompt_tokens": 74919,
+          "completion_tokens": 3805,
+          "total_tokens": 78724,
+          "prompt_cache_hit_tokens": 6912,
+          "prompt_cache_miss_tokens": 68007,
+          "elapsed": 12.7111,
+          "attempts": 1
+        }
+      },
+      "contrast_checks": {
+        "shared_strong_peaks": 12,
+        "discriminating_ions": 5,
+        "audited_strong_differences": 2,
+        "selected": 2,
+        "basis": "audited_strong",
+        "duplicate_graph_ids": 0,
+        "report_graphs_verified": true,
+        "off_leaders": 8,
+        "primary_unchanged": true
+      },
+      "pipeline_checks": {
+        "s3_routes": [
+          "legacy_table"
+        ],
+        "s3_rules": [
+          [
+            "DI-1"
+          ]
+        ],
+        "kg_selected": 4,
+        "count_basis": 3,
+        "preferred": 0,
+        "s4_supplements": 0,
+        "downstream_tables": 3
+      }
+    },
+    "illustrative_9_plus_1": {
+      "mother_core": 7,
+      "substituent_count": 10,
+      "substituent_position": 4,
+      "smiles": 4,
+      "stereo": 3,
+      "smiles_top3": 5,
+      "exact_available": 5,
+      "count_available": 10,
+      "tied_exact": 5,
+      "tied_count": 10,
+      "active_formula_match": 10,
+      "scaffold_top1": 7,
+      "scaffold_top3": 10,
+      "scaffold_available": 10,
+      "s4_simple_compatible": 10,
+      "s5_exact": 5,
+      "tied_runs": 9,
+      "leaders": 45,
+      "qualified": 59,
+      "unknown_positions": 0,
+      "unique_hits": 0,
+      "graph_applied": 7,
+      "prompt_tokens": 2243574,
+      "completion_tokens": 136320,
+      "total_tokens": 2379894,
+      "prompt_cache_hit_tokens": 651264,
+      "prompt_cache_miss_tokens": 1592310,
+      "calls": 53,
+      "http": 390.9514,
+      "elapsed": 461.4533,
+      "median": 44.9928,
+      "hit_pct": 29.028,
+      "stages": {
+        "S1": {
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 0,
+          "calls": 0,
+          "http": 0,
+          "elapsed": 2.8767,
+          "median": 0.2645,
+          "hit_pct": null
+        },
+        "S2": {
+          "prompt_tokens": 331261,
+          "completion_tokens": 20626,
+          "total_tokens": 351887,
+          "prompt_cache_hit_tokens": 210688,
+          "prompt_cache_miss_tokens": 120573,
+          "calls": 10,
+          "http": 70.6905,
+          "elapsed": 71.3489,
+          "median": 7.3259,
+          "hit_pct": 63.602
+        },
+        "R": {
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 0,
+          "calls": 0,
+          "http": 0,
+          "elapsed": 0.4982,
+          "median": 0.0516,
+          "hit_pct": null
+        },
+        "S3": {
+          "prompt_tokens": 419499,
+          "completion_tokens": 32979,
+          "total_tokens": 452478,
+          "prompt_cache_hit_tokens": 26624,
+          "prompt_cache_miss_tokens": 392875,
+          "calls": 13,
+          "http": 87.8669,
+          "elapsed": 97.8558,
+          "median": 9.1189,
+          "hit_pct": 6.347
+        },
+        "S4": {
+          "prompt_tokens": 469470,
+          "completion_tokens": 25207,
+          "total_tokens": 494677,
+          "prompt_cache_hit_tokens": 144128,
+          "prompt_cache_miss_tokens": 325342,
+          "calls": 10,
+          "http": 65.9178,
+          "elapsed": 71.1832,
+          "median": 6.8601,
+          "hit_pct": 30.7
+        },
+        "S5": {
+          "prompt_tokens": 420099,
+          "completion_tokens": 18031,
+          "total_tokens": 438130,
+          "prompt_cache_hit_tokens": 166144,
+          "prompt_cache_miss_tokens": 253955,
+          "calls": 10,
+          "http": 47.5893,
+          "elapsed": 51.5505,
+          "median": 5.2706,
+          "hit_pct": 39.549
+        },
+        "S6": {
+          "prompt_tokens": 603245,
+          "completion_tokens": 39477,
+          "total_tokens": 642722,
+          "prompt_cache_hit_tokens": 103680,
+          "prompt_cache_miss_tokens": 499565,
+          "calls": 10,
+          "http": 118.8869,
+          "elapsed": 123.0573,
+          "median": 12.4336,
+          "hit_pct": 17.187
+        }
+      }
+    },
+    "receipts_verified_all": 108,
+    "fixed_input_replay": {
+      "original_estimate": 120117,
+      "corrected_estimate": 111837,
+      "limit": 120000,
+      "original_payload_fields_equal": true,
+      "extra_fields": [
+        "candidate_evidence_matrix",
+        "kg_references",
+        "program_rule_execution.source_signal_checks"
+      ]
+    },
+    "files_changed_after_blind": [
+      "jiepu_agent/macfin/orchestration/legacy_scaffold_table.py"
+    ]
+  },
+  "code_sha256_lf": {
+    "legacy": "dc69b5f38329b5fabb9f83378ae9453a108ce1698e70857700639fddbd7cb621",
+    "optimized": "c20a8559bf8b68fc5bc6e19f31877da0fcb76ddba1f70962de6a997b8abc0ee8",
+    "corrected": "476e6891aa612c350025a69bc7f04cfd1dbf0920739a9bef816f7c2dd71f85bc"
+  },
+  "matched_9": {
+    "legacy": {
+      "mother_core": 7,
+      "substituent_count": 9,
+      "substituent_position": 0,
+      "smiles": 0,
+      "stereo": 0,
+      "smiles_top3": 0,
+      "exact_available": 0,
+      "count_available": 9,
+      "tied_exact": 0,
+      "tied_count": 9,
+      "active_formula_match": 9,
+      "scaffold_top1": 8,
+      "scaffold_top3": 9,
+      "scaffold_available": 9,
+      "s4_simple_compatible": 9,
+      "s5_exact": 0,
+      "tied_runs": 8,
+      "leaders": 34,
+      "qualified": 36,
+      "unknown_positions": 0,
+      "unique_hits": 0,
+      "graph_applied": 0,
+      "prompt_tokens": 2639967,
+      "completion_tokens": 150026,
+      "total_tokens": 2789993,
+      "prompt_cache_hit_tokens": 408699,
+      "prompt_cache_miss_tokens": 2231268,
+      "calls": 48,
+      "http": 420.3416,
+      "elapsed": 464.2917,
+      "median": 52.963,
+      "hit_pct": 15.481,
+      "stages": {
+        "S1": {
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 0,
+          "calls": 0,
+          "http": 0,
+          "elapsed": 2.4336,
+          "median": 0.2342,
+          "hit_pct": null
+        },
+        "S2": {
+          "prompt_tokens": 292411,
+          "completion_tokens": 18010,
+          "total_tokens": 310421,
+          "prompt_cache_hit_tokens": 137595,
+          "prompt_cache_miss_tokens": 154816,
+          "calls": 9,
+          "http": 61.6109,
+          "elapsed": 62.1589,
+          "median": 6.9432,
+          "hit_pct": 47.055
+        },
+        "R": {
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 0,
+          "calls": 0,
+          "http": 0,
+          "elapsed": 0.4112,
+          "median": 0.0419,
+          "hit_pct": null
+        },
+        "S3": {
+          "prompt_tokens": 632859,
+          "completion_tokens": 37126,
+          "total_tokens": 669985,
+          "prompt_cache_hit_tokens": 52992,
+          "prompt_cache_miss_tokens": 579867,
+          "calls": 9,
+          "http": 97.961,
+          "elapsed": 100.1326,
+          "median": 10.8631,
+          "hit_pct": 8.373
+        },
+        "S4": {
+          "prompt_tokens": 638408,
+          "completion_tokens": 21039,
+          "total_tokens": 659447,
+          "prompt_cache_hit_tokens": 105728,
+          "prompt_cache_miss_tokens": 532680,
+          "calls": 11,
+          "http": 57.9998,
+          "elapsed": 62.1084,
+          "median": 6.6115,
+          "hit_pct": 16.561
+        },
+        "S5": {
+          "prompt_tokens": 529168,
+          "completion_tokens": 19815,
+          "total_tokens": 548983,
+          "prompt_cache_hit_tokens": 65152,
+          "prompt_cache_miss_tokens": 464016,
+          "calls": 10,
+          "http": 56.6818,
+          "elapsed": 58.9626,
+          "median": 6.2122,
+          "hit_pct": 12.312
+        },
+        "S6": {
+          "prompt_tokens": 547121,
+          "completion_tokens": 54036,
+          "total_tokens": 601157,
+          "prompt_cache_hit_tokens": 47232,
+          "prompt_cache_miss_tokens": 499889,
+          "calls": 9,
+          "http": 146.0881,
+          "elapsed": 147.7062,
+          "median": 16.4139,
+          "hit_pct": 8.633
+        }
+      }
+    },
+    "optimized": {
+      "mother_core": 6,
+      "substituent_count": 9,
+      "substituent_position": 3,
+      "smiles": 3,
+      "stereo": 3,
+      "smiles_top3": 4,
+      "exact_available": 4,
+      "count_available": 9,
+      "tied_exact": 4,
+      "tied_count": 9,
+      "active_formula_match": 9,
+      "scaffold_top1": 6,
+      "scaffold_top3": 9,
+      "scaffold_available": 9,
+      "s4_simple_compatible": 9,
+      "s5_exact": 4,
+      "tied_runs": 8,
+      "leaders": 40,
+      "qualified": 51,
+      "unknown_positions": 0,
+      "unique_hits": 0,
+      "graph_applied": 6,
+      "prompt_tokens": 1914174,
+      "completion_tokens": 119125,
+      "total_tokens": 2033299,
+      "prompt_cache_hit_tokens": 571392,
+      "prompt_cache_miss_tokens": 1342782,
+      "calls": 48,
+      "http": 341.9981,
+      "elapsed": 398.3908,
+      "median": 43.883,
+      "hit_pct": 29.851,
+      "stages": {
+        "S1": {
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 0,
+          "calls": 0,
+          "http": 0,
+          "elapsed": 2.382,
+          "median": 0.237,
+          "hit_pct": null
+        },
+        "S2": {
+          "prompt_tokens": 292411,
+          "completion_tokens": 18048,
+          "total_tokens": 310459,
+          "prompt_cache_hit_tokens": 172032,
+          "prompt_cache_miss_tokens": 120379,
+          "calls": 9,
+          "http": 62.1573,
+          "elapsed": 62.7346,
+          "median": 7.1842,
+          "hit_pct": 58.832
+        },
+        "R": {
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 0,
+          "calls": 0,
+          "http": 0,
+          "elapsed": 0.427,
+          "median": 0.0479,
+          "hit_pct": null
+        },
+        "S3": {
+          "prompt_tokens": 305996,
+          "completion_tokens": 27143,
+          "total_tokens": 333139,
+          "prompt_cache_hit_tokens": 22784,
+          "prompt_cache_miss_tokens": 283212,
+          "calls": 12,
+          "http": 73.1059,
+          "elapsed": 80.749,
+          "median": 8.9761,
+          "hit_pct": 7.446
+        },
+        "S4": {
+          "prompt_tokens": 418399,
+          "completion_tokens": 22475,
+          "total_tokens": 440874,
+          "prompt_cache_hit_tokens": 127744,
+          "prompt_cache_miss_tokens": 290655,
+          "calls": 9,
+          "http": 58.0479,
+          "elapsed": 62.4567,
+          "median": 6.799,
+          "hit_pct": 30.532
+        },
+        "S5": {
+          "prompt_tokens": 369042,
+          "completion_tokens": 15787,
+          "total_tokens": 384829,
+          "prompt_cache_hit_tokens": 152064,
+          "prompt_cache_miss_tokens": 216978,
+          "calls": 9,
+          "http": 41.7396,
+          "elapsed": 44.8635,
+          "median": 4.9094,
+          "hit_pct": 41.205
+        },
+        "S6": {
+          "prompt_tokens": 528326,
+          "completion_tokens": 35672,
+          "total_tokens": 563998,
+          "prompt_cache_hit_tokens": 96768,
+          "prompt_cache_miss_tokens": 431558,
+          "calls": 9,
+          "http": 106.9474,
+          "elapsed": 110.3462,
+          "median": 12.156,
+          "hit_pct": 18.316
+        }
+      }
+    }
+  },
+  "test_conditions": {
+    "date_local": "2026-12-15",
+    "model": "deepseek-flash",
+    "temperature": 0,
+    "baseline": "S3 legacy + pre-S4/S5/S6 snapshot 0.3",
+    "memory": "disabled",
+    "R": "unavailable",
+    "lanes": 4,
+    "cache": "observed provider prefix hits",
+    "formula": "[M+H]+",
+    "comparison": "graph_contrast off on identical optimized state",
+    "smiles": "canonical non-stereo, stereo evaluated separately",
+    "source_row": "data rows numbered from 1 without header",
+    "timing": "WorkflowService init + run, seconds per spectrum",
+    "post_fix": "unblinded separate online rerun, 9+1 is illustrative only"
+  },
+  "kg_sqlite_sha256": "f73f2f9778ff88e8b88c518dab3fd30779a421d6d456a38648b6531395a98173",
+  "historical_screening": {
+    "rejected": [
+      "B02",
+      "B03",
+      "B06",
+      "B09"
+    ],
+    "continued_random_permutation": true,
+    "additional_input_glob": "batch_archive_20260826/**/*input*.csv",
+    "additional_blind": [
+      "B11",
+      "B12",
+      "B13",
+      "B14"
+    ]
+  }
+}

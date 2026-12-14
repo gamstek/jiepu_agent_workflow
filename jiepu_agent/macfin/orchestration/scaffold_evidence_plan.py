@@ -4,7 +4,6 @@ import re
 from collections import defaultdict
 from decimal import Decimal
 
-from .peak_evidence import composition_relation_check
 from .scaffold_constraints import core_element_excess
 from .spectrum_evidence import fragment_mass_tier
 
@@ -90,7 +89,7 @@ def _branch_sources(screen, formulas, hypotheses, evidence_refs, reasons):
     return candidates, sources
 
 
-def _strict_relations(card, formulas, peaks, hypotheses, diagnostic_peaks, covered_branches, reasons):
+def _strict_relations(card, formulas, peaks, hypotheses, diagnostic_peaks, covered_branches, reasons, verified_loss_ids):
     formula_index = {row["candidate_id"]: row for row in formulas}
     fragments = _by_id(card.fragment_formula_candidates, "candidate_id")
     observations = _by_id(card.neutral_losses, "observation_id")
@@ -132,17 +131,14 @@ def _strict_relations(card, formulas, peaks, hypotheses, diagnostic_peaks, cover
             if is_diagnostic and branch in covered_branches:
                 reasons.append("mandatory_composition_binding_missing")
             continue
+        if loss["candidate_id"] not in verified_loss_ids:
+            continue
         assignment = dict(peak_id=target["peak_id"], fragment_candidate_id=target["candidate_id"],
                           loss_candidate_id=loss["candidate_id"], loss_observation_id=observation["observation_id"],
                           explanation_basis="composition_relation", region="unknown")
-        valid, _ = composition_relation_check(assignment, target, loss, fragments, observations, peaks,
-                                              formula["candidate_id"], precursor_mz=hypothesis["mz"],
-                                              adduct=hypothesis["adduct"], formulas=(formula,),
-                                              precursor_hypotheses=(hypothesis,))
-        if valid:
-            key = (formula["candidate_id"], hypothesis_id, target["peak_id"])
-            by_peak[key].append(dict(loss, precursor_hypothesis_id=hypothesis_id,
-                                     source_kind="fragment" if source_id else "precursor", assignment_fields=assignment))
+        key = (formula["candidate_id"], hypothesis_id, target["peak_id"])
+        by_peak[key].append(dict(loss, precursor_hypothesis_id=hypothesis_id,
+                                 source_kind="fragment" if source_id else "precursor", assignment_fields=assignment))
     return by_peak, fragments, branch_fragments, observations
 
 
@@ -677,7 +673,8 @@ def with_scaffold_decision_projection(plan, payload, *, composition_evidence=(),
     return dict(plan, packet=projected, loss_candidate_ids=audit["visible_relation_ids"], decision_projection=audit)
 
 
-def build_scaffold_evidence_plan(card, formulas, screen, payload, *, additional_diagnostic_peaks=None) -> dict:
+def build_scaffold_evidence_plan(card, formulas, screen, payload, *, composition_evidence,
+                                 additional_diagnostic_peaks=None) -> dict:
     """Preserve the candidate universe and prefetch original, branch-bound evidence."""
     formulas = list(map(_json_row, formulas))
     peaks = _by_id(card.spectrum.peaks, "peak_id")
@@ -698,8 +695,10 @@ def build_scaffold_evidence_plan(card, formulas, screen, payload, *, additional_
                                  for hit in row[field]} for branch, rows in comparisons.items()}
     for branch, bound_peaks in (additional_diagnostic_peaks or {}).items():
         diagnostic_peaks.setdefault(branch, set()).update(bound_peaks)
+    verified_loss_ids = {alternative.loss_candidate_id for group in composition_evidence
+                         for alternative in group.alternatives}
     full_relations, fragments, branch_fragments, observations = _strict_relations(card, formulas, peaks, hypotheses,
-        diagnostic_peaks, covered_branches, reasons)
+        diagnostic_peaks, covered_branches, reasons, verified_loss_ids)
     ranking_gaps = _material_comparison_gaps(comparisons, screen, full_relations, branch_fragments, peaks, hypotheses)
     reasons.extend(gap["reason"] for gap in ranking_gaps)
 

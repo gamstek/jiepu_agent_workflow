@@ -10,7 +10,8 @@ from pathlib import Path
 
 from .candidate_ranking import score_value
 from .candidate_display import CandidateLabels
-from .routing import usable_structure
+from .routing import usable_modification,usable_structure
+from .structure_contrast import compare_tied_graphs
 
 CONFIG_PATH=Path(__file__).resolve().parents[2]/"config/workflow_scoring.json"
 DIMENSIONS={"model_self":"大模型自评","chemical_evidence":"化学知识证据",
@@ -34,6 +35,8 @@ def load_scoring_config(path=None):
         if not isinstance(cfg[key],(int,float)) or not math.isfinite(cfg[key]) or cfg[key]<=0:
             raise ValueError(key+"须为正数")
     if not isinstance(cfg.get("version"),str) or not cfg["version"]:raise ValueError("评分配置缺少version")
+    if type(cfg.get("graph_contrast", False)) is not bool:
+        raise ValueError("graph_contrast 必须是布尔值")
     return cfg
 
 
@@ -66,42 +69,53 @@ def _quality(card,cfg,formula=None):
         observed_ms1_status=card.isotope_observed.status.value)
 
 
-def _chemical(card,state,scaffold,modification,structure,assessment,cfg):
-    eligible={e.evidence_id for e in card.evidence+state.evidence_registry
-              if e.kind=="rule" and e.reference.startswith("skills/")}
-    cited=set()
-    for candidate in (scaffold,modification,structure):
-        if candidate is None:continue
-        cited.update(getattr(candidate,"evidence_refs",()))
-        for a in getattr(candidate,"peak_assignments",()):cited.update(a.rule_refs)
-        if candidate.analysis:
-            for s in candidate.analysis.supports:cited.update(s.evidence_refs)
-    # Final wording must not earn extra chemistry points merely by citing more
-    # rules. Only the S3-S5 evidence chain contributes to this dimension.
-    # A file citation alone is not evidence that a particular rule supported
-    # this assignment. Only explicit program-checked clauses earn this part.
-    verified={ref for row in (modification.peak_audit.rows if modification and modification.peak_audit else ())
-        if row.assignment and not any(check.status=="fail" for check in row.checks)
-        for check in row.checks if check.status=="pass" for ref in check.evidence_refs}
-    rules=sorted(cited&eligible&verified)
+def _rule_refs(row):
+    if (row.status != "proposed" or not row.assignment or row.evidence_layers.ion_formula != "pass"
+            or row.evidence_layers.rule_applicability != "pass" or any(c.status == "fail" for c in row.checks)):
+        return set()
+    checked = {ref for check in row.checks if check.status == "pass" and check.target_id == row.peak_id
+               and check.check_id.startswith(row.peak_id + ":rule-") for ref in check.evidence_refs}
+    return checked & set(row.assignment.rule_refs)
+
+
+def _audited_rules(state, scaffold, modification, eligible_refs):
+    audits = [audit for audit in state.scaffold_assessment.peak_audits
+              if scaffold and audit.target_id == scaffold.candidate_id] if state.scaffold_assessment else []
+    if modification and modification.peak_audit and modification.peak_audit.target_id == modification.candidate_id:
+        audits.append(modification.peak_audit)
+    strict_peaks, expanded_peaks, refs = set(), set(), set()
+    for audit in audits:
+        if not audit.evidence_refs:
+            continue
+        for row in audit.rows:
+            used = _rule_refs(row) & eligible_refs
+            if used and row.mass_match_tier in ("strict", "expanded"):
+                (strict_peaks if row.mass_match_tier == "strict" else expanded_peaks).add(row.peak_id)
+                refs.update(used)
+                refs.update(audit.evidence_refs)
+    return sorted(strict_peaks), sorted(expanded_peaks - strict_peaks), sorted(refs)
+
+
+def _chemical(state,scaffold,modification,structure,cfg,eligible_rule_refs):
+    strict, expanded, refs = _audited_rules(state, scaffold, modification, eligible_rule_refs)
     checks={"diagnostic_channels":_check(scaffold,"diagnostic_channels"),
         "composition_balance":_check(modification,"balance"),"core_consistency":_check(structure,"core_substructure")}
-    factors={"rule_support":1 if rules else 0}
-    factors.update({k:1 if c and c.status=="pass" else 0 for k,c in checks.items()})
-    strict_rule_support=any(r.mass_match_tier=="strict" and r.evidence_layers.rule_applicability=="pass"
-        and not any(c.status=="fail" for c in r.checks)
-        for r in (modification.peak_audit.rows if modification and modification.peak_audit else ()))
-    if not strict_rule_support:
-        for key in ("rule_support","diagnostic_channels"):
-            factors[key]=min(factors[key],cfg["assignment_factors"]["weak"])
+    usable_check = {k: bool(c and c.status == "pass" and c.evidence_refs) for k,c in checks.items()}
+    factors = {k: int(passed) for k, passed in usable_check.items()}
+    factors["rule_support"] = 1 if strict else cfg["assignment_factors"]["weak"] if expanded else 0
+    factors["diagnostic_channels"] = int(usable_check["diagnostic_channels"] and bool(strict))
     return _dimension(sum(cfg["chemical_points"][k]*v for k,v in factors.items()),
-        "按程序核对的Skill条款、母核诊断通道、组成平衡、结构母核一致性计分；缺少严格离子式支持的规则/通道积分上限为weak系数，仅引用文件不获得条款积分；仍非机制确证",
-        rules+[r for c in checks.values() if c for r in c.evidence_refs],point_factors=factors,
-        components={"rule_support":"recorded" if rules else "not_recorded",
-            **{k:c.status.value if c else "not_run" for k,c in checks.items()}})
+        "条款须绑定已审计碎片，扩展窗通过的条款按weak计分。诊断通道须有严格离子式和通过的条款；历史参考表命中只作提示。"
+        "组成平衡和图拓扑是候选检查，位点与裂解机制仍待验证。",
+        refs+[r for c in checks.values() if c for r in c.evidence_refs],point_factors=factors,
+        strict_rule_peak_ids=strict, expanded_rule_peak_ids=expanded,
+        components={"rule_support":"strict" if strict else "expanded" if expanded else "not_recorded",
+            **{k:c.status.value if c else "not_run" for k,c in checks.items()},
+            "diagnostic_channels": "audited" if factors["diagnostic_channels"] else
+                "reference_hit" if usable_check["diagnostic_channels"] else "unverified"})
 
 
-def _peaks(modification,cfg):
+def _peaks(modification,cfg,*,formula_audits=(),eligible_rule_refs=()):
     audit=modification.peak_audit if modification else None
     if not audit:return _dimension(None,"没有该修饰方案的峰归属审计")
     rows=[r for r in audit.rows if r.is_strong and r.status!="precursor"]
@@ -112,12 +126,31 @@ def _peaks(modification,cfg):
     total=sum(float(r.relative_intensity_pct) for r in rows)
     if not total:return _dimension(None,"没有可评价的强碎片峰",audit.evidence_refs)
     factors=cfg["assignment_factors"]
-    earned=sum(float(r.relative_intensity_pct)*min(factors.get(r.assignment.confidence_level,factors["unspecified"]),
-        factors["weak"] if r.status=="composition_supported" or r.mass_match_tier!="strict" or basis=="weak_products_fallback" else 1)
-        for r in rows if r.assignment is not None and not any(c.status=="fail" for c in r.checks))
+    composition_ids, shared_refs = set(), set()
+    evaluated_ids = {r.peak_id for r in rows}
+    for peer in formula_audits or (audit,):
+        matches = {r.peak_id for r in peer.rows if r.peak_id in evaluated_ids
+                   and r.status == "composition_supported" and r.assignment
+                   and r.mass_match_tier == "strict" and r.evidence_layers.ion_formula == "pass"
+                   and r.evidence_layers.element_difference == "pass" and not any(c.status == "fail" for c in r.checks)}
+        if matches and peer.evidence_refs:
+            composition_ids.update(matches)
+            shared_refs.update(peer.evidence_refs)
+    rule_refs = set(eligible_rule_refs)
+    rule_peaks = [(r.peak_id, r.mass_match_tier) for r in rows if _rule_refs(r) & rule_refs]
+    established = {peak_id for peak_id, tier in rule_peaks if tier == "strict"}
+    expanded = {peak_id for peak_id, tier in rule_peaks if tier == "expanded"}
+    rule_factor = factors["weak"] if basis == "weak_products_fallback" else factors["strong"]
+    earned = sum(float(r.relative_intensity_pct) * max(
+        rule_factor if r.peak_id in established else 0,
+        factors["weak"] if r.peak_id in composition_ids or r.peak_id in expanded else 0) for r in rows)
     return _dimension(100*earned/total,
-        "优先强碎片峰强度加权，无强峰且弱谱代理成立时用弱碎片；仅组成关系、扩展/未分级质量命中或纯弱谱评价的系数不高于weak；非独立机理验证",
-        audit.evidence_refs,strong_peak_count=sum(r.is_strong for r in rows),evaluated_peak_count=len(rows),evaluation_basis=basis,
+        "同前体同分子式共享已审计的严格组成差量，避免按模型列举多少区分母核；逐母核计通过条款的严格峰。"
+        "组成差量、弱谱代理和通过条款的扩展窗峰按weak计分；未经条款核验的扩展窗峰只作提示。",
+        (*audit.evidence_refs, *sorted(shared_refs)),strong_peak_count=sum(r.is_strong for r in rows),
+        evaluated_peak_count=len(rows),evaluation_basis=basis,
+        scored_rule_peak_ids=sorted(established), scored_composition_peak_ids=sorted(composition_ids),
+        scored_expanded_rule_peak_ids=sorted(expanded),
         expanded_match_peak_ids=[r.peak_id for r in rows if r.mass_match_tier=="expanded"],
         unexplained_strong_peak_ids=list(audit.unexplained_strong_peak_ids))
 
@@ -126,8 +159,12 @@ def finalize_score(row,self_rating=None,self_source="S6模型自评"):
     """Can also combine S6's response with the precomputed score inputs."""
     result={**row,"dimensions":{k:dict(v) for k,v in row["dimensions"].items()}}
     score=score_value(self_rating)
-    result["dimensions"]["model_self"]=_dimension(float(score) if score is not None else None,
-        self_source if score is not None else "模型未提供可比较的百分制自评；不从SMILES合法性派生自评")
+    if not row.get("model_self_counts", True):
+        result["dimensions"]["model_self"] = _dimension(None, "多结构比较只采用可追溯程序证据，原始自评单独展示",
+            reported_score=float(score) if score is not None else None)
+    else:
+        result["dimensions"]["model_self"]=_dimension(float(score) if score is not None else None,
+            self_source if score is not None else "模型未提供可比较的百分制自评；不从SMILES合法性派生自评")
     earned=sum(result["weights"][k]*v["score"]/100 for k,v in result["dimensions"].items() if v["score"] is not None)
     coverage=sum(result["weights"][k] for k,v in result["dimensions"].items() if v["score"] is not None)
     result.update(overall_score=round(earned,2),evidence_coverage_pct=round(coverage,4),
@@ -149,13 +186,24 @@ def score_candidates(state,*,selected_ids=None,assessments=None,configuration=No
     mods={c.candidate_id:c for c in state.modification_assessment.candidates} if state.modification_assessment else {}
     formulas={f.candidate_id:f for f in card.formula_candidates}
     out=[]
+    branch_by_id = {}
     labels=CandidateLabels(state)
     prediction_evidence={e.evidence_id for e in card.evidence+state.evidence_registry if e.kind=="tool"
         and any(t in e.description.lower() for t in ("predict_spectrum","predict-spectrum","predicted_spectrum"))}
+    eligible_rule_refs = {e.evidence_id for e in card.evidence+state.evidence_registry
+                          if e.kind == "rule" and e.reference.startswith("skills/")}
+    formula_audits = {}
+    for mod in mods.values():
+        scaffold = scaffolds.get(mod.scaffold_candidate_id)
+        formula = formulas.get(scaffold.formula_candidate_id) if scaffold else None
+        if formula and usable_modification(mod):
+            formula_audits.setdefault((formula.formula, formula.precursor_hypothesis_id), []).append(mod.peak_audit)
     for structure in state.structure_candidates.candidates:
         if structure.candidate_id not in selected or not usable_structure(structure):continue
         mod=mods.get(structure.modification_candidate_id);sc=scaffolds.get(mod.scaffold_candidate_id) if mod else None
         formula=formulas.get(sc.formula_candidate_id) if sc else None
+        if formula and mod and usable_modification(mod):
+            branch_by_id[structure.candidate_id] = formula.candidate_id
         quality=_quality(card,cfg,formula)
         tolerance=float(card.formula_search.ppm_tolerance) if card.formula_search else cfg["fallback_ppm_tolerance"]
         formula_score=_dimension(100*max(0,1-float(formula.ppm_abs)/tolerance),
@@ -169,8 +217,31 @@ def score_candidates(state,*,selected_ids=None,assessments=None,configuration=No
                 and actual.get("evidence_refs") and set(actual["evidence_refs"])<=prediction_evidence):
             predicted=_dimension(100*value,"实测与实际预测谱的"+actual["metric"]+"相似度×100",actual["evidence_refs"])
         assessment=ratings.get(structure.candidate_id)
-        row=dict(candidate_id=structure.candidate_id,**labels.metadata(structure.candidate_id),scoring_version=cfg["version"],weights=cfg["weights"],
-            dimensions=dict(model_self=_dimension(None,"等待模型自评"),chemical_evidence=_chemical(card,state,sc,mod,structure,assessment,cfg),
-                predicted_spectrum=predicted,peak_explainability=_peaks(mod,cfg),formula_accuracy=formula_score,spectrum_quality=quality))
+        row=dict(candidate_id=structure.candidate_id,**labels.metadata(structure.candidate_id),scoring_version=cfg["version"],
+            score_basis="audited_structure_evidence_v1", weights=cfg["weights"], model_self_counts=len(selected)==1,
+            dimensions=dict(model_self=_dimension(None,"等待模型自评"),chemical_evidence=_chemical(state,sc,mod,structure,cfg,eligible_rule_refs),
+                predicted_spectrum=predicted,peak_explainability=_peaks(mod,cfg,
+                    formula_audits=formula_audits.get((formula.formula, formula.precursor_hypothesis_id), ()) if formula else (),
+                    eligible_rule_refs=eligible_rule_refs),formula_accuracy=formula_score,spectrum_quality=quality))
         out.append(finalize_score(row,assessment.model_self_rating_pct if assessment else None))
+    if cfg.get("graph_contrast", False):
+        comparison = compare_tied_graphs(state, out, branch_by_id, cfg)
+        for i, row in enumerate(out):
+            cid = row["candidate_id"]
+            if cid not in comparison:
+                continue
+            detail = comparison[cid]
+            peaks = row["dimensions"]["peak_explainability"]
+            detail["base_peak_score"] = peaks["score"]
+            peaks["graph_contrast"] = detail
+            peaks["score"] = min(100., round(peaks["score"] + detail["additional_peak_points"], 4))
+            peaks["evidence_refs"] = sorted(set(peaks["evidence_refs"]).union(
+                *(item["evidence_refs"] for item in detail["support"])))
+            if detail["basis"] == "concordant_partitions":
+                peaks["reason"] += "并列时多个不同元素分割支持同一候选子集，仅按弱线索比较。不能证明裂解路径或位点。"
+            else:
+                peaks["reason"] += "并列时按相同强峰在各图上的连通片段组成相容性比较。不能证明裂解路径或位点。"
+            row["score_basis"] = "audited_structure_evidence_v2"
+            assessment = ratings.get(cid)
+            out[i] = finalize_score(row, assessment.model_self_rating_pct if assessment else None)
     return out

@@ -1,4 +1,7 @@
 """S4 repairs only missing scaffold branches; ready modifications are inherited."""
+from .analysis_tools import MODIFICATIONS
+from .calculations import formula_counts
+from .peak_coverage import peak_coverage
 from .routing import usable_modification
 from .shared_context import candidate_feedback
 
@@ -17,9 +20,40 @@ def closed_submission(row, scope):
             row.get("scaffold_candidate_id") is None and row.get("candidate_id") in scope["retained_candidate_ids"])
 
 
+def unrepairable_catalog_gap(parent, target_formula, plans):
+    """Prove an identity-only gap for a locked core, never a chemical veto.
+
+    A new proposal can still repair missing peaks, references, or a provisional
+    core. Only a fully audited proposal with no other repairable check qualifies.
+    """
+    if (not plans or parent.composition_options or not parent.core_formula or not parent.core_smiles
+            or not any(c.target_id == parent.candidate_id and c.check_id == parent.candidate_id + ":generic_core_definition"
+                       and c.status == "pass" and c.evidence_refs for c in parent.evaluation_checks)):
+        return ()
+    expected = dict(core_definition="pass", generic_core_definition="pass", balance="pass",
+                    parent_core_binding="pass", strong_peak_audit="pass",
+                    modification_identity="unknown", registered_composition="unknown")
+    for plan in plans:
+        audit = plan.peak_audit
+        if (plan.scaffold_candidate_id != parent.candidate_id or plan.core_formula != parent.core_formula
+                or plan.core_smiles != parent.core_smiles or not audit or not audit.evidence_refs
+                or audit.target_id != plan.candidate_id or audit.annotation_errors):
+            return ()
+        coverage = peak_coverage(audit)
+        if coverage["status"] != "complete" or not coverage["explained_strong_peak_count"]:
+            return ()
+        checks = {c.check_id: c.status for c in plan.consistency_checks if c.evidence_refs and c.target_id == plan.candidate_id}
+        if (len(plan.consistency_checks) != len(expected)
+                or checks != {plan.candidate_id + ":" + k: status for k, status in expected.items()}):
+            return ()
+    core = formula_counts(parent.core_formula)
+    supplied = {e for unit, _ in MODIFICATIONS.values() for e, n in unit.items() if n > 0}
+    return tuple(sorted(e for e, n in formula_counts(target_formula).items() if n > core.get(e, 0) and e not in supplied))
+
+
 def scope_modification_payload(payload, state, scope):
     view = dict(payload); targets = set(scope["target_scaffold_ids"])
-    view["scaffolds"] = [s for s in view.get("scaffolds", ()) if s["candidate_id"] in targets]
+    view["scaffolds"] = [dict(s) for s in view.get("scaffolds", ()) if s["candidate_id"] in targets]
     view["modifications"] = [m for m in view.get("modifications", ()) if m["scaffold_candidate_id"] in targets]
     view["unexplained_strong_peaks"] = {key: value for key, value in view.get("unexplained_strong_peaks", {}).items() if key in targets}
     view["modification_branches"] = [b for b in view.get("modification_branches", ()) if b["target_id"] in targets]
@@ -44,8 +78,15 @@ def scope_modification_payload(payload, state, scope):
         task["branches"] = [row for row in task.get("branches", ()) if row["target_id"] in targets]
         view["repair_task"] = task
     formulas = {f.candidate_id:f.formula for f in state.facts_result.fact_card.formula_candidates}
-    view["missing_branch_tasks"] = [dict(scaffold_candidate_id=s.candidate_id,
-        target_formula=formulas[s.formula_candidate_id],subtype=s.subtype,
-        task="本母核尚无可用修饰方案；使用本分支composition_options或经核对的自定义组成，不能重交其他已完成分支")
-        for s in state.scaffold_assessment.candidates if s.candidate_id in targets]
+    view["missing_branch_tasks"] = []
+    for s in state.scaffold_assessment.candidates:
+        if s.candidate_id not in targets:
+            continue
+        options = getattr(s, "composition_options", ())
+        task = dict(scaffold_candidate_id=s.candidate_id, target_formula=formulas[s.formula_candidate_id],
+                    subtype=s.subtype, task="比较本分支等元素方案，说明能否区分" if options else "核对自定义母核与修饰")
+        if len(options) == 1 and options[0].option_id:
+            task.update(only_registered_option=options[0].option_id,
+                        task="本母核条件下只有一个登记方案，有峰依据时按此ID提交假设。亚型和位点可留待核验")
+        view["missing_branch_tasks"].append(task)
     return view

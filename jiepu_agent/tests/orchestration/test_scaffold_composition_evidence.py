@@ -9,6 +9,7 @@ from macfin.orchestration.calculations import calc, formula_counts
 from macfin.orchestration.scaffold_composition_evidence import (
     preserve_rule_hypothesis_compositions, program_composition_evidence,
 )
+from macfin.orchestration.scaffold_evidence_plan import build_scaffold_evidence_plan
 from macfin.orchestration.schemas import FactCard, PeakAssignment, PeakAudit, ScaffoldAssessment, SpectrumInput
 
 
@@ -89,6 +90,36 @@ def test_requires_strict_source_and_active_formula_and_checks_the_composition():
     assert program_composition_evidence(card, ("inactive-f",)) == ()
     revised["formula_loss_candidates"][0]["loss_formula"] = "H2O"
     assert program_composition_evidence(FactCard.model_validate(revised), ("f",)) == ()
+
+
+@pytest.mark.parametrize(("source_ppm", "target_ppm", "expected_ids"), [
+    ("5", "5", {"floss-direct", "floss-fragment"}),
+    ("7", "5", {"floss-direct"}),
+    ("5", "7", set()),
+    ("7", "7", set()),
+])
+def test_short_and_full_review_select_strict_relations_from_the_ledger(source_ppm, target_ppm, expected_ids):
+    revised = composition_card().model_dump()
+    for fragment, ppm in zip(revised["fragment_formula_candidates"], (source_ppm, target_ppm)):
+        fragment.update(ppm_abs=ppm, search_tolerance_ppm="20", mass_match_tier="strict" if ppm == "5" else "expanded")
+    card = FactCard.model_validate(revised)
+    ledger = program_composition_evidence(card, ("f",))
+    definition = dict(subtype="flavone", family_id="flavonoid", core_formula="C15H10O2")
+    screen = dict(evidence_refs=["formula-evidence"], catalog=[definition], source_evidence=[dict(
+        definition, formula_candidate_id="f", precursor_hypothesis_id="h", adduct="[M+H]+",
+        composition_option_count=1, diagnostic_hits=[], contrasting_channels=[],
+        missing_peak_applicability=dict(status="available"))])
+    plan = build_scaffold_evidence_plan(card, card.formula_candidates, screen,
+        {"allowed_evidence_ids": [item.evidence_id for item in card.evidence]}, composition_evidence=ledger,
+        additional_diagnostic_peaks={("f", "h"): tuple(peak.peak_id for peak in card.spectrum.peaks)})
+
+    assert not plan["full_review_reasons"]
+    assert {alt.loss_candidate_id for group in ledger for alt in group.alternatives} == expected_ids
+    for view in (plan["packet"], plan["required_records"]):
+        assert {row["candidate_id"] for row in view["strict_relations"]} == expected_ids
+        assert {fragment["candidate_id"] for fragment in view["fragments"] if fragment["mass_match_tier"] == "expanded"} == {
+            name for name, ppm in (("ff-source", source_ppm), ("ff-target", target_ppm)) if ppm == "7"
+        }
 
 
 @pytest.mark.parametrize("binding_changes", [

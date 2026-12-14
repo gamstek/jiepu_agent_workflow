@@ -218,6 +218,27 @@ def pack_legacy_context(payload: dict) -> dict:
     return _pack(payload)
 
 
+def pack_modification_context(payload: dict) -> dict:
+    """Tabulate peaks, fragments and observations, keeping S4 assignment IDs explicit."""
+    explicit = _EXPLICIT_EVIDENCE_FIELDS - {"peaks", "fragment_formula_candidates", "precursor_losses"}
+    # Keep the full task and each parent with its options together on multi-branch requests.
+    return _pack(payload, explicit_fields=explicit | {
+        "scaffolds", "modifications", "missing_branch_tasks", "repair_task", "peak_assignments",
+    })
+
+
+def pack_delivery_context(payload: dict) -> dict:
+    """Keep S5 plans and S6 reporting targets readable, including their IDs."""
+    keep = {"rules", "structure_assembly_plans", "assembly_repair_task", "assembly_task_scope",
+            "report_targets", "allowed_assessment_targets", "program_verdict", "program_facts"}
+    # Preserve named parents; tabulate repeated observations inside each parent.
+    parents = {"scaffolds", "modifications", "structures", "peak_analysis", "candidate_score_inputs"}
+    return {key: ([_pack(row, explicit_fields=keep) for row in value]
+                  if key in parents and isinstance(value, list)
+                  else _pack(value, tabulate=key not in keep, explicit_fields=keep))
+            for key, value in payload.items()}
+
+
 def _rows_by_id(rows, id_field):
     index = {row[id_field]: row for row in rows if isinstance(row, dict) and id_field in row}
     return index if len(index) == len(rows) else {}
@@ -760,7 +781,17 @@ def _block_table(original, *, partition=None):
 
 def _factor_blocks(context, recipe, *, review):
     targets = []
-    if not review:
+    if review:
+        # In a full review the same source, hypothesis and status often recur
+        # for hundreds of adjacent rows. Keep every ID and the original order.
+        required = context.get("scaffold_required_records", {})
+        for name in ("observations", "strict_relations"):
+            value = required.get(name)
+            table = value.get(_TABLE, {}) if isinstance(value, dict) else {}
+            partition = "precursor_hypothesis_id"
+            if partition in table.get("columns", ()) and partition not in table.get("shared", {}):
+                targets.append((required, name, partition))
+    else:
         targets.extend((context, name, "formula_candidate_id") for name in recipe.get("candidate_tables", ())
                        if name in ("scaffold_candidates", "incompatible_pairs"))
         matrix = context.get("candidate_evidence_matrix")
@@ -1047,9 +1078,13 @@ def recorded_request_payload(record: dict) -> dict:
         shared, payload = unpack_s3_layout(messages[-1]["content"], layout)
     else:
         payload = json.loads(messages[-1]["content"])
-    encoding = record.get("scaffold_context_encoding", {}).get("format")
+    encoding = (record.get("delivery_context_encoding") or record.get("modification_context_encoding")
+                or record.get("scaffold_context_encoding", {})).get("format")
     if encoding == "legacy_table":
         payload = unpack_legacy_context(payload)
+        if shared_fields := record.get("delivery_context_encoding", {}).get("shared_delivery_fields"):
+            from .downstream_context import restore_delivery_rows
+            payload = restore_delivery_rows(payload, shared_fields)
     elif encoding == "scaffold_short_table":
         payload = unpack_scaffold_short_context(payload)
     if shared:

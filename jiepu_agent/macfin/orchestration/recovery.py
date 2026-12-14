@@ -33,7 +33,10 @@ def fingerprint(settings,tool_version,*,family_reviews=None,execution_scope=None
     profile=dict(base_url=settings.base_url.rstrip("/"),model=settings.model,timeout=settings.timeout,max_tokens=settings.max_tokens,
                   stage_max_tokens=settings.stage_max_tokens, s3_context_mode=settings.s3_context_mode,
                   s3_max_input_tokens=settings.s3_max_input_tokens, s3_total_input_tokens=settings.s3_total_input_tokens,
-                  s3_context_window=settings.s3_context_window)
+                  s3_context_window=settings.s3_context_window, s4_table=getattr(settings, "s4_table", False),
+                  delivery_table=getattr(settings, "delivery_table", False))
+    if settings.s3_context_mode == "evidence_first":
+        profile["s4_program_composition"] = getattr(settings, "s4_program_composition", True)
     if settings.s3_tokenizer_file:
         profile["s3_tokenizer_sha256"] = hashlib.sha256(Path(settings.s3_tokenizer_file).read_bytes()).hexdigest()
     if settings.reasoning_effort:

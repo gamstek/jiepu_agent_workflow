@@ -62,10 +62,15 @@ def test_failed_branch_budget_keeps_successful_sibling_and_audits_the_gap(tmp_pa
     assert not run.latest.excluded_family_ids
 
 
-def test_missing_structure_branch_retries_incrementally_without_losing_first_result(tmp_path):
+def test_missing_structure_branch_gets_diverse_validated_candidates_without_model_retry(tmp_path):
     run=service(tmp_path,branch_transport(delayed_structure=True));run.run(spectrum(),run_id="assembly-branch")
-    assert [a.outcome for a in run.latest.attempt_history if a.stage_id==Stage.ASSEMBLY]==["failed","partial"]
-    assert set(run.latest.validation_report.selected_structure_ids)=={"str1","str-alt"}
+    assert [a.outcome for a in run.latest.attempt_history if a.stage_id==Stage.ASSEMBLY]==["partial"]
+    retained = run.latest.structure_candidates.candidates
+    assert retained[0].candidate_id == "str1"
+    alternate = [c for c in retained if c.modification_candidate_id == "mod-alt"]
+    assert len({c.smiles for c in alternate}) == 2
+    assert all(c.generation_source == "program-registered-substituents" for c in alternate)
+    assert all(c.candidate_id in run.latest.validation_report.selected_structure_ids for c in alternate)
     assert all(b.status=="ready" for b in run.latest.structure_candidates.branches)
 
 
@@ -88,7 +93,11 @@ def test_bad_structure_parent_does_not_discard_the_other_valid_structure(tmp_pat
 
 
 def test_later_malformed_structure_replies_restore_checked_checkpoint(tmp_path):
-    remote=branch_transport(delayed_structure=True)
+    def supply_invalid_branch(title, payload, answer):
+        if title == "StructureChoice":
+            answer["candidates"][-1]["smiles"] = "CC"
+
+    remote=branch_transport(amend=supply_invalid_branch)
     count=0
 
     def handler(request):

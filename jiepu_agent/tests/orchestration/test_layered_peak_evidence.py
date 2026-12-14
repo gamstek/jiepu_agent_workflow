@@ -48,8 +48,12 @@ def test_checked_secondary_relation_has_separate_layers_and_conservative_score()
         mechanism="unknown",region="unknown",position="unknown")
     audit=PeakAudit(target_id="mod",**{k:result[k] for k in ("rows","unexplained_strong_peak_ids","strong_threshold_pct")})
     config=load_scoring_config()
+    untraced=_peaks(SimpleNamespace(peak_audit=audit),config)
+    assert untraced["score"]==0 and not untraced["scored_composition_peak_ids"]
+    audit=audit.model_copy(update={"evidence_refs":("call-secondary-audit",)})
     score=_peaks(SimpleNamespace(peak_audit=audit),config)
     assert score["score"]==100*config["assignment_factors"]["weak"]
+    assert score["scored_composition_peak_ids"]==["target"]
     # Historic audit JSON remains readable without the new fields.
     legacy=audit.model_dump(mode="json");legacy["rows"][1].pop("evidence_layers")
     legacy["rows"][1]["status"]="proposed";legacy["rows"][1]["assignment"].pop("explanation_basis")

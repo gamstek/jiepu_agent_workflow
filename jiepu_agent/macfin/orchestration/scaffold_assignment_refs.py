@@ -16,17 +16,32 @@ INSTRUCTIONS = (
 )
 
 
-def reply_schema(schema, by_formula):
+LAYOUT_INSTRUCTIONS = (
+    "\n输出单行紧凑JSON。candidates是待检验的竞争假设。先按原始观测比较全部合格组合，"
+    "若多个亚型与观测相容且无法区分，分别列为并列假设（最多3个），在unresolved写明无法区分的原因。"
+    "缺少特异性不能成为只保留一个亚型的理由。无观测依据不凑数。"
+    "逐一核对强峰。flags中direct_by_formula仅列同式同前体唯一的直接差量，不能用于区分母核。"
+    "对选用的这些差量，peak_assignments先写合并项，按证据及置信度分组，禁止逐峰抄写ID。"
+    '示例格式为{"direct_peaks":["峰ID","峰ID"],"channel":"前体差量","evidence_refs":["证据ID"],"confidence_level":"medium"}。'
+    "程序逐峰还原全部ID。片间、多解、路径、规则归属另写完整PeakAssignment。"
+    "各备选保留各自的实测依据、反证与不确定性，省略空字段及重复分析。"
+)
+
+
+def reply_schema(schema, by_formula=None):
+    """In cache layout the per-formula allowlist travels in the verified user packet."""
     result = deepcopy(schema)
     definitions = result["$defs"]
     properties = definitions["PeakAssignment"]["properties"]
     options = []
-    for formula, peaks in by_formula.items():
-        name = "DirectPeaks_" + formula
+    for formula, peaks in (by_formula if by_formula is not None else {None: None}).items():
+        name = "DirectPeaks_" + formula if formula else "DirectPeaks"
+        selector = dict(enum=peaks) if formula else dict(pattern="^p[0-9]+$")
         definitions[name] = dict(
-            type="object", description=f"仅供 formula_candidate_id={formula} 的直接前体差量",
+            type="object", description=(f"仅供 formula_candidate_id={formula} 的直接前体差量" if formula
+                                        else "仅限direct_by_formula中当前分子式下已核对的直接差量"),
             additionalProperties=False, required=["direct_peaks", "channel", "evidence_refs", "confidence_level"],
-            properties={"direct_peaks": dict(type="array", items=dict(type="string", enum=peaks),
+            properties={"direct_peaks": dict(type="array", items=dict(type="string", **selector),
                                              minItems=1, uniqueItems=True),
                         "channel": properties["channel"], "evidence_refs": properties["evidence_refs"],
                         "confidence_level": properties["confidence_level"]},
@@ -34,6 +49,11 @@ def reply_schema(schema, by_formula):
         options.append({"$ref": "#/$defs/" + name})
     assignments = definitions["ScaffoldProposal"]["properties"]["peak_assignments"]
     assignments["items"] = {"anyOf": [*options, assignments["items"]]}
+    if by_formula is None:
+        assignments["description"] = (
+            "同一候选的每条直接组成关系只写一次。direct_peaks已是完整归属，"
+            "不得再逐峰复写同一关系或展开连续丢失串。独立的规则、片间关系、多解和路径证据须保留。"
+        )
     return result
 
 
@@ -77,7 +97,10 @@ def visible_relations(packet):
         fields = dict(peak_id=peak, loss_candidate_id=loss, fragment_candidate_id=row["to_fragment_id"],
                       loss_observation_id=row["observation_id"], explanation_basis="composition_relation",
                       region="unknown")
-        if (re.fullmatch(r"f[0-9]+", fid) and re.fullmatch(r"p[0-9]+", peak)
+        # S1 names the primary branch fN and subsequent branches hK-fN.
+        # Keep the prefix in the lookup key and require its actual precursor.
+        formula_id = re.fullmatch(r"(?:(h[0-9]+)-)?f[0-9]+", fid)
+        if (formula_id and (formula_id[1] or "h1") == hypothesis and re.fullmatch(r"p[0-9]+", peak)
                 and counts[fid, peak] == 1 and fields == row.get("assignment_fields")):
             index[fid, peak] = fields
     return index

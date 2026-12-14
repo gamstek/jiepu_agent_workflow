@@ -3,7 +3,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from macfin.orchestration.candidate_ranking import rank_structures,score_text
+from macfin.orchestration.candidate_ranking import check_position_conclusions,rank_structures,score_text
 from macfin.orchestration.candidate_display import CandidateLabels
 from macfin.orchestration.schemas import CandidateAssessment,ReportSynthesis
 from macfin.orchestration.reporting import validate_synthesis
@@ -32,29 +32,39 @@ def test_equal_scores_preserve_order_without_inventing_a_winner():
     assert rows[0]["score"]==rows[1]["score"]
 
 
-def test_report_puts_highest_scored_structure_first_but_keeps_both_candidates(tmp_path):
+def test_report_keeps_unverified_positional_isomers_tied_despite_different_self_ratings(tmp_path):
     other="Oc1ccc(cc1)C1=COc2ccc(O)cc2C1=O"
     def change(title,payload,answer):
         if title=="StructureChoice":
             answer["candidates"]=[dict(candidate_id="str-low",modification_candidate_id="mod1",smiles=SMILES),
                 dict(candidate_id="str-high",modification_candidate_id="mod1",smiles=other)]
         if title=="ReportSynthesis":
-            answer["headline"]="Synthetic first choice str-high; two candidates retained with positional uncertainty"
+            assert payload["structure_comparison"]["top_candidate_ids"] == ["str-low", "str-high"]
+            answer["headline"]="Synthetic positional alternatives str-low and str-high"
             for a in answer["candidate_assessments"]:
                 a["model_self_rating_pct"]=80 if a["target_id"]=="str-high" else 55
     run=service(tmp_path,rewrite(ModelTransport(),change));report=run.run(spectrum(),run_id="ranked-report")
     assert run.latest.validation_report.selected_structure_ids==("str-low","str-high")
     labels=CandidateLabels(run.latest)
     high_label=labels.label("structure","str-high");low_label=labels.label("structure","str-low")
-    assert "**首选候选："+high_label+"，六维证据分 " in report
-    assert "模型自评：80%" in report and "六维评分明细" in report
-    assert report.index("首选候选："+high_label)<report.index("其他保留候选")
-    assert report.index("|"+high_label+" / 结构|")<report.index("|"+low_label+" / 结构|")
-    assert "Synthetic first choice "+high_label in report
-    assert "首选候选：str-high" not in report
+    assert "2 个结构并列最高分" in report and "六维评分明细" in report
+    assert "模型自评：55%" in report
+    assert report.index("|"+low_label+" / 结构|")<report.index("|"+high_label+" / 结构|")
+    assert "Synthetic positional alternatives "+low_label+" and "+high_label in report
     batch=json.loads(report.split("<batch_result>")[1].split("</batch_result>")[0])
-    highest=next(c for c in run.latest.structure_candidates.candidates if c.candidate_id=="str-high")
-    assert batch["smiles"].startswith(highest.smiles)
+    first=next(c for c in run.latest.structure_candidates.candidates if c.candidate_id=="str-low")
+    assert batch["smiles"].startswith(first.smiles)
+
+
+def test_position_report_distinguishes_described_graph_from_confirmed_positions():
+    synthesis=ReportSynthesis(headline="候选的取代位点已确证",headline_evidence_refs=["e"],
+        sections=[dict(topic=t) for t in ["分子式","母核","取代基与位置","碎片与路径","结构与风险"]])
+    with pytest.raises(ValueError, match="独立位点验证"):
+        check_position_conclusions(synthesis)
+    check_position_conclusions(synthesis.model_copy(update={"headline":"候选图展示连接位置，尚未确认取代位点"}))
+    with pytest.raises(ValueError, match="并列最高"):
+        check_position_conclusions(synthesis.model_copy(update={"headline":"结构a是唯一首选候选"}),
+                                   top_candidate_ids=("a", "b"))
 
 
 def test_different_scores_cannot_be_described_as_all_candidates_tied():

@@ -107,6 +107,10 @@ STAGE_INSTRUCTIONS = {
         "同时给core_formula和core_smiles；程序核对定义合法性与元素范围，覆盖不足可交S4，但不能称母核已验证。"
         "已有catalog亚型不得改名或自定义SMILES替换已登记拓扑；缺定义时保留假设与缺证据。",
     Stage.MODIFICATION: COMMON+FORMULA_REVIEW+
+        "逐项处理modification_task_scope.target_scaffold_ids中的全部母核。"
+        "先为每个有依据的母核在同一回复中各给一个修饰方案，再考虑同母核的其他备选。"
+        "不同母核即便共享同一comp-编号，也须分别绑定并使用不同的候选ID。"
+        "依据不足的分支在unresolved逐个写明母核ID和缺口，不为凑数编造方案。"
         "从母核composition_options中选择有依据的母核+修饰方案。core_formula为基础骨架，"
         "禁止把完整目标式当未识别母核绕过拆分检查。修饰名和净变化见modification_catalog；"
         "已登记修饰只填写名称、count与位置假设，element_deltas省略，程序按目录加载每单位净变化再乘count；count≥1，不存在的修饰省略。"
@@ -158,7 +162,8 @@ STAGE_INSTRUCTIONS = {
         "不要复制全部程序检查或96行峰表，解释关键证据及冲突，完整审计另有文件。"
         "保留原版置信度分析：逐候选写支持、反对/缺失证据、强中弱等级；若填写model_self_rating_pct，它仅是未校准的模型自评，"
         "不是工具评分或经验正确率。confidence_source必须model_self_assessment，calibrated必须false。无依据可不填百分数。"
-        "candidate_score_inputs提供临时六维规则的程序指标；model_self维度将由本次自评填入后由程序加权排序。"
+        "candidate_score_inputs提供六维证据指标。多结构比较时自评单列，不参与排序，"
+        "依据structure_comparison保留并列，缺少独立定位证据的位点只作假设。"
         "headline说明类别判断与风险，不自行宣称已算出的最高综合分；程序会先突出综合分最高的首选及理由。"
         "保留多个候选不等于并列，实际综合评分不同不能声称所有候选并列；缺评分或预测谱不编造分数。"
         "数值和SMILES只能引用输入，不能重新计算；theoretical isotope不能称为实测吻合，not_computed不能称为噪声。",
@@ -359,3 +364,20 @@ _PRECURSOR_BRANCH_S3 = (
     "以neutral_mass分支给出结果时说明质量解释及换算后条件m/z；计算质量吻合、峰支持或谱库线索不等于原始字段已确证。")
 for _stage in STAGE_INSTRUCTIONS:
     STAGE_INSTRUCTIONS[_stage] += _PRECURSOR_BRANCH_S3 if _stage==Stage.SCAFFOLD else _PRECURSOR_BRANCH
+
+STAGE_INSTRUCTIONS[Stage.MODIFICATION] += (
+    "\n若有count_basis，whole_by_option为整分子预计计数。modifications只填母核外增量，"
+    "优先用composition_option_id引用对应方案。逐母核核对inspect_loss_ids及可见差量。"
+    "preferred_option_id仅指比较顺序。考虑等元素拆分及其反证，保留有独立依据的竞争方案，"
+    "位点未定记入歧义。按分支写短句，省略空字段。")
+STAGE_INSTRUCTIONS[Stage.ASSEMBLY] += (
+    "\n先核对assembly_task_scope.target_ids和各自的组装计划，逐分支交付一个可检验结构后再补充有依据的位点备选。"
+    "先覆盖未完成分支，勿重复已通过结构。分析只写本分支的依据、反证和未决位点。"
+    "若分支无法组装，按实际缺口注明原因，不虚构位置。")
+STAGE_INSTRUCTIONS[Stage.REPORT] += (
+    "\n输出单行紧凑JSON。程序另列候选、逐峰明细和数值检查。headline聚焦结论和限制，"
+    "五个topic各用一至两条有引用的短句说明主要依据、关键冲突或缺口。"
+    "candidate_assessments逐一覆盖report_targets即可，每项写最关键的支持、限制及剩余歧义，不重复共有背景。"
+    "结构取代基总数以structure_features.counts为准，区分母核自带基团和附加修饰。"
+    "逐一核对各保留结构的未解释强峰，不用某一分支的覆盖率概括其他分支。"
+    "program_fact_assertions只复制正文实际作判断的事实，保留对应fact_id与原值。")

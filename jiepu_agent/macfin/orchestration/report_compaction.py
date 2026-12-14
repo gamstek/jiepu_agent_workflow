@@ -111,8 +111,9 @@ def _losses(view, state, protected, fragments, observations, retry_level):
                 if candidate.analysis:
                     for text in _strings(candidate.analysis.model_dump(mode="json")):
                         referenced.update(re.findall(r"floss-[0-9a-f]{12}", text))
-            referenced.update(row.assignment.loss_candidate_id for audit in audits for row in audit.rows
-                              if row.assignment and row.assignment.loss_candidate_id)
+            referenced.update(a.loss_candidate_id for audit in audits for row in audit.rows
+                              for a in (row.assignment, row.program_composition_assignment)
+                              if a and a.loss_candidate_id)
     groups = defaultdict(list)
     for row in pool:
         fragment = fragment_map.get(row["to_fragment_id"])
@@ -162,6 +163,7 @@ def _repeated_data(view, retry_level):
     # Keep exactly the numerical inputs finalize_score reads. Final scores and
     # full feature/audit records are independently generated from original State.
     view["candidate_score_inputs"] = [dict(candidate_id=r["candidate_id"], weights=r["weights"],
+        model_self_counts=r.get("model_self_counts", True),
         dimensions={key: _pick(value, ("score", "status", "reason", "evidence_refs"))
                     for key, value in r["dimensions"].items()}) for r in view.get("candidate_score_inputs", ())]
     structures = []; definitions = []

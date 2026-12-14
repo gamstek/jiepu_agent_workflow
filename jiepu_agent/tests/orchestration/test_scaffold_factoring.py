@@ -10,6 +10,7 @@ import pytest
 from macfin.orchestration import model_client
 from macfin.orchestration.legacy_scaffold_table import (
     factor_scaffold_tables, pack_scaffold_short_context, recorded_request_payload, unpack_scaffold_short_context,
+    pack_scaffold_review_context, unpack_legacy_context,
 )
 from macfin.orchestration.model_client import JsonModelClient, ModelInputBudgetExceeded, ModelSettings
 from macfin.orchestration.real_nodes import ScaffoldChoice
@@ -21,6 +22,30 @@ from macfin.orchestration.schemas import Stage
 
 def dump(value):
     return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
+
+
+@pytest.mark.parametrize("branches", [("h1",), ("h1", "h2", "h1")])
+def test_full_review_shares_only_contiguous_precursor_rows(branches):
+    observations, relations = [], []
+    for block, hypothesis in enumerate(branches):
+        for n in range(35):
+            idx = len(observations)
+            fields = dict(observation_id=f"loss{idx}", precursor_hypothesis_id=hypothesis,
+                          evidence_refs=[f"call-{block:04d}"])
+            observations.append(dict(**fields, to_peak_id=f"p{n:04d}", match_status="no_match"))
+            relations.append(dict(**fields, candidate_id=f"floss-{idx:012x}", formula_candidate_id=f"f{block}",
+                                  to_fragment_id=f"ff{idx}", error_mda=str(n / 10), library_match_status="no_match"))
+    payload = dict(scaffold_required_records=dict(observations=observations, strict_relations=relations))
+    packet = pack_scaffold_review_context(deepcopy(payload))
+    before = dump(packet)
+    features = factor_scaffold_tables(packet, review=True)
+    assert unpack_legacy_context(json.loads(dump(packet))) == payload
+    if len(branches) == 1:
+        assert "row_blocks" not in features and before == dump(packet)
+    else:
+        assert "row_blocks" in features and len(dump(packet)) < len(before)
+        for table in packet["$scaffold_review"]["context"]["scaffold_required_records"].values():
+            assert len(table["$table"]["blocks"]) == len(branches)
 
 
 def edge_rows():

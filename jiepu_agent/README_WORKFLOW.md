@@ -1,5 +1,7 @@
 # 解谱主线 · LangGraph 版（v0.38）
 
+2026-12-15　[总技术方案](../分析报告/解谱工作流总技术方案20261215.md) · [新十谱盲测与单张修复](../分析报告/归档去重十谱对照20261215.md) · [旧入口与 Skill 迁移清单](../分析报告/Legacy代码与Skill迁移更新报告20261215.md)
+
 从 MS/MS 谱图推断分子式、母核、取代基及候选结构。采用 **固定阶段编排＋程序工具核算＋阶段内模型分析**，复用原版解谱提示词、Skill 与工具接口。
 
 ```text
@@ -114,9 +116,29 @@ S3 在选定 Skill 与知识图谱资料后尝试复用同一来源的原文片�
 
 另一种实验格式由 `WORKFLOW_S3_ASSIGNMENT_REFS=true` 开启，默认关闭。它按分子式合并具有唯一直接前体关系的峰。两种简写同时开启时，优先采用预算内的 `COMPACT_RESPONSE`，同一回复只使用一种格式。分组简写验证失败后，重试停用分组格式。两种开关都参与恢复指纹。
 
+分组峰号从最终发送的证据包核对。主前体沿用 `fN`，其他前体须保留 `hK-fN` 前缀且与真实前体一致。路径或规则压缩附加解码说明后仍可使用分组。若同时开启 `WORKFLOW_S3_CACHE_LAYOUT=true` 并通过预算及回解检查，系统消息使用通用 DirectPeaks 格式，分子式对应的可选峰号表放入用户包的 `flags`。同一直接关系只需写一次，独立的规则和路径证据仍需完整提交。实际展开时再次核验本次可见关系。未采用重排时仍使用逐分子式枚举。两项开关保持默认关闭，参见[十谱与五谱在线复测](../分析报告/十谱与五谱在线复测20261214.md)。
+
+## S4 修饰分析与下游报告
+
+S4 先排除已完成和被否决的分支，再为本轮目标选取路径与组成关系。模型按 `modification_task_scope.target_scaffold_ids` 逐一核对有依据的方案。多个母核可共用同一组分方案编号，修饰候选仍分别绑定母核。重试只处理剩余分支。
+
+- `WORKFLOW_S4_PROGRAM_COMPOSITION=true` 默认开启。有 S3 严格组成账本时，各目标母核的 `program_composition.by_peak` 指向本次可见的原始差量。关系未送达或绑定不一致的峰进入 `pending_peak_ids`。多解峰的 `alternatives` 分列严格关系总数和可见编号。关掉此项可停止 S4 继承，原始 S3 审计仍保留。
+- 使用 `ModelSettings.from_config` 且配置了与模型匹配的 `WORKFLOW_S3_TOKENIZER_FILE` 时，默认尝试 S4 表格传输和 S5、S6 表格传输。分别设 `WORKFLOW_S4_TABLE=false`、`WORKFLOW_DELIVERY_TABLE=false` 可关闭。没有分词器、回解不一致或含解码说明及 Schema 的整包估算 token 未下降时沿用原包。
+- S4、S5 按任务内母核的分子式并集发送碎片明细，保留原始峰、分支汇总、反例和跨分支引用。任务外未引用的明细数量见 `fragment_detail_scope`，完整记录仍在事实卡。表格回解校验针对选取后的视图。S5、S6 完全相同的长字段可引用同列表内较早的记录，父候选、组装任务与报告目标仍分列。查看 `model_calls.json` 下的 `modification_context_encoding` 或 `delivery_context_encoding`，使用 `macfin.orchestration.legacy_scaffold_table.recorded_request_payload(record)` 读取本次实际发送的逻辑数据。
+
+S4 在已登记母核上核算自带与新增的游离羟基、甲氧基、碳连甲基。复杂修饰留待组装后计数。对等元素拆分，先复核当前前体、实测峰和连续差量，再分别查 S3 的条件规则和参考表。参考命中仅提示比较顺序。可复用同母核已审计的组成归属试算另一登记方案，仍须通过常规检查。可查 `count_basis`、`modification_count_review` 了解计数和方案来源。
+
+S5 先给各修饰分支保留名额。漏交时尝试有限的芳香取代组装，模型提出了无效结构时仍保留定向修复机会。程序在最多 24 种位点排列中按分子图差异选取备选，最终最多保留 8 条。若同一前体、离子和母核上的条件规则给出 A 环基团数，优先试组装一种相容排列。仅用于取样的规则记录在 `assembly_ring_trials`。程序候选与模型候选都须核对分子式、母核和适用的结构约束，未验证的位点保持假设。
+
+S6 对同前体、同分子式共享已经审计的严格组成差量，分开核算有条款与实测依据的诊断通道。多结构比较时模型自评另列，保留缺失维度和权重，不把自评差异当成位点证据。
+
+评分 0.4 在 `config/workflow_scoring.json` 开启 `graph_contrast`。同一分子式分支内出现最高分并列时，程序核对实测产物与候选图有限断键后两侧的元素组成。优先使用有区分度的共同审计强峰，次级证据须有不同分割一致支持同一子集。缺少条件则保持原分。审计见 `candidate_scores.json` 的 `dimensions.peak_explainability.graph_contrast`。该线索只作排序，位点仍待核验。效果见[同一候选池的开关对照](../分析报告/归档去重十谱对照20261215.md)。
+
+程序补录在 S4 峰审计中单列，S5 收到关联峰号和使用限制，S6 收到独立的 `program_composition_assignment` 及相关差量、观测和碎片。补录不计入模型归属覆盖率，不单独解锁结构组装或增加评分。同分子式和前体下的共有组成不能区分亚型。报告列出各方案的强峰归属和补录数量。多个结构并列最高分时，按生成顺序登记一条 Top-1，详见 `prediction_record.json` 的 `tied_top_candidate_ids`。
+
 ## 结果与评测
 
-每次运行保存事实卡、工具/模型日志、SQLite 检查点及报告；唯一 Top-1 另存 `prediction_record.json`，汇总至结果根目录的 `predictions.csv`。
+每次运行保存事实卡、工具及模型日志、SQLite 检查点和报告。首条记录与并列信息另存 `prediction_record.json`，汇总至结果根目录的 `predictions.csv`。
 
 本地工作流与 Web 服务在运行期间向 `events.jsonl`、`tool_events.jsonl` 和 `model_events.jsonl` 追加记录。后两份日志按调用在数组中的位置记录变更，`index` 从 0 开始，`set` 替换指定的顶层字段，`remove` 列出删除的字段。同一条调用可有多次更新，统计调用次数应读取导出的数组。阶段切换、重试、回溯及执行退出时发布完整的 `workflow.json`，单步在退出时发布。工具和模型各自有变更时才替换对应的 `tool_calls.json` 或 `model_calls.json`。运行中的 JSON 文件可能落后于实时进度。
 

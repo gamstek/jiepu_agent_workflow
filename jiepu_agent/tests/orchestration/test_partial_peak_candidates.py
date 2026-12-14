@@ -105,3 +105,27 @@ def test_false_full_explanation_is_rejected_and_fallback_keeps_risks(tmp_path):
     assert run.latest.validation_report.synthesis_status=="unavailable"
     assert "候选结构的峰证据范围" in report
     assert "全部强峰已解释，峰解释覆盖率100%" not in report
+
+
+def test_local_coverage_requires_all_selected_structures_in_the_named_branch():
+    from macfin.orchestration.reporting import _claims_full_coverage, _complete_subtypes
+
+    full = dict(strong_peak_count=4, explained_strong_peak_count=4, count_coverage_pct=100,
+                intensity_coverage_pct=100, unexplained_strong_peak_ids=[])
+    partial = dict(full, explained_strong_peak_count=3, count_coverage_pct=75, unexplained_strong_peak_ids=["p1"])
+    payload = dict(
+        scaffolds=[dict(candidate_id="s1", subtype="flavonol"), dict(candidate_id="s2", subtype="flavone")],
+        modifications=[dict(candidate_id=mid, scaffold_candidate_id=sid,
+                            assembly_admission=dict(peak_explanation_coverage=cov))
+                       for mid, sid, cov in (("m1", "s1", full), ("m2", "s2", partial), ("m3", "s1", partial))],
+        structures=[dict(candidate_id="c"+n, modification_candidate_id="m"+n) for n in "123"])
+    complete = _complete_subtypes(payload, {"c1", "c2"})
+    assert complete == {"flavonol"}
+    text = "flavonol分支4个强峰均有严格组成关系，强峰计数与强度覆盖率均为100%；flavone分支仍有未解释强峰。"
+    assert not _claims_full_coverage(text, complete)
+    assert _claims_full_coverage(text, _complete_subtypes(payload, {"c1", "c2", "c3"}))
+    assert _claims_full_coverage("flavone分支的强峰覆盖率100%", complete)
+    assert _claims_full_coverage("flavonol分支有结果，其他结构强峰覆盖率100%", complete)
+    assert _claims_full_coverage("flavonol分支有结果，flavone强峰覆盖率100%", complete)
+    assert _claims_full_coverage("flavonol分支有4个强峰。强峰覆盖率100%", complete)
+    assert _claims_full_coverage("所有强峰均已解释", complete)

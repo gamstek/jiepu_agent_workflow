@@ -158,6 +158,34 @@ def test_incomplete_relation_keeps_original_contract():
     assert eligible_peaks(packet) == {}
 
 
+@pytest.mark.parametrize("layout", [False, True])
+def test_secondary_precursor_keeps_its_formula_namespace(layout):
+    evidence = plan()
+    packet = evidence["packet"]
+    # Keep f1 visible but bind the direct rows exclusively to the second precursor.
+    packet["formula_candidates"].append(dict(candidate_id="h2-f1", precursor_hypothesis_id="h2"))
+    for i in (0, 30):
+        row = packet["strict_relations"][i]
+        row.update(formula_candidate_id="h2-f1", precursor_hypothesis_id="h2")
+        packet["observations"][i]["precursor_hypothesis_id"] = "h2"
+        target = next(f for f in packet["fragments"] if f["candidate_id"] == row["to_fragment_id"])
+        target["formula_candidate_id"] = "h2-f1"
+    assert eligible_peaks(packet) == {"h2-f1": ["p0061", "p0062"]}
+    correct = candidate(selected())
+    correct["candidates"][0]["formula_candidate_id"] = "h2-f1"
+    client = client_for([json.dumps(correct), json.dumps(candidate(selected()))],
+                        replace(ENABLED, s3_cache_layout=layout))
+    try:
+        client.request(Stage.SCAFFOLD, "S3", {"rules": []}, ScaffoldChoice, scaffold_plan=evidence)
+        assert client.last_record["scaffold_assignment_expanded"] == 2
+        with pytest.raises(RetryableNodeError, match="组成简写"):
+            client.request(Stage.SCAFFOLD, "S3", {"rules": []}, ScaffoldChoice, scaffold_plan=evidence)
+    finally:
+        client.close()
+    mismatched = json.loads(json.dumps(packet).replace("h2-f1", "h3-f1"))
+    assert eligible_peaks(mismatched) == {}
+
+
 def test_format_only_repair_resolves_against_original_evidence():
     good = json.dumps(candidate(selected()))
     bad = good.replace('", "formula_candidate_id"', '",, "formula_candidate_id"', 1)
@@ -206,10 +234,31 @@ def test_layout_preserves_matrix_kg_and_only_one_reply_contract(compact, with_ru
         assert MATRIX_INSTRUCTIONS in json.loads(user)["flags"]
         definitions = json.loads(system.split("JSON Schema:\n")[1])["$defs"]
         assert ("CompositionAssignmentReference" in definitions) is compact
-        assert ("DirectPeaks_f1" in definitions) is not compact
+        assert ("DirectPeaks" in definitions) is not compact
+        assert "DirectPeaks_f1" not in definitions
         if not compact:
+            assert 'direct_by_formula={"f1":["p0061","p0062"]}' in json.loads(user)["flags"]
+            assert "p0061" not in system
             assert record["scaffold_assignment_expanded"] == 2
         assert record["input_budget"]["estimated_input_tokens"] == len(system.encode()) + len(user.encode()) + 64
     finally:
         trial.close()
         control.close()
+
+
+def test_layout_keeps_static_schema_and_rejects_a_peak_from_the_other_packet():
+    settings = replace(ENABLED, s3_cache_layout=True)
+    client = client_for([json.dumps(candidate(selected()))] * 2, settings)
+    try:
+        request(client)
+        first = client.last_record
+        narrower = plan()
+        narrower["packet"]["strict_relations"][30]["source_kind"] = "fragment"
+        with pytest.raises(RetryableNodeError, match="组成简写"):
+            client.request(Stage.SCAFFOLD, "S3", {"rules": []}, ScaffoldChoice, scaffold_plan=narrower)
+        second = client.last_record
+        assert first["request"]["messages"][0] == second["request"]["messages"][0]
+        assert 'direct_by_formula={"f1":["p0061"]}' in json.loads(second["request"]["messages"][1]["content"])["flags"]
+        assert second["scaffold_assignment_failed"]
+    finally:
+        client.close()

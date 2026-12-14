@@ -45,9 +45,14 @@ def test_s5_service_accepts_site_selection_without_model_written_smiles(tmp_path
             dict(atom_index=s["atom_index"], modification_name="hydroxy") for s in plan["sites"][:2]])
     run = service(tmp_path, rewrite(ModelTransport(), change))
     run.run(spectrum(), run_id="site-edits")
-    assert run.latest.validation_report.selected_structure_ids == ("str1",)
+    selected = run.latest.validation_report.selected_structure_ids
+    assert len(selected) == 2 and selected[0] == "str1"
     candidate = run.latest.structure_candidates.candidates[0]
     assert candidate.generation_source == "model-site-selection+RDKit-assembly"
+    alternative = run.latest.structure_candidates.candidates[1]
+    assert alternative.smiles != candidate.smiles and alternative.computed_formula == candidate.computed_formula
+    assert alternative.generation_source == "program-registered-substituents"
+    assert len(alternative.evidence_refs) >= 3
     assert any(c["tool"] == "assemble_structure" for c in run.runner.records)
     assert next(s.attempts for s in run.latest.stages if s.stage_id == Stage.ASSEMBLY) == 1
 
@@ -138,7 +143,8 @@ def test_formula_review_runs_s2_again_preserves_mass_failure_and_rebuilds_downst
     state = run.latest
     assert state.formula_review_count == 1 and state.backtrack_count == 0
     assert state.spectrum == source and state.facts_result.fact_card.spectrum == source
-    assert state.validation_report.selected_structure_ids == ("str",)
+    assert len(state.validation_report.selected_structure_ids) == 2
+    assert state.validation_report.selected_structure_ids[0] == "str"
     review = calls.index("FormulaReviewChoice")
     assert calls[0] == "FormulaChoice"
     assert all(call == "ScaffoldChoice" for call in calls[1:review]) and review > 1

@@ -347,7 +347,18 @@ class WorkflowState(Contract):
             proposed = replacement.fact_card if isinstance(replacement, FactsResult) else None
             if proposed != existing:
                 raise ValueError("published fact card cannot be replaced in this run")
-        return type(self).model_validate({**self.model_dump(), **updates})
+        # S1 contains the immutable fact card twice (published result and attempt
+        # history). Rebuilding its entire loss graph on every event is expensive.
+        # Reuse only frozen S1 values; later stages can contain mutable audit maps.
+        data = self.model_dump(exclude={"facts_result", "attempt_history", *updates})
+        data["facts_result"] = self.facts_result
+        if "attempt_history" not in updates:
+            data["attempt_history"] = tuple(
+                attempt if isinstance(attempt.result, FactsResult) else attempt.model_dump()
+                for attempt in self.attempt_history
+            )
+        # Recheck the whole snapshot, including cross-stage references and budgets.
+        return type(self).model_validate({**data, **updates})
 
     def attach_formula_supplement(self, facts, **updates) -> Self:
         """Explicit append-only revision; ordinary updates still cannot edit S1."""

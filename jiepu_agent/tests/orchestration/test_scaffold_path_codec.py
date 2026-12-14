@@ -81,9 +81,13 @@ def tokenizer_file(tmp_path):
     return str(path)
 
 
-def send(tokenizer_file, *, review=False, compress=True, kg=False, layout=False):
+def send(tokenizer_file, *, review=False, compress=True, kg=False, layout=False, refs=False):
     data = short_packet()
     rows = data["strict_relations"]
+    if refs:
+        data["formula_candidates"][0]["precursor_hypothesis_id"] = "h1"
+        rows[0].update(source_kind="precursor", from_fragment_id=None)
+        data["observations"][0]["from_peak_id"] = None
     for observation, row in zip(data["observations"], rows):
         at = observation["to_peak_id"]
         data.setdefault("paths", []).append(dict(
@@ -127,7 +131,8 @@ def send(tokenizer_file, *, review=False, compress=True, kg=False, layout=False)
         sent.append(json.loads(request.content))
         return httpx.Response(200, json={"choices": [{"message": {"content": '{"candidates":[]}'}}]})
 
-    settings = replace(SETTINGS, s3_tokenizer_file=tokenizer_file, s3_cache_layout=layout)
+    settings = replace(SETTINGS, s3_tokenizer_file=tokenizer_file, s3_cache_layout=layout,
+                       s3_assignment_refs=refs)
     client = JsonModelClient(settings, transport=httpx.MockTransport(transport))
     if not compress:
         client._path_compressed_input = lambda suffix, original: original
@@ -140,6 +145,15 @@ def send(tokenizer_file, *, review=False, compress=True, kg=False, layout=False)
         return client.records[0]
     finally:
         client.close()
+
+
+@pytest.mark.parametrize("layout", [False, True])
+def test_path_decoder_does_not_disable_grouped_assignments(tokenizer_file, layout):
+    original = send(tokenizer_file, compress=False, refs=True, layout=layout)
+    packed = send(tokenizer_file, refs=True, layout=layout)
+    assert packed["scaffold_context_encoding"]["path_compression"]["status"] == "applied"
+    assert packed["scaffold_assignment_format"] == original["scaffold_assignment_format"]
+    assert recorded_request_payload(packed) == recorded_request_payload(original)
 
 
 @pytest.mark.parametrize("review", [False, True])

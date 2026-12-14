@@ -124,13 +124,37 @@ def modification_equation(core_formula, modifications, target_formula):
 
 
 def structure_identity(smiles):
-    """Ignore serialization/stereo changes; parse failures use exact stripped text."""
+    """Compare molecular graphs within a branch, ignoring unverified stereo and atom maps."""
     from rdkit import Chem
     text=smiles.strip()
     mol=Chem.MolFromSmiles(text)
     if mol is None:return "raw:"+text
     Chem.RemoveStereochemistry(mol)
+    for atom in mol.GetAtoms():
+        atom.SetAtomMapNum(0)
     return "mol:"+Chem.MolToSmiles(mol)
+
+
+def verified_site_edits(mod, plan, tool_refs):
+    """Read exact, independently passed site lists; text hypotheses remain hints for the model."""
+    sites = {site["position"]: site["atom_index"] for site in plan.get("sites", ()) if site["position"]}
+    passed = {check.check_id: check for check in mod.position_checks
+              if check.target_id == mod.candidate_id and check.status == "pass"
+              and set(check.evidence_refs) & tool_refs}
+    edits, refs = [], []
+    for index, modification in enumerate(mod.modifications):
+        check = passed.get(f"{mod.candidate_id}:position-{index}")
+        if check is None:
+            continue
+        labels = [label.strip() for value in modification.position_candidates
+                  for label in re.split("[,，、]", value.replace("′", "'"))]
+        if len(labels) != modification.count or len(set(labels)) != len(labels) or not set(labels) <= sites.keys():
+            continue
+        edits.extend(dict(atom_index=sites[label], modification_name=modification.name) for label in labels)
+        refs.extend(ref for ref in check.evidence_refs if ref in tool_refs)
+    if len({edit["atom_index"] for edit in edits}) != len(edits):
+        return (), ()
+    return tuple(edits), tuple(dict.fromkeys(refs))
 
 
 def failed_structure_history(state, records, allowed_ids=None):
@@ -146,7 +170,7 @@ def failed_structure_history(state, records, allowed_ids=None):
             refs=[ref for ref in c.evidence_refs if ref in outputs]
             if not refs:continue  # A schema/reference error is not a chemical failure.
             output=outputs[refs[0]]
-            identity=("raw:"+c.smiles.strip()) if not output.get("smiles_valid") else "mol:"+c.smiles
+            identity=("raw:"+c.smiles.strip()) if not output.get("smiles_valid") else structure_identity(c.smiles)
             key=(c.modification_candidate_id,identity)
             row=failed.setdefault(key,dict(candidate_id=c.candidate_id,modification_candidate_id=c.modification_candidate_id,
                 smiles=c.smiles,identity=identity,first_attempt=attempt.attempt_number,evidence_refs=[],

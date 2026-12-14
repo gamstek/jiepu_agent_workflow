@@ -2,6 +2,9 @@
 from .routing import usable_modification, usable_structure
 
 
+MAX_STRUCTURE_CANDIDATES = 8
+
+
 def branch_scope(state):
     mods = [m for m in state.modification_assessment.candidates if usable_modification(m)]
     eligible = {m.candidate_id for m in mods}
@@ -10,7 +13,33 @@ def branch_scope(state):
     completed = {c.modification_candidate_id for c in saved}
     return dict(target_ids=[m.candidate_id for m in mods if m.candidate_id not in completed],
                 completed_ids=sorted(completed), retained_candidate_ids=[c.candidate_id for c in saved],
-                remaining_candidate_slots=max(0,8-len(saved)))
+                remaining_candidate_slots=max(0, MAX_STRUCTURE_CANDIDATES - len(saved)))
+
+
+def retain_structures(candidates, scope):
+    """Reserve space for missing branches before retaining extra isomers."""
+    valid = [candidate for candidate in candidates if usable_structure(candidate)]
+    required = set(scope["retained_candidate_ids"])
+    covered = set()
+    for candidate in valid:
+        parent = candidate.modification_candidate_id
+        if parent not in covered:
+            required.add(candidate.candidate_id)
+            covered.add(parent)
+    missing = set(scope["target_ids"]) - covered
+    valid_limit = MAX_STRUCTURE_CANDIDATES - len(missing)
+    keep = {candidate.candidate_id for candidate in valid if candidate.candidate_id in required}
+    for candidate in valid:
+        if len(keep) >= valid_limit:
+            break
+        keep.add(candidate.candidate_id)
+    for candidate in candidates:
+        if len(keep) >= MAX_STRUCTURE_CANDIDATES:
+            break
+        if not usable_structure(candidate):
+            keep.add(candidate.candidate_id)
+    return ([candidate for candidate in candidates if candidate.candidate_id in keep],
+            [candidate for candidate in candidates if candidate.candidate_id not in keep])
 
 
 def scoped_payload(payload, state, scope, plans):
@@ -26,7 +55,7 @@ def scoped_payload(payload, state, scope, plans):
         modification_candidate_id=c.modification_candidate_id,computed_formula=c.computed_formula,
         status="retained_do_not_resubmit") for c in saved if c.candidate_id in scope["retained_candidate_ids"]]
     payload["assembly_task_scope"] = dict(scope,
-        task="只为target_ids生成结构；已完成分支由程序继承，不重交、不改写其SMILES。",
+        task="先为每个target_id各给一条，再为有区分依据的位点提出少量异构候选；已完成分支由程序继承。",
         route_policy="计划available使用site_edits；计划unavailable改用完整SMILES，不同时填写两种路线。工具未支持编辑不等于该化学候选不成立。")
     feedback = payload.get("previous_attempt")
     if feedback:

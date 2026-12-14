@@ -44,7 +44,9 @@ def unsupported_diagnostic_statement(text,refs,rule_sources):
     """Catch one observed citation mismatch, not arbitrary chemical semantics."""
     cited=[rule_sources[r] for r in refs if r in rule_sources]
     if not cited or set(cited)!={SOURCE}:return False
-    for sentence in re.split(r"[。；;\n]",text):
+    # Separately bracketed A/B explanations have their own ion annotations.
+    # Do not split at ordinary commas inside a position list or a peak label.
+    for sentence in re.split(r"[。；;\n]|(?<=[）)])\s*[、，,]\s*(?=[AB]环)",text):
         if not ("137.023" in sentence and "A环" in sentence):continue
         if not re.search(r"(?:双|二|2)[个\s-]*(?:羟基|OH)",sentence,re.I):continue
         if re.search(r"(?:不支持|不能|不可|未确认|不能确认|不证明|不足以|并非)",sentence):continue

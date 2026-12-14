@@ -103,3 +103,100 @@ def preserve_rule_hypothesis_compositions(candidates, audits, composition_eviden
         if tuple(rows) != audit.rows:
             audits[index] = audit.model_copy(update={"rows": tuple(rows)})
     return updates
+
+
+def modification_compositions(assessment, card, payload):
+    """Bind S3 annotations to the remaining S4 parents without changing model coverage."""
+    if not assessment.program_composition_evidence:
+        return {}
+    hypotheses = {f.candidate_id: f.precursor_hypothesis_id for f in card.formula_candidates}
+    ledger = {(g.formula_candidate_id, g.precursor_hypothesis_id, g.peak_id): g.alternatives
+              for g in assessment.program_composition_evidence}
+    audits = {a.target_id: a for a in assessment.peak_audits}
+    visible = {r["candidate_id"]: r for r in
+               (payload.get("fragment_relationships") or {}).get("formula_loss_candidates", ())}
+    inherited = {}
+    for parent in payload["scaffolds"]:
+        sid, fid = parent["candidate_id"], parent["formula_candidate_id"]
+        audit, hid = audits.get(sid), hypotheses.get(fid)
+        if not audit or not hid:
+            continue
+        verified, delivered, pending, ambiguous = {}, {}, [], {}
+        for row in audit.rows:
+            pid = row.peak_id
+            alternatives = ledger.get((fid, hid, pid), ())
+            annotation = row.program_composition_assignment
+            if not annotation and not (row.is_strong and not row.assignment and alternatives):
+                continue
+            # A clipped relationship view cannot make a multi-source peak unique.
+            shown = []
+            for alt in alternatives:
+                relation = visible.get(alt.loss_candidate_id)
+                if (relation and relation["formula_candidate_id"] == fid
+                        and relation["observation_id"] == alt.observation_id
+                        and relation["from_fragment_id"] == alt.from_fragment_id
+                        and relation["to_fragment_id"] == alt.fragment_candidate_id
+                        and relation["assignment_fields"]["peak_id"] == pid):
+                    shown.append(alt.loss_candidate_id)
+                if (annotation and annotation.peak_id == pid
+                        and annotation.explanation_basis == "composition_relation"
+                        and annotation.loss_candidate_id == alt.loss_candidate_id
+                        and annotation.loss_observation_id == alt.observation_id
+                        and annotation.fragment_candidate_id == alt.fragment_candidate_id
+                        and annotation.evidence_refs == alt.evidence_refs):
+                    verified[pid] = annotation
+            if annotation:
+                if pid in verified and annotation.loss_candidate_id in shown:
+                    delivered[pid] = annotation.loss_candidate_id
+                else:
+                    pending.append(pid)
+            if len(alternatives) > 1:
+                ambiguous[pid] = dict(total=len(alternatives), visible_loss_ids=shown)
+        if verified:
+            inherited[sid] = verified
+        if delivered or pending or ambiguous:
+            parent["program_composition"] = dict(precursor_hypothesis_id=hid, by_peak=delivered,
+                pending_peak_ids=pending, alternatives=ambiguous)
+    if any("program_composition" in p for p in payload["scaffolds"]):
+        payload["program_composition_scope"] = (
+            "by_peak按峰号引用同分子式同前体的formula_loss_candidates。程序补录只核验组成，"
+            "与模型归属、未解释强峰分列。alternatives列全部严格关系数及可见编号，pending_peak_ids待核验。"
+            "同分支共享组成不能区分亚型或确定机理和位置。不要为提高覆盖率照抄补录。")
+    return inherited
+
+
+def inherit_compositions(audit, annotations):
+    """Keep the independent S3 result even when S4 proposes another explanation."""
+    if not annotations:
+        return audit
+    rows = tuple(row.model_copy(update={"program_composition_assignment": annotations[row.peak_id]})
+                 if row.peak_id in annotations else row for row in audit.rows)
+    return audit.model_copy(update={"rows": rows})
+
+
+def modification_loss_index(assessment, card, formula_ids):
+    """Recheck strict S4 anchors and methyl steps against the original facts.
+
+    Reuse the S3 verifier with only the relevant input rows. Never infer uniqueness
+    from the bounded request view or promote an absent/stale ledger entry.
+    """
+    index = defaultdict(dict)
+    if not assessment.program_composition_evidence:
+        return index
+    losses = tuple(l for l in card.formula_loss_candidates if l.formula_candidate_id in formula_ids
+                   and (l.from_fragment_id is None or l.loss_formula == "CH3"))
+    observations = {l.observation_id for l in losses}
+    subset = card.model_copy(update=dict(formula_loss_candidates=losses,
+        neutral_losses=tuple(n for n in card.neutral_losses if n.observation_id in observations),
+        fragment_formula_candidates=tuple(f for f in card.fragment_formula_candidates
+                                          if f.formula_candidate_id in formula_ids)))
+    verified = {(g.formula_candidate_id, g.precursor_hypothesis_id, g.peak_id, g.observed_mz):
+                {a.loss_candidate_id: a for a in g.alternatives}
+                for g in program_composition_evidence(subset, formula_ids)}
+    for g in assessment.program_composition_evidence:
+        key = g.formula_candidate_id, g.precursor_hypothesis_id, g.peak_id, g.observed_mz
+        if key in verified:
+            for a in g.alternatives:
+                if a == verified[key].get(a.loss_candidate_id):
+                    index[g.formula_candidate_id][a.loss_candidate_id] = (g.peak_id, a)
+    return index
