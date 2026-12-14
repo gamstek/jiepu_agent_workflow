@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 
 from pydantic import ValidationError
 
+from .audit_log import AuditError
 from .node_types import NodeOutput, RetryableNodeError, WorkflowInterrupted
 from .routing import RESULT_FIELDS, route_after, usable_structure,usable_modification
 from .schemas import (
@@ -56,10 +57,12 @@ class StageExecutor:
         if self.cancelled():
             raise WorkflowInterrupted("用户中止 workflow")
 
-    def event(self, state, kind, reason, **fields):
+    def event(self, state, kind, reason, *, state_updates=None, **fields):
+        updates = state_updates or {}
         event = WorkflowEvent(sequence=len(state.events)+1, timestamp=now(), kind=kind,
-            stage_id=state.current_stage, attempt_id=state.current_attempt_id, reason=reason, **fields)
-        state = state.validated_update(events=state.events+(event,))
+            stage_id=updates.get("current_stage", state.current_stage),
+            attempt_id=updates.get("current_attempt_id", state.current_attempt_id), reason=reason, **fields)
+        state = state.validated_update(**updates, events=state.events+(event,))
         if self.on_state:
             self.on_state(state)
         return state
@@ -72,9 +75,10 @@ class StageExecutor:
         if state.cycle_attempts(stage) >= 1+state.policy.max_retries_per_stage:
             return state, False, False
         attempt_id = f"{state.run_id}:{stage.value}:{number}"
-        state = state.validated_update(run_status="running", current_attempt_id=attempt_id,
-            stages=runtime(state, stage, "running", number))
-        state = self.event(state, "stage_started", f"attempt {number}")
+        state = self.event(state, "stage_started", f"attempt {number}", state_updates={
+            "run_status": "running", "current_attempt_id": attempt_id,
+            "stages": runtime(state, stage, "running", number),
+        })
         # On resume, publish prior attempts only. Adding post-model results from
         # this same interrupted attempt would change its replay request hash.
         state,_=self.publish_trusted_evidence(state,include_current=False)
@@ -90,7 +94,7 @@ class StageExecutor:
             output = node(state)
             node_returned=True
             self.check_cancelled()
-        except WorkflowInterrupted:
+        except (WorkflowInterrupted, AuditError):
             raise
         except RetryableNodeError as exc:
             retryable = True
@@ -154,9 +158,11 @@ class StageExecutor:
             if state.facts_result and state.facts_result.fact_card:
                 known |= {e.evidence_id for e in state.facts_result.fact_card.evidence}
             state = state.validated_update(evidence_registry=state.evidence_registry+tuple(e for e in added if e.evidence_id not in known))
-        state = state.validated_update(attempt_history=state.attempt_history+(record,),
-            stages=runtime(state,stage,outcome if success else "failed"))
-        return self.event(state,"stage_finished",outcome),success,retryable
+        state = self.event(state, "stage_finished", outcome, state_updates={
+            "attempt_history": state.attempt_history + (record,),
+            "stages": runtime(state, stage, outcome if success else "failed"),
+        })
+        return state, success, retryable
 
     def fallback(self,state,reason):
         findings=[]
@@ -216,8 +222,10 @@ class StageExecutor:
             if state.current_stage==Stage.REPORT:
                 state=self.fallback(state,state.termination_reason or reason)
                 return self.finish(state),"__end__"
-            state=state.validated_update(termination_reason=reason,current_stage=Stage.REPORT,current_attempt_id=None)
-            return self.event(state,"route",reason),Stage.REPORT.value
+            state = self.event(state, "route", reason, state_updates={
+                "termination_reason": reason, "current_stage": Stage.REPORT, "current_attempt_id": None,
+            })
+            return state, Stage.REPORT.value
         decision=route_after(state)
         if decision.next_stage is None:
             return self.finish(state),"__end__"
@@ -244,4 +252,5 @@ class StageExecutor:
         return state,decision.next_stage.value
 
     def finish(self,state):
-        return self.event(state.validated_update(run_status="finished",current_attempt_id=None),"finished","workflow finished")
+        return self.event(state, "finished", "workflow finished",
+                          state_updates={"run_status": "finished", "current_attempt_id": None})

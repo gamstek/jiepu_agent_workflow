@@ -175,6 +175,7 @@ for _stage in STAGE_INSTRUCTIONS:
         STAGE_INSTRUCTIONS[_stage] += "\n把候选支持/反对证据、置信度自评及歧义写入analysis字段；每条判断引用真实证据ID。analysis.target_id须等于候选ID，target_kind对应本阶段formula/scaffold/modification/structure。S2的analysis是列表，其他阶段每个候选单独填写。自评百分数可以省略，不得称为校准正确率。"
 STAGE_INSTRUCTIONS[Stage.SCAFFOLD] += "peak_assignments的confidence_level使用strong/medium/weak，表示模型对归属的自评；不是机理验证。"
 STAGE_INSTRUCTIONS[Stage.SCAFFOLD] += (
+    "母核候选可省略analysis。若填写，analysis.target_kind固定为scaffold，analysis.target_id与同一候选的candidate_id完全一致。"
     "candidate_evidence_comparison按公式汇总模板与前体丢失组成，比较联合解释能力；母核判断须同时核对剥离修饰后的组成、强峰、递进路径与分支/汇聚，不因单个诊断峰定案。"
     "diagnostic_reference_hit_count为参考条目数，unique_reported_diagnostic_mz_count为工具报告m/z去重数；同峰命中多个参考不算独立实验证据。"
     "direct_unit_loss_matches只表示单元组成与直接丢失吻合，须与来源侧/路径联合比较；未命中不硬否决母核。"

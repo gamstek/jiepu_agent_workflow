@@ -35,7 +35,60 @@ jiepu_agent/
 python -m pip install -r requirements-workflow.txt
 ```
 
-环境变量填写：在`config/default.py`添加 `DEEPSEEK_API_KEY`，按需设置 `DEEPSEEK_BASE_URL`、`DEEPSEEK_MODEL`。
+在 `jiepu_agent/.env` 设置 `DEEPSEEK_BASE_URL`、`DEEPSEEK_MODEL`、`DEEPSEEK_API_KEY`。三个值使用同一服务商的配置。`DEEPSEEK_*` 是通用接入变量，指向 Ollama 时可以运行本地模型。已经设置的进程环境变量优先，其次是 `.env`，最后是 `config/default.py`。
+
+S3 默认使用 `WORKFLOW_S3_CONTEXT_MODE=evidence_first`。`WORKFLOW_S3_MAX_INPUT_TOKENS` 与 `WORKFLOW_S3_TOTAL_INPUT_TOKENS` 的默认值均为 `120000`。累计预算包含本次运行的 S3 补查、重试、回溯和格式修复。配置 `WORKFLOW_S3_CONTEXT_WINDOW` 可以把部署的可用上下文窗口也纳入检查，程序会扣除本次输出配额。
+
+如有与实际模型匹配的 `tokenizer.json`，把它的本地路径填入 `WORKFLOW_S3_TOKENIZER_FILE`。默认用 UTF-8 字节数保守估计字节级 tokenizer 的用量，两种方式都预留消息包装开销。`model_calls.json` 中的 `input_budget` 记录发送前估算，`usage.prompt_tokens` 记录服务返回的输入用量。预算不足时记录 `input_budget_exceeded`，此前审核通过的候选仍可进入下一阶段。
+
+旧配置 `compact` 和 `retrieve` 已停用。需要候选比较和局部补查时使用 `evidence_first`。变更配置后重启服务并新建运行。
+
+`legacy` 发送旧版完整请求。`WORKFLOW_S3_CONTEXT_MODE=legacy_table` 试用同一份完整输入的表格表达，复用列名和完全相同的字段值。谱峰、组成关系和诊断命中等用于归属的记录使用原字段名。发送前验证逐项恢复，记录 `scaffold_context_encoding`，编码无收益或校验失败时使用原始 `legacy` 请求。完整输入两种模式均按服务端上下文限制和原 S3 输出配额运行。配置变更后重启工作流并创建新运行。
+
+`evidence_first` 从完整诊断记录和事实卡按分子式、前体、峰及亚型组织证据。元素超额阻断对应的登记组合，缺模板的组合和活动分子式保留待核验。短包逐峰提供有登记组成方案的分支的严格关系。影响当前排序的证据缺口会触发 `legacy_table` 全量回退，例如有已绑定的区分证据指向竞争亚型而该亚型的诊断来源缺失。短包和回退包共享可精确复原的重复值，保留原始编号、适用条件与例外。两条路径均检查 S3 单次、累计及上下文额度。超限时登记待核验组合，可在 `workflow.json` 的 `pending_candidates` 和审计报告中查阅。`model_calls.json` 的 `scaffold_evidence_preflight` 记录回退原因、涉及排序的证据缺口和待核验分支。
+
+`WORKFLOW_S3_CANDIDATE_MATRIX` 在 `evidence_first` 下默认开启。至少两个可用登记亚型属于同一分子式和前体时，先展示 `candidate_evidence_matrix`。模型先读共享组成和参考命中，再按候选对比较支持范围、跨类参考、实验条件与例外。未列出的单元格为未知。程序不依据行数赋分、淘汰或重排。模板缺口继续通过原有待核验流程传递。只修引用时跳过矩阵。
+
+相对通道核验随候选矩阵默认开启（`WORKFLOW_S3_RELATIVE_CHANNELS=true`），无需额外设置。程序在 `relative_channels` 中对照本谱前体差量、各参考表的通道及同一参考物的多峰命中。若结构化组成归属的显式前体通道与所引严格差量矛盾，程序保留组成和模型原文，将冲突记入 `model_calls.json` 的 `scaffold_channel_conflicts` 和待核验项。该检查不解释自由文本。单次请求无可比通道或预算不足时，程序分别记录 `no_match` 或 `budget_fallback`，不改变后续请求的默认设置。
+
+在 `model_calls.json` 的 `scaffold_evidence_matrix` 中可查分支、原始编号与发送状态。矩阵超出可用额度时先退回原证据包，记录 `budget_fallback`。已有局部复核优先对照同分支内有差异的可见通道，不单独增加模型调用。补查意图看首答的 `scaffold_local_review.lookup`，实际发送看补查记录的 `scaffold_review_delivery`。设 `WORKFLOW_S3_CANDIDATE_MATRIX=false` 可以关闭矩阵、对应的诊断记录共享及差异补查优先级。
+
+`evidence_first` 会把活动分子式和前体分支下程序严格复核过的组成关系写入 `workflow.json` 的 `program_composition_evidence`，并显示在报告与审计报告中。同一峰的多种有效差量或来源并列保留。即使输入预算不够发出 S3，仍会保留这些记录。模型峰归属与程序组成证据分别记录，母核和裂解机理由独立证据判断。
+
+短包初判已有可用母核时，程序可以执行一次局部补查。模型可将有实际观测支持的备选加入剩余名额，初判排序和有效归属继续保留。程序按每个候选查找漏用的严格组成强峰，优先复核直接前体关系。优先范围内只有一条可用关系时，可把它单独写入 `program_composition_assignment`。这项组成注释与模型归属及其覆盖率并列记录，同一分子式和前体的候选可共用它。需要模型继续判断的多解和备选仍受 S3 累计输入额度约束，`model_calls.json` 用 `scaffold_local_review` 记录补查范围和采纳情况。
+
+局部候选补查分别记录参考谱的绝对 m/z 命中、当前前体严格复核的相对损失，以及同参考通道之间的实测片间差量。绝对 m/z 命中只提供参考。相对损失经严格核验、竞争候选均有已登记的参考通道表，而且已登记表中未见共享该损失时，可用作局部备选的条件性依据。参考资料有缺口时，明确记录待核验的竞争亚型。适用范围只涵盖该亚型的已加载规则，可以由同一前体分支的严格碎片离子支持保留备选。收录结果记录具体条款或差量编号。实验可比性未核实时，强度筛查标记和参考缺峰仅说明适用限制。证据不足的候选继续待核验。
+
+在 `evidence_first` 下设置 `WORKFLOW_S3_KG_RULE_EXECUTION=true` 可启用图谱规则执行。程序从项目根目录的 `.aris/implement-stage/skill-knowledge-graph/skill-knowledge.sqlite` 读取登记规则、适用范围与信号索引。按活动分子式和前体核对极性、加合物、实测离子式或直接丢失，再按每条规则的峰类型、修饰条件和限制计算适用状态。已核对条款的执行结果写入 `program_rule_execution`。首答后，有区分作用且需要核对关联反例的观测可与候选、峰归属共用一次局部补查。运行兼容摘要包含图谱指纹。
+
+同一开关启用 S3 短包中 PMF 筛选表的逐行选取。程序根据已核验的分子式和 `[M+H]+` 前体挑选原表行，保留表头、适用条件、同名义质量的竞争行、原文反例和来源。无参考匹配或表格无法核对时沿用原片段，完整回退路径沿用原表。`model_calls.json` 的 `scaffold_pmf_screening_projection` 记录选取结果。
+
+同一开关下，S3 在短包和完整复核包中按图谱的 `eligible_in` 关系查找全部有 S3 资格的来源。程序按分支过滤仪器能力、亚型、极性和修饰，从表格、原文和静态数据中检索诊断、竞争判别、例外和补充资料。对齐表格中可明确解析的带电离子式或丢失式可与严格观测核对。随原文送出的字段匹配写入 `program_rule_execution.source_signal_checks`，只说明组成相符，不授予规则编号或自动调整排序。参考资料写入 `kg_references`。
+
+`WORKFLOW_S3_KG_REFERENCE_TOKENS` 默认 `1600`，是每次主请求可增加的估算输入上限，仍受单次、累计和上下文额度约束。设为 `0` 会关闭扩展检索及表格字段匹配，保留登记规则核验和 PMF 选行。配置变化后重启工作流并新建运行。
+
+在 `model_calls.json` 核对 `scaffold_kg_rule_execution` 的已检查条款与触发结果，并在 `scaffold_kg_retrieval` 查看 `scanned`、`eligible_skills`、`fact_checks` 和 `layers`。其中 `selected` 记录选中来源、行号及分支，`deferred` 记录超预算的位置，`skipped` 汇总筛除原因，`stale_sources` 列出来源版本异常，`added_tokens` 为重新编码后的净增量。暂缓清单不会触发额外模型调用。
+
+在 `evidence_first` 下，`WORKFLOW_S3_DECISION_PROJECTION` 默认开启。首答保留直接前体关系、诊断峰与反例、路径及存在独立依据的片间关系。只有同一分支的两个端点都已有通过核验的直接前体关系，并且该片间差量没有诊断、路径、谱库或竞争绑定时，才允许用汇总替代首答中的逐条关系。完整程序账本保留原关系，`scaffold_evidence_preflight.decision_projection` 记录保留和推迟的编号。采用新格式前会比较计入说明的预计输入用量。
+
+排序缺口保留触发的分支、峰和关系。已核对的同分支观测足以覆盖各触发项时可在当前首答局部补证；资料仍无法核验时保留待核验并沿用完整复核。模型给出规则假设时，程序另行保存能与原记录逐字段吻合的严格组成归属。短包回复如果只有差量 ID 格式错误，程序单独隔离对应峰归属并记录原文，重新验证其余结果。`WORKFLOW_S3_DECISION_PROJECTION=false` 可切回上一版证据包和复核行为。
+
+在 `evidence_first` 下，`WORKFLOW_S3_EVIDENCE_FACTORING` 默认开启。选定证据和短包或完整复核路径后，程序尝试按目标峰和碎片合并一一对应的观测与严格关系，在相邻记录内共享重复字段，并对可精确还原的未计算峰列表使用区间补集。逐字段还原一致且含说明的完整输入估算更小时才采用。可在 `model_calls.json` 的 `scaffold_context_encoding.factoring` 查看原包、新包与节省量，在 `usage` 查看实耗。
+
+证据分组独立于决策投影。设置 `WORKFLOW_S3_EVIDENCE_FACTORING=false` 可关闭分组。调整开关后重新启动服务并新建运行。离线回放可以核对证据能否还原，模型作答的正确率需另测。
+
+下列四个缓存、复核和重试开关默认关闭，适用于新建的 `evidence_first` 运行。
+
+| 环境变量 | 启用后的行为 |
+|---|---|
+| `WORKFLOW_S3_CACHE_LAYOUT` | A 把固定指令和响应 Schema 放在系统消息中，共享规则排在谱图数据前 |
+| `WORKFLOW_S3_KG_SPLIT` | B 将已选正文和本谱绑定可逆拆分。需同时启用 A |
+| `WORKFLOW_S3_TARGETED_RETRY` | C1 本地处理限定的类型错误。在同一事实卡和证据范围内，可用已有图重试额度补一个证据绑定的缺失字段 |
+| `WORKFLOW_S3_REVIEW_POOL` | C2 对局部补查的重复证据使用本包索引。完整请求缩小且还原一致时才采用 |
+
+这些开关参与运行恢复兼容检查。变更后重启服务并新建运行。查看 `scaffold_prompt_layout`、`scaffold_review_delivery` 和 `scaffold_retry_call` 可核对采用的路径。
+
+缓存布局在证据选择、路径压缩和回复格式确定后生成。完整报文还原不一致或超出预算时，依次尝试不拆分知识的布局和原始报文。缓存布局可能增加输入总量，前缀重合率仅用于离线比较。可复现前缀对照应固定原谱、S1/S2/R 状态、分词器、图谱额度和请求顺序。旧检查点与当前工具版本不兼容时需从原谱重算。
 
 模型读取超时默认150秒；已有环境变量或`.env`中的`WORKFLOW_API_TIMEOUT`也需设为`150`。S2/S6默认首轮输出上限分别为8192/16384；S6首轮使用精简视图。S3无可用母核时定向尝试不同组合；候选引用错误只修相应候选，已通过结果继承。已知`annotation_errors`混入模型输出时另存为未验证备注，程序审计照常执行。完整证据和失败展示保留，详见[v0.38说明](docs/orchestration/v0.38_候选引用定向修复与审计备注隔离.md)。
 
@@ -45,9 +98,35 @@ python main_workflow_web.py --host 127.0.0.1 --port 8006 --history-dir result/wo
 
 打开 `http://127.0.0.1:8006/`。支持自动运行、单步执行、继续、流程图查看及运行记录导入/导出。单步执行一次节点尝试；暂停后用“执行下一步”或“继续全部”恢复。
 
+## 碎片路径与候选审计
+
+S3 按前体、分子式和相邻离子候选搜索，默认深度 3，最多展开 6,000 次，输出至多 80 条。S3 和 S4 的关系视图先按当前分支过滤，再取前 16 条。分支代表和全局入选路径都无法再改善时，程序可以提前结束。离线调用 `fragment_relationships` 时传入 `adaptive_search=False` 可关闭排名剪枝。
+
+- 在 `tool_calls.json` 的 `fragment_relationships` 输出查看 `search_stats`。`stop_reason` 的 `exhausted`、`proven_bound`、`expansion_limit` 分别表示队列耗尽、上界证明其余候选无法入选、达到展开上限。`paths_found` 只统计实际展开得到的有效路径。
+- 端点歧义单独计算。`topology_transitions` 记录状态转移次数，`max_topology_transitions` 默认 60,000。展示列表截短时 `ambiguous_endpoint_count` 保留截取前的总数。S3 合并证据时检查完整分支记录，若 `topology_complete=false` 则保留可能受影响的片间关系。
+- 在 `evidence_first` 下，开启 `WORKFLOW_S3_EVIDENCE_FACTORING` 且配置 `WORKFLOW_S3_TOKENIZER_FILE` 时，程序在分支证据和图谱材料选定后尝试复用唯一严格关系及分支共有列表。仅在回解一致且整包估算输入 token 减少时采用。在 `model_calls.json` 的 `scaffold_context_encoding.path_compression` 查看估算节省量。没有配置分词器时沿用已有编码。
+- 同一运行的峰、碎片、路径、组成差量和观测按内容复用。首次使用写入 `argument_snapshots`，后续审计保留 `argument_snapshot_refs`。查看单次完整入参时，向 `macfin.orchestration.audit_evidence.materialize_tool_arguments(records, call_id)` 传入整个 `tool_calls.json` 数组和调用编号。读取时校验摘要，兼容旧平铺记录。旧运行的断点仍受版本校验限制。
+
+
+S3 在选定 Skill 与知识图谱资料后尝试复用同一来源的原文片段，以及知识图谱字段核验中的重复来源坐标。使用配置分词器计入说明后确实节省，且完整回解一致时，才采用该表示。规则编号、分支、适用条件、反例和引用权限按原记录保留。可在 `model_calls.json` 的 `scaffold_context_encoding.rule_factoring` 查看结果。
+
+可设 `WORKFLOW_S3_COMPACT_RESPONSE=true` 试验简写组成归属。模型可在首答的 `peak_assignments` 中使用 `composition_loss_id` 引用同母式的可见严格关系，保留通道和可选引用。程序恢复峰、碎片及观测后用原契约审计。规则归属仍填完整字段。开关默认关闭，参与断点版本校验。配置变化后新建运行，在 `model_calls.json` 查看 `response_schema_format` 和 `expanded_composition_assignments`。
+
+另一种实验格式由 `WORKFLOW_S3_ASSIGNMENT_REFS=true` 开启，默认关闭。它按分子式合并具有唯一直接前体关系的峰。两种简写同时开启时，优先采用预算内的 `COMPACT_RESPONSE`，同一回复只使用一种格式。分组简写验证失败后，重试停用分组格式。两种开关都参与恢复指纹。
+
 ## 结果与评测
 
 每次运行保存事实卡、工具/模型日志、SQLite 检查点及报告；唯一 Top-1 另存 `prediction_record.json`，汇总至结果根目录的 `predictions.csv`。
+
+本地工作流与 Web 服务在运行期间向 `events.jsonl`、`tool_events.jsonl` 和 `model_events.jsonl` 追加记录。后两份日志按调用在数组中的位置记录变更，`index` 从 0 开始，`set` 替换指定的顶层字段，`remove` 列出删除的字段。同一条调用可有多次更新，统计调用次数应读取导出的数组。阶段切换、重试、回溯及执行退出时发布完整的 `workflow.json`，单步在退出时发布。工具和模型各自有变更时才替换对应的 `tool_calls.json` 或 `model_calls.json`。运行中的 JSON 文件可能落后于实时进度。
+
+恢复时应保留整个运行目录。SQLite 检查点决定下一个节点，调用日志补全尚未进入快照的结果。已保存的模型回复按原尝试和请求内容复用。远端已处理但本地尚未收到或保存回复时，客户端无法确认该请求是否已计费。代码或配置指纹发生变化时，旧记录仍可查看，继续运行需使用原版本和配置。
+
+在 `jiepu_agent` 目录下执行以下命令可复测 95 峰原谱的本地写入量。脚本使用模拟模型回复、关闭经验检索，在 S4 首次请求处中止并计入收尾写入。输出统计三份主要 JSON 和新增 JSONL 的文件内容字节数，不含 SQLite、其他文件和文件系统开销。跨目录比较请求哈希时，应通过 `WORKFLOW_LIBRARY_CONFIG` 指定同一份谱库配置，避免默认路径差异影响模型输入。
+
+```bash
+python tests/orchestration/benchmark_workflow_io.py
+```
 
 ```bash
 python evaluate_predictions.py --predictions result/workflow/predictions.csv --labels ../batch_测试二_input.csv --output-dir result/evaluation --mces
@@ -56,6 +135,8 @@ python evaluate_predictions.py --predictions result/workflow/predictions.csv --l
 按已完成结果统计骨架、取代基数量、位置和完整结构指标；`--mces` 为可选结构距离评测。真实标签仅供离线评测。
 
 ## 说明与文档
+
+- [S3 证据优先解谱设计](../分析报告/S3证据优先解谱最终设计.md)汇总数据流、适用条件、默认配置、审计方式和验收边界。
 
 - 当前支持有限重试、分子式复核和有依据的母核回溯；S5 保留有效结构，仅补查未完成分支。S3/S4去重共享表，S6压缩差量、统一规则预算，超时重试使用更小视图；实际效果需服务器新运行确认。
 - 修改代码、规则或执行配置后需新建运行，旧检查点不能跨不兼容版本继续。候选通过程序检查不等于结构确证，六维证据分不是正确概率。

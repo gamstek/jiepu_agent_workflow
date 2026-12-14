@@ -147,19 +147,23 @@ class WorkflowState(Contract):
 
         def validate_evidence(value):
             if isinstance(value, Contract):
-                for ref in getattr(value, "evidence_refs", ()):
+                fields = type(value).model_fields
+                for ref in value.evidence_refs if "evidence_refs" in fields else ():
                     if ref not in evidence_ids:
                         raise ValueError(f"unknown run evidence ID: {ref}")
-                for ref in getattr(value,"headline_evidence_refs",()):
+                for ref in value.headline_evidence_refs if "headline_evidence_refs" in fields else ():
                     if ref not in evidence_ids:raise ValueError(f"unknown report headline evidence ID: {ref}")
-                for ref in getattr(value, "rule_refs", ()):
+                for ref in value.rule_refs if "rule_refs" in fields else ():
                     if ref not in rule_ids:
                         raise ValueError(f"unknown run rule ID: {ref}")
-                for name in type(value).model_fields:
-                    validate_evidence(getattr(value, name))
+                for name in fields:
+                    child = getattr(value, name)
+                    if isinstance(child, (Contract, tuple)):
+                        validate_evidence(child)
             elif isinstance(value, tuple):
                 for item in value:
-                    validate_evidence(item)
+                    if isinstance(item, (Contract, tuple)):
+                        validate_evidence(item)
 
         if self.retrieval_result and self.retrieval_result.query_input_hash != self.input_hash:
             raise ValueError("library search belongs to a different input")
@@ -256,13 +260,35 @@ class WorkflowState(Contract):
                         target.formula_candidate_id!=derived.formula_candidate_id or
                         (loss.from_peak_id is not None and (source is None or source.peak_id!=loss.from_peak_id or source.formula_candidate_id!=derived.formula_candidate_id))):
                         raise ValueError("derived loss must reference matching fact-card fragments and observation")
+                path_losses = unique(relationships.formula_loss_candidates)
+                if len({p.path_id for p in relationships.paths}) != len(relationships.paths):
+                    raise ValueError("path IDs must be unique")
                 for path in relationships.paths:
                     if len(path.peak_ids) != len(path.loss_ids)+1 or len(path.possible_loss_formulas) != len(path.loss_ids):
                         raise ValueError("path edge/node lengths differ")
                     for i, lid in enumerate(path.loss_ids):
                         loss = losses.get(lid)
-                        if loss is None or (loss.from_peak_id, loss.to_peak_id) != path.peak_ids[i:i+2]:
+                        if (loss is None or (loss.from_peak_id, loss.to_peak_id) != path.peak_ids[i:i+2]
+                                or ((path.formula_loss_candidate_ids or path.precursor_hypothesis_id is not None)
+                                    and loss.precursor_hypothesis_id != path.precursor_hypothesis_id)):
                             raise ValueError("path must reference connected fact-card losses")
+                        if not path.formula_loss_candidate_ids:
+                            continue
+                        cid = path.formula_loss_candidate_ids[i]
+                        if cid is None:
+                            if (path.edge_evidence_kinds[i] != "library_match" or not loss.matches
+                                    or set(path.possible_loss_formulas[i]) != {m.formula for m in loss.matches}):
+                                raise ValueError("path library edge must retain its observed matches")
+                            continue
+                        row = path_losses.get(cid)
+                        if (row is None or row.observation_id != lid
+                                or (row.formula_candidate_id,) != path.formula_candidate_ids
+                                or formulas[row.formula_candidate_id].precursor_hypothesis_id != loss.precursor_hypothesis_id
+                                or (row.from_fragment_id, row.to_fragment_id) != path.fragment_candidate_ids[i:i+2]
+                                or (row.loss_formula,) != path.possible_loss_formulas[i]
+                                or path.edge_evidence_kinds[i] != ("library_and_formula"
+                                    if any(m.formula == row.loss_formula for m in loss.matches) else "formula_difference")):
+                            raise ValueError("path must retain its formula, fragment and loss candidate bindings")
                 for audit in self.scaffold_assessment.peak_audits:
                     if audit.target_id not in scaffolds or {r.peak_id for r in audit.rows} != peaks or len(audit.rows)!=len(peaks):
                         raise ValueError("scaffold peak audit must cover each input peak once")

@@ -20,6 +20,7 @@ def fingerprint(settings,tool_version,*,family_reviews=None,execution_scope=None
     from .legacy_prompts import LEGACY_FILES
     paths += [root/name for name in LEGACY_FILES]
     paths.append(root/"config/workflow_scoring.json")
+    kg_rule_execution = settings.s3_context_mode == "evidence_first" and getattr(settings, "s3_kg_rule_execution", False)
     digest=hashlib.sha256()
     for path in sorted(paths):
         digest.update(str(path.relative_to(root)).encode());digest.update(path.read_bytes())
@@ -30,7 +31,29 @@ def fingerprint(settings,tool_version,*,family_reviews=None,execution_scope=None
     # Keys can be rotated. Endpoint/model/output parameters cannot silently change
     # the meaning of a resumed analysis. No key is included in the manifest.
     profile=dict(base_url=settings.base_url.rstrip("/"),model=settings.model,timeout=settings.timeout,max_tokens=settings.max_tokens,
-                 stage_max_tokens=settings.stage_max_tokens)
+                  stage_max_tokens=settings.stage_max_tokens, s3_context_mode=settings.s3_context_mode,
+                  s3_max_input_tokens=settings.s3_max_input_tokens, s3_total_input_tokens=settings.s3_total_input_tokens,
+                  s3_context_window=settings.s3_context_window)
+    if settings.s3_tokenizer_file:
+        profile["s3_tokenizer_sha256"] = hashlib.sha256(Path(settings.s3_tokenizer_file).read_bytes()).hexdigest()
+    if settings.reasoning_effort:
+        profile["reasoning_effort"] = settings.reasoning_effort
+    if settings.s3_context_mode == "evidence_first":
+        profile["s3_decision_projection"] = getattr(settings, "s3_decision_projection", True)
+        profile["s3_evidence_factoring"] = getattr(settings, "s3_evidence_factoring", True)
+        profile["s3_compact_response"] = getattr(settings, "s3_compact_response", False)
+        profile["s3_candidate_matrix"] = getattr(settings, "s3_candidate_matrix", True)
+        if profile["s3_candidate_matrix"]:
+            profile["s3_relative_channels"] = getattr(settings, "s3_relative_channels", True)
+        profile["s3_assignment_refs"] = getattr(settings, "s3_assignment_refs", False)
+        profile.update({name: getattr(settings, name, False) for name in (
+            "s3_cache_layout", "s3_kg_split", "s3_targeted_retry", "s3_review_pool")})
+    if kg_rule_execution:
+        from .scaffold_kg_store import SCAFFOLD_KG_PATH
+
+        profile["s3_kg_rule_execution"] = True
+        profile["s3_kg_reference_tokens"] = getattr(settings, "s3_kg_reference_tokens", 0)
+        profile["s3_kg_database_sha256"] = hashlib.sha256(SCAFFOLD_KG_PATH.read_bytes()).hexdigest()
     from .calculations import library
     digest.update(json.dumps(library.library_sources(),sort_keys=True,ensure_ascii=False).encode())
     digest.update(json.dumps(dict(profile=profile,packages=packages,tool_version=tool_version,

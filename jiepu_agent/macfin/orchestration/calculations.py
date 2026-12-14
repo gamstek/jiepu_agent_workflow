@@ -30,6 +30,7 @@ from .schemas import (
 from .workflow import WorkflowInterrupted
 from .context_policy import STAGE_TOOLS
 from .schemas import Stage
+from .audit_evidence import AUDIT_TOOL, AuditEvidenceStore, audit_arguments_digest
 
 
 def formula_counts(formula):
@@ -194,6 +195,8 @@ class ToolRunner:
         self.attempt_id=None
         self.call_index=0
         self.stage=None
+        self._audit_evidence = AuditEvidenceStore()
+        self._audit_digests = {}
         paths = {Path(__file__), Path(calc.__file__), *Path(calc._SCRIPTS).glob("*.py"),
                  *(Path(inspect.getfile(function)) for function in TOOLS.values()),
                  Path(__file__).with_name("protocol.py"), Path(calc.__file__).with_name("scoring_tables.json")}
@@ -201,11 +204,15 @@ class ToolRunner:
         paths.add(Path(__file__).with_name("structure_features.py"))
         paths.add(Path(__file__).with_name("structure_repair.py"))
         paths.add(Path(__file__).with_name("peak_evidence.py"))
+        paths.add(Path(__file__).with_name("fragment_paths.py"))
+        paths.add(Path(__file__).with_name("fragment_search_bounds.py"))
+        paths.add(Path(__file__).with_name("fragment_search_topology.py"))
         paths.add(Path(__file__).with_name("spectrum_evidence.py"))
         paths.add(Path(__file__).with_name("input_checks.py"))
         paths.add(Path(__file__).with_name("precursors.py"))
         paths.add(Path(__file__).with_name("peak_coverage.py"))
         paths.add(Path(__file__).with_name("rule_checks.py"))
+        paths.add(Path(__file__).with_name("audit_evidence.py"))
         paths.add(_library_path)
         paths.add(Path(__file__).with_name("experience.py"))
         paths.update(_tool_path.with_name(name) for name in ("memory_store.py","memory.py","semantic_memory.py","terminal_binding.py"))
@@ -220,20 +227,35 @@ class ToolRunner:
             if len(parts)==3 and parts[1] in {s.value for s in Stage}:self.stage=Stage(parts[1])
 
     def restore(self,records):
-        self.records=records
-        self.cache={}
-        self.evidence=[]
+        cache, evidence = {}, []
+        audit_evidence, audit_digests = AuditEvidenceStore(), {}
         for record in records:
+            name = record["tool"]
+            if name == AUDIT_TOOL:
+                arguments, snapshots = audit_evidence.load_record(record)
+                canonical = record.get("arguments_sha256") if record.get("version") == self.version else None
+                if canonical is None:
+                    canonical = audit_arguments_digest(arguments, {f: s.digest for f, s in snapshots.items()}, self.version)
+                audit_digests[record["call_id"]] = canonical
             if record.get("status")!="success":continue
             if record.get("version")!=self.version:raise ValueError("工具版本变化，不能复用旧运行的计算结果")
-            canonical=json.dumps(record["arguments"],sort_keys=True,ensure_ascii=False,default=str)
-            self.cache[(record["tool"],canonical,self.version)]=(record["output"],record["source_call_id"])
-            self.evidence.append(Evidence(evidence_id=record["call_id"],kind="tool",
-                reference=f"tool_calls.json#{record['call_id']}",description=record["tool"]))
+            if name != AUDIT_TOOL:
+                canonical=json.dumps(record["arguments"],sort_keys=True,ensure_ascii=False,default=str)
+            cache[(name,canonical,self.version)]=(record["output"],record["source_call_id"])
+            evidence.append(Evidence(evidence_id=record["call_id"],kind="tool",
+                reference=f"tool_calls.json#{record['call_id']}",description=name))
+        self.records, self.cache, self.evidence = records, cache, evidence
+        self._audit_evidence, self._audit_digests = audit_evidence, audit_digests
 
     def check_cancelled(self):
         if self.cancelled():
             raise WorkflowInterrupted("用户中止 workflow")
+
+    def call_peak_audit(self, *, peaks, fragments, paths, formula_losses, loss_observations, **arguments):
+        self.check_cancelled()
+        snapshots = self._audit_evidence.from_models(peaks=peaks, fragments=fragments, paths=paths,
+            formula_losses=formula_losses, loss_observations=loss_observations)
+        return self.call(AUDIT_TOOL, **arguments, **snapshots)
 
     def call(self, name, **arguments):
         self.check_cancelled()
@@ -242,12 +264,24 @@ class ToolRunner:
         function = TOOLS[name]
         bound = inspect.signature(function).bind(**arguments)
         bound.apply_defaults()
-        canonical = json.dumps(bound.arguments, sort_keys=True, ensure_ascii=False, default=str)
+        tool_arguments = record_arguments = dict(bound.arguments)
+        snapshots, metadata = {}, {}
+        if name == AUDIT_TOOL:
+            record_arguments, snapshots = self._audit_evidence.split(tool_arguments)
+            references = {field: snapshot.digest for field, snapshot in snapshots.items()}
+            canonical = audit_arguments_digest(record_arguments, references, self.version)
+            tool_arguments = {**record_arguments, **snapshots}
+        else:
+            canonical = json.dumps(tool_arguments, sort_keys=True, ensure_ascii=False, default=str)
         self.call_index+=1
         invocation=f"{self.attempt_id}:{self.call_index}" if self.attempt_id else None
         previous=next((r for r in reversed(self.records) if invocation and r.get("invocation")==invocation),None)
         if previous:
-            if previous["tool"]!=name or json.dumps(previous["arguments"],sort_keys=True,ensure_ascii=False,default=str)!=canonical:
+            if previous["tool"]!=name:
+                raise RuntimeError("恢复后的工具调用顺序或参数与已记录调用不一致")
+            prior_key = (self._audit_digests[previous["call_id"]] if name == AUDIT_TOOL else
+                         json.dumps(previous["arguments"], sort_keys=True, ensure_ascii=False, default=str))
+            if prior_key != canonical:
                 raise RuntimeError("恢复后的工具调用顺序或参数与已记录调用不一致")
             if previous["status"]=="success":
                 previous["replay_count"]=previous.get("replay_count",0)+1
@@ -257,28 +291,34 @@ class ToolRunner:
         key = (name, canonical, self.version)
         call_id = f"call-{len(self.records) + 1:04d}"
         cached = self.cache.get(key)
-        self.emit("tool_call", {"tool_name": name, "tool_args": bound.arguments, "cache_hit": cached is not None})
+        event_arguments = record_arguments
+        if snapshots:
+            metadata = self._audit_evidence.record_fields(snapshots, canonical)
+            event_arguments = {**record_arguments, "argument_snapshot_refs": metadata["argument_snapshot_refs"],
+                               "source_reference": f"tool_calls.json#{call_id}"}
+        self.emit("tool_call", {"tool_name": name, "tool_args": event_arguments, "cache_hit": cached is not None})
         started = time.monotonic()
         try:
             if cached is None:
-                output = function(**bound.arguments)
+                output = function(**tool_arguments)
                 data = json.loads(output) if isinstance(output, str) else output
                 self.cache[key] = (data, call_id)
             else:
                 data = cached[0]
-            record = dict(call_id=call_id, tool=name, arguments=dict(bound.arguments), output=data,
+            record = dict(call_id=call_id, tool=name, arguments=record_arguments, output=data,
                           status="success", cache_hit=cached is not None, source_call_id=cached[1] if cached else call_id,
                           elapsed_sec=time.monotonic() - started, version=self.version)
             record["invocation"]=invocation
             record["stage"]=self.stage.value if self.stage else None
         except Exception as exc:
-            self.records.append(dict(call_id=call_id, tool=name, arguments=dict(bound.arguments),
-                                     status="error", error_type=type(exc).__name__, error=str(exc),invocation=invocation,version=self.version,
-                                     stage=self.stage.value if self.stage else None))
+            record = dict(call_id=call_id, tool=name, arguments=record_arguments,
+                          status="error", error_type=type(exc).__name__, error=str(exc),invocation=invocation,version=self.version,
+                          stage=self.stage.value if self.stage else None)
+            self._append_record(record, metadata, snapshots)
             self.persist()
             self.emit("tool_result", {"tool_name": name, "content": f"{type(exc).__name__}: {exc}"})
             raise
-        self.records.append(record)
+        self._append_record(record, metadata, snapshots)
         evidence = Evidence(evidence_id=call_id, kind="tool", reference=f"tool_calls.json#{call_id}", description=name)
         self.evidence.append(evidence)
         self.persist()
@@ -286,6 +326,13 @@ class ToolRunner:
                                   "cache_hit": cached is not None})
         self.check_cancelled()
         return data, evidence
+
+    def _append_record(self, record, metadata, snapshots):
+        record.update(metadata)
+        self.records.append(record)
+        if snapshots:
+            self._audit_evidence.mark_recorded(snapshots)
+            self._audit_digests[record["call_id"]] = metadata["arguments_sha256"]
 
 
 class FactCardBuilder:

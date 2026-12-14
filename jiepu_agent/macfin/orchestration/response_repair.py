@@ -4,6 +4,9 @@ import hashlib
 import re
 
 
+_CANDIDATE_RESPONSES = ("ScaffoldChoice", "ScaffoldKGChoice", "ModificationChoice", "StructureChoice")
+
+
 def unfence(text):
     text = text.strip()
     if text.startswith("```"):
@@ -201,7 +204,7 @@ def parse_content(text):
 def remove_benign_candidate_metadata(data, model_name):
     """Only the two observed, non-chemical annotations; all other extras fail."""
     removed = []
-    if model_name not in ("ScaffoldChoice", "ModificationChoice", "StructureChoice") or not isinstance(data, dict):
+    if model_name not in _CANDIDATE_RESPONSES or not isinstance(data, dict):
         return removed
     candidates=data.get("candidates", ())
     if not isinstance(candidates,(list,tuple)):
@@ -218,7 +221,7 @@ def remove_benign_candidate_metadata(data, model_name):
 def quarantine_program_audit_fields(data, model_name):
     """Keep observed model-written audit notes outside the authoritative schema."""
     notes=[]
-    if model_name not in ("ScaffoldChoice","ModificationChoice","StructureChoice") or not isinstance(data,dict):
+    if model_name not in _CANDIDATE_RESPONSES or not isinstance(data,dict):
         return notes
     candidates=data.get("candidates")
     if not isinstance(candidates,list):return notes
@@ -232,6 +235,46 @@ def quarantine_program_audit_fields(data, model_name):
                 value=candidate.pop("annotation_errors"),source="model_response",trusted=False,
                 handling="quarantined_note; actual audit is recomputed by program tools"))
     return notes
+
+
+def quarantine_invalid_scaffold_loss_assignments(data, validation_errors):
+    """Detach a peak proposal only when its sole schema error is its loss ID."""
+    if not isinstance(data, dict) or not validation_errors:
+        return data, []
+    candidates = data.get("candidates")
+    if not isinstance(candidates, list):
+        return data, []
+    detach = {}
+    for error in validation_errors:
+        loc = error.get("loc", ())
+        if (len(loc) != 5 or (loc[0], loc[2], loc[4]) != ("candidates", "peak_assignments", "loss_candidate_id")
+                or type(loc[1]) is not int or type(loc[3]) is not int or error.get("type") != "string_pattern_mismatch"
+                or error.get("ctx", {}).get("pattern") != r"^floss-[0-9a-f]{12}$"):
+            return data, []
+        candidate_index, assignment_index = loc[1], loc[3]
+        if not 0 <= candidate_index < len(candidates) or not isinstance(candidates[candidate_index], dict):
+            return data, []
+        assignments = candidates[candidate_index].get("peak_assignments")
+        if not isinstance(assignments, list) or not 0 <= assignment_index < len(assignments):
+            return data, []
+        assignment = assignments[assignment_index]
+        invalid_id = assignment.get("loss_candidate_id") if isinstance(assignment, dict) else None
+        if not isinstance(invalid_id, str) or re.fullmatch(r"floss-[0-9a-f]{12}", invalid_id):
+            return data, []
+        detach.setdefault(candidate_index, set()).add(assignment_index)
+    retained, notes = list(candidates), []
+    for candidate_index, excluded in detach.items():
+        candidate = candidates[candidate_index]
+        assignments = candidate["peak_assignments"]
+        retained[candidate_index] = dict(candidate, peak_assignments=[
+            row for index, row in enumerate(assignments) if index not in excluded])
+        for index in sorted(excluded):
+            row = assignments[index]
+            notes.append(dict(candidate_id=candidate.get("candidate_id"), peak_id=row.get("peak_id"),
+                              field_path=f"$.candidates[{candidate_index}].peak_assignments[{index}].loss_candidate_id",
+                              original_assignment=row, source="model_response", trusted=False,
+                              handling="quarantined_peak_assignment; invalid loss ID left unresolved"))
+    return dict(data, candidates=retained), notes
 
 
 def context_key(stage, payload, model_name):

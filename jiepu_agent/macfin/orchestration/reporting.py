@@ -1,5 +1,4 @@
 """Bounded S6 evidence packet and checks on model-authored interpretation."""
-import json
 import re
 from .routing import usable_structure,assembly_admission
 from .context_policy import skill_eligibility,rule_eligibility
@@ -11,6 +10,7 @@ from .scoring import score_candidates,finalize_score
 from .rule_checks import unsupported_diagnostic_statement
 from .precursors import hypothesis_context
 from .report_input import project_report_input
+from .legacy_scaffold_table import recorded_request_payload
 
 
 def extended_review_note(state):
@@ -55,16 +55,15 @@ def asserts_missing_complementary_candidates(text):
     return False
 
 
-def inherited_rule_excerpts(records,evidence,limit=4,*,terms=(),adduct="",capabilities=()):
+def inherited_rule_excerpts(records,evidence,limit=4,*,terms=(),adduct="",capabilities=(),include_program_tables=False):
     """Reuse actual upstream rule excerpts, not the entire skill library."""
     known={e.evidence_id:e for e in evidence if e.kind=="rule"}
     selected={}
     for record in reversed(records):
         if record.get("stage") not in ("S2","S3","S4","S5"):continue
-        messages=record.get("request",{}).get("messages",())
-        if not messages:continue
-        payload=json.loads(messages[-1]["content"])
-        for rule in payload.get("rules",()):
+        payload=recorded_request_payload(record)
+        tables=record.get("scaffold_program_rule_tables",()) if include_program_tables else ()
+        for rule in (*tables,*payload.get("rules",())):
             eid=rule["evidence_id"];e=known.get(eid)
             if e and e.reference.startswith("skills/") and rule["source"]==e.reference:
                 name=e.reference.split('/')[1]
@@ -229,6 +228,8 @@ def report_packet(state,decision,selected,checks,rules,manifest,input_evidence):
             spectrum_profile=a.spectrum_profile,missing_peak_applicability=a.missing_peak_applicability,
             rows=[dict(peak_id=r.peak_id,mz=str(peak_map[r.peak_id].mz),relative_intensity_pct=str(r.relative_intensity_pct),
                 status=r.status,assignment=r.assignment.model_dump(mode="json") if r.assignment else None,
+                **({"program_composition_assignment": r.program_composition_assignment.model_dump(mode="json")}
+                   if r.program_composition_assignment else {}),
                 mass_match_tier=r.mass_match_tier,fragment_ppm_abs=str(r.fragment_ppm_abs) if r.fragment_ppm_abs is not None else None,
                 search_tolerance_ppm=str(r.search_tolerance_ppm) if r.search_tolerance_ppm is not None else None,
                 evidence_layers=r.evidence_layers.model_dump(mode="json"))

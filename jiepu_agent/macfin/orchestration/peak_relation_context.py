@@ -2,8 +2,11 @@
 import json
 from collections import defaultdict
 
+from .fragment_paths import topology_summary
+
 RELATION_ROW_BUDGET=48
 RELATION_CHARACTER_BUDGET=24000
+PATH_VIEW_LIMIT=16
 
 
 def bound_relation(row,fragments):
@@ -16,12 +19,39 @@ def bound_relation(row,fragments):
     return result
 
 
+def _scope_paths(data, card, active):
+    hypotheses = {f.precursor_hypothesis_id for f in getattr(card, "formula_candidates", ()) if f.candidate_id in active}
+
+    def in_scope(row, formula_ids):
+        return ((not active or not formula_ids or not active.isdisjoint(formula_ids))
+                and (not hypotheses or row.get("precursor_hypothesis_id") in hypotheses))
+
+    # Filter before clipping: S4 can retain fewer formulas than S3.
+    data["paths"] = [p for p in data["paths"] if in_scope(p, p["formula_candidate_ids"])][:PATH_VIEW_LIMIT]
+    # Keep the detailed execution counters in the tool log and workflow state.
+    if stats := data.get("search_stats"):
+        data["search_stats"] = {key: stats[key] for key in (
+            "expanded", "expansion_limit_reached", "paths_found", "stop_reason", "topology_complete"
+        ) if stats.get(key) is not None}
+    if data.get("branch_topology"):
+        topology = [t for t in data["branch_topology"]
+                    if in_scope(t, (t["formula_candidate_id"],) if t["formula_candidate_id"] else ())]
+        data.update(topology_summary(topology), branch_topology=topology)
+    if len(data["ambiguous_endpoint_pairs"]) > PATH_VIEW_LIMIT:
+        data["ambiguous_endpoint_count"] = len(data["ambiguous_endpoint_pairs"])
+        data["ambiguous_endpoint_pairs"] = data["ambiguous_endpoint_pairs"][:PATH_VIEW_LIMIT]
+    visible = {tuple(pair) for pair in data["ambiguous_endpoint_pairs"]}
+    for row in data.get("branch_topology", ()):
+        row["ambiguous_endpoint_pairs"] = [pair for pair in row["ambiguous_endpoint_pairs"] if tuple(pair) in visible]
+
+
 def relation_view(relations,card=None,active_formula_ids=(),*,row_budget=RELATION_ROW_BUDGET,character_budget=RELATION_CHARACTER_BUDGET):
     data=relations.model_dump(mode="json")
-    data["paths"]=data["paths"][:16]
-    data["ambiguous_endpoint_pairs"]=data["ambiguous_endpoint_pairs"][:16]
+    active=set(active_formula_ids)
+    _scope_paths(data, card, active)
     if card is None:
-        data["formula_loss_candidates"]=sorted(data["formula_loss_candidates"],key=lambda r:(r["from_fragment_id"] is not None,r["error_mda"]))[:row_budget]
+        rows=(r for r in data["formula_loss_candidates"] if not active or r["formula_candidate_id"] in active)
+        data["formula_loss_candidates"]=sorted(rows,key=lambda r:(r["from_fragment_id"] is not None,r["error_mda"]))[:row_budget]
         return data
     fragments={f.candidate_id:f for f in card.fragment_formula_candidates}
     peaks={p.peak_id:p for p in card.spectrum.peaks}

@@ -1,6 +1,7 @@
 """One bounded, evidence-led formula review; input masses remain immutable."""
 from decimal import Decimal
 
+from .legacy_scaffold_table import recorded_request_payload
 from .schemas import (FactCard, FactsResult, FormulaCandidate, FragmentFormulaCandidate,
     FragmentComputation, PredictedIsotopes, IsotopePeak, FormulaLossCandidate,
     FormulaLossSearch, BasicPeakRelationships, Stage, FormulaReviewTrigger)
@@ -126,7 +127,6 @@ def program_review_trigger(state, result):
 
 def review_packet(state, records):
     """Small proposal-only context; reuse actual upstream rules, no memories."""
-    import json
     from .rule_context import complete_sections
     card = state.facts_result.fact_card
     active = set(state.formula_review_trigger.active_formula_ids)
@@ -136,9 +136,7 @@ def review_packet(state, records):
     candidates = []
     for record in reversed(records):
         if record.get("stage") not in ("S3", "S4"): continue
-        messages = record.get("request", {}).get("messages", ())
-        if not messages: continue
-        for rule in json.loads(messages[-1]["content"]).get("rules", ()):
+        for rule in recorded_request_payload(record).get("rules", ()):
             e = registry.get(rule["evidence_id"])
             if e and e.kind == "rule" and e.reference.startswith("skills/") and rule["source"] == e.reference and e.evidence_id not in seen:
                 candidates.append(rule); seen.add(e.evidence_id)

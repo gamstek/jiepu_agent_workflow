@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>质谱解谱工作流</title>
+  <link rel="stylesheet" href="/workflow-assets/workflow-home.css">
+  <script defer src="/workflow-assets/workflow-home.js"></script>
+</head>
+<body>
+  <header class="header">
+    <div>
+      <h1>质谱解谱工作流</h1>
+      <p id="model-status" role="status">正在读取模型配置</p>
+    </div>
+    <nav aria-label="工作流工具">
+      <a id="graph-link" href="/workflow/graph">流程图</a>
+      <a href="/workflow/console">历史与单步控制</a>
+    </nav>
+  </header>
+  <main class="workspace">
+    <form class="card spectrum-form" id="spectrum-form">
+      <div class="card-header">
+        <h2>谱图输入</h2>
+        <div class="examples">
+          <button type="button" id="load-example">槲皮素示例（15 峰）</button>
+          <button type="button" id="load-short-example">简化示例（4 峰）</button>
+        </div>
+      </div>
+      <label for="spectrum-file">选择谱图文件 <span>MGF 或峰表文本</span></label>
+      <input id="spectrum-file" type="file" accept=".mgf,.ms,.txt,text/plain">
+      <label for="spectrum-input">谱图文本</label>
+      <textarea id="spectrum-input" spellcheck="false" maxlength="250000" placeholder="载入示例，或粘贴一张标注前体质量与加合物的 MS/MS 谱图"></textarea>
+      <div class="actions">
+        <button type="submit" class="primary" id="run-button" disabled>运行解谱</button>
+        <button type="button" id="check-input" disabled>检查输入</button>
+        <button type="button" id="abort-run" hidden>中止运行</button>
+      </div>
+      <p id="input-feedback" class="feedback" role="status"></p>
+      <p id="model-hint" class="hint" hidden>在 <code>jiepu_agent/.env</code> 设置有效的 <code>DEEPSEEK_API_KEY</code> 及对应模型配置后刷新页面。模型配置前可先检查谱图输入。</p>
+    </form>
+
+    <section class="card" aria-labelledby="progress-heading">
+      <div class="card-header">
+        <h2 id="progress-heading">运行进度</h2>
+        <a id="export-run" hidden>导出运行记录</a>
+      </div>
+      <p id="run-status" class="feedback" role="status">等待提交谱图</p>
+      <ol id="stage-list" class="stages" aria-label="解谱阶段"></ol>
+      <section id="report-section" class="report" hidden>
+        <h3>解谱报告</h3>
+        <pre id="report-text"></pre>
+      </section>
+    </section>
+  </main>
+</body>
+</html>

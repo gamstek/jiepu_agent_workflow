@@ -117,3 +117,52 @@ def test_mass_warning_is_persisted_and_visible_without_reading_labels(tmp_path):
     altered=warnings[0].model_copy(update=dict(status="fail"))
     with pytest.raises(ValueError,match="formula check must target"):
         run.latest.validated_update(formula_assessment=run.latest.formula_assessment.model_copy(update=dict(checks=(altered,))))
+
+
+def test_s2_sends_only_program_eligible_candidates_and_rejects_an_invalid_reply(tmp_path):
+    replies = []
+
+    def handler(request):
+        messages = json.loads(request.content)["messages"]
+        schema = json.loads(messages[0]["content"].rsplit("\nJSON Schema:\n", 1)[1])
+        payload = json.loads(messages[1]["content"])
+        assert schema["title"] == "FormulaChoice"
+        allowed = payload["eligible_formula_ids"]
+        assert allowed and "f1" not in allowed
+        assert schema["properties"]["active_formula_ids"]["items"]["enum"] == allowed
+        assert [row["candidate_id"] for row in payload["formula_candidates"]] == allowed
+        assert [row["candidate_id"] for row in payload["formula_program_checks"]["candidates"]] == allowed
+        summary = payload["fact_card"]
+        assert summary["formula_candidates"] == payload["formula_candidates"]
+        assert {row["formula_candidate_id"] for row in summary["predicted_isotopes"]} == set(allowed)
+        assert payload["predicted_isotopes"] == summary["predicted_isotopes"]
+        assert {row["formula_candidate_id"] for row in summary["fragment_summary"]["by_formula"]} == set(allowed)
+        assert {row["formula_candidate_id"] for row in summary["formula_loss_summary"]["by_formula"]} == set(allowed)
+        table = summary["fragment_candidates"]
+        assert {row[table["columns"].index("formula_candidate_id")] for row in table["rows"]} <= set(allowed)
+        assert {cid for h in payload["precursor_interpretation"]["hypotheses"]
+                for cid in h["formula_candidate_ids"]} == set(allowed)
+        selection = [allowed[0], "f1"] if not replies else [allowed[0]]
+        replies.append(selection)
+        return httpx.Response(200, json={"choices": [{"message": {"content": json.dumps(
+            {"active_formula_ids": selection})}}]})
+
+    source = SpectrumInput.from_peak_pairs(spectrum_id="constructed-s2-eligibility",
+        pairs=(("137.0231", "100"), ("127.0388", "22"), ("99.0440", "5")),
+        precursor_mz="403.1385", declared_adduct="[M+H]+", precursor_source="user_declared")
+    run = service(tmp_path, handler)
+    run.run(source, run_id="formula-eligibility", single_step=True)
+    for _ in range(5):
+        if run.latest.formula_assessment:
+            break
+        run = service(tmp_path, handler)
+        run.resume(single_step=True)
+
+    assert len(replies) == 2
+    assert run.client.records[0]["output_failure_kind"] == "schema"
+    assessment = run.latest.formula_assessment
+    assert assessment.active_formula_ids == tuple(replies[1])
+    assert any(row.candidate_id == "f1" and row.disposition == "program_rejected"
+               for row in assessment.selection_records)
+    assert any(row.target_id == "f1" and row.status == "fail" for row in assessment.checks)
+    assert "f1" in {row.candidate_id for row in run.latest.facts_result.fact_card.formula_candidates}

@@ -58,6 +58,8 @@ class RuleRetriever:
         for topic,term in (("pmf_fragmentation","methoxy"),("glycoside_fragmentation","hexosyl"),("galloyl_composition","galloyl")):
             if topic in topics:terms.append(term)
         eligibility={p:rule_eligibility(p,stage,terms,adduct,capabilities) for p,_ in self.files}
+        self.kg_terms = tuple(terms)
+        self.kg_capabilities = tuple(capabilities)
         def compatible(path,text):
             if path.startswith("flavonoid-pmf-msms/") and "identification-limits" in path and "pmf_fragmentation" not in topics:return False
             title=text.splitlines()[0] if text else ""
@@ -65,6 +67,13 @@ class RuleRetriever:
             pos=bool(re.search(r"(?:^|[/_-])pos(?:itive)?(?:[_.-]|$)",path,re.I) or "正离子" in title or "positive" in title.lower())
             return not (adduct.endswith("+") and neg and not pos or adduct.endswith("-") and pos and not neg)
         eligible=[(p,t) for p,t in self.files if eligibility[p][0] and compatible(p,t)]
+        # A combined heading such as 正/负离子 is not negative-only. Keep the
+        # historical Markdown selection stable and let KG check each subheading.
+        self.kg_mixed_polarity_files = [
+            p for p, t in self.files if stage == Stage.SCAFFOLD and eligibility[p][0]
+            and re.search(r"(?:正[/、和]?负|负[/、和]?正)离子", t.splitlines()[0] if t else "")
+            and not compatible(p, t) and compatible(p, "")
+        ]
         priority=[]
         if "pmf_fragmentation" in topics:
             priority += ["flavonoid-pmf-msms/rules/pmf-flavone-dpi.md",

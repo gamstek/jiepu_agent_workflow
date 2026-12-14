@@ -41,19 +41,37 @@ def spectrum_profile(peaks, precursor_mz, strong_threshold_pct=3.0):
         calibration_status="not_calibrated", scope="绑定当前质量假设；前体附近峰不因此确证为母离子，不能据此宣称质量漂移已校正")
 
 
-def channel_evidence(calc, table, peaks, adduct, *, ppm_tol=CHANNEL_PPM):
+def channel_evidence(calc, table, peaks, adduct, *, ppm_tol=CHANNEL_PPM, capture_source=False):
     """Reuse original channels/windows, add weak hits without their intensity gate.
 
     The legacy matcher requires >=3% and a fraction of table intensity. That
     criterion remains recorded but is not an observation/detection threshold.
+    Source capture keeps each matching reference and every missing row before
+    presentation limits. It applies the same mass and intensity matching rules.
     """
     if not table or adduct not in ("[M+H]+", "[M-H]-"):
-        return [], [], dict(status="unavailable", rows=[], hard_veto_allowed=False)
+        missing = dict(status="unavailable", rows=[], hard_veto_allowed=False)
+        if capture_source:
+            missing.update(reference_table=table,
+                           availability_reason="no_reference_table" if not table else "unsupported_adduct")
+        return [], [], missing
+    reference_table = calc._SCORING_TABLES.get(table, {})
+    if capture_source and not reference_table.get("channels"):
+        return [], [], dict(status="unavailable", rows=[], hard_veto_allowed=False,
+                           reference_table=table, availability_reason="reference_table_not_loaded")
     values = [(float(p["mz"]), float(p.get("relative_intensity_pct", p.get("intensity", 0)))) for p in peaks]
-    _, contrasts = calc._match_scoring_channels(table, values, adduct, ppm_tol)
+    if capture_source:
+        _, contrasts = calc._match_scoring_channels(table, values, adduct, ppm_tol, retain_raw_contrasts=True)
+        for contrast in contrasts:
+            peak = peaks[contrast.pop("peak_index")]
+            contrast.update(peak_id=peak.get("peak_id"), tolerance_ppm=ppm_tol,
+                            tolerance_floor_mda=CHANNEL_FLOOR_MDA,
+                            scope="跨类通道仅作软参考；通道适用性及实验条件未核实")
+    else:
+        _, contrasts = calc._match_scoring_channels(table, values, adduct, ppm_tol)
     hits, missing = [], []
     want = "-" if adduct.endswith("-") else "+"
-    for channel, entries in calc._SCORING_TABLES.get(table, {}).get("channels", {}).items():
+    for channel, entries in reference_table.get("channels", {}).items():
         if calc._channel_polarity(channel) != want or calc._MOTHER_CHANNEL_RE.match(channel):
             continue
         for compound, reference in entries.items():
@@ -78,10 +96,17 @@ def channel_evidence(calc, table, peaks, adduct, *, ppm_tol=CHANNEL_PPM):
                 evidence_tier="reference" if plausible else "weak_reference",
                 scope="通道表软参考；质量窗含5mDa下限，不等同于碎片离子式通过20ppm核算；不确认具体结构"))
     hits.sort(key=lambda r: (-r["obs_int"], r["error_mda"], r["channel"], r["compound"]))
-    return hits, contrasts, dict(status="recorded", total_missing_reference_entries=len(missing), rows=missing[:8],
-        omitted_count=max(0, len(missing)-8), hard_veto_allowed=False,
+    rows = missing if capture_source else missing[:8]
+    applicability = dict(status="recorded", total_missing_reference_entries=len(missing), rows=rows,
+        omitted_count=len(missing)-len(rows), hard_veto_allowed=False,
         required_conditions=["规则确实适用于当前整体结构、极性和碎裂路径", "仪器/碰撞能可比", "输入峰表完整度和检出限已知"],
         scope="逐参考条目记录，截断不等于排除；未核实适用条件的缺峰仅列证据缺口")
+    if capture_source:
+        applicability.update(reference_table=table, reference_table_label=reference_table.get("table"),
+                             tolerance_ppm=ppm_tol, tolerance_floor_mda=CHANNEL_FLOOR_MDA,
+                             observation_matching="nearest_positive_peak_per_reference",
+                             contrast_matching="first_plausible_unclaimed_peak_per_reference")
+    return hits, contrasts, applicability
 
 
 def representative_channel_hits(hits, limit):

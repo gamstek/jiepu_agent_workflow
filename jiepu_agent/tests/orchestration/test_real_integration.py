@@ -1,4 +1,5 @@
 """Actual calculations/RDKit/web; only remote model responses use test transport."""
+import csv
 import json
 import threading
 import time
@@ -23,12 +24,26 @@ from macfin.web.workflow_app import create_workflow_app
 
 PROJECT = Path(__file__).resolve().parents[2]
 PROMPTS = PROJECT.parent / "outputs" / "otcml_single_test"
-SETTINGS = ModelSettings("https://test.invalid/v1", "test-only-secret", "test-model")
+# The original transport below indexes the full, untabulated request directly.
+SETTINGS = ModelSettings("https://test.invalid/v1", "test-only-secret", "test-model", s3_context_mode="legacy")
 SMILES = "Oc1ccc(cc1)C1=COc2cc(O)ccc2C1=O"
 
 
 def spectrum(name="ZGC0119-204060"):
-    return parse_spectrum((PROMPTS / f"{name}_prompt.txt").read_text(encoding="utf-8"), spectrum_id="test")
+    source = PROMPTS / f"{name}_prompt.txt"
+    if source.exists() or name not in {"ZGC0119-204060", "ZGC0001-204060"}:
+        return parse_spectrum(source.read_text(encoding="utf-8"), spectrum_id="test")
+    # Generated prompt files are optional. Reproduce the batch input from the original spectrum.
+    with (PROJECT.parent / "list_OTCML_positive_filtered_with_id.csv").open(encoding="utf-8-sig", newline="") as stream:
+        row = next((record for record in csv.DictReader(stream) if record["ID"] == name), None)
+    if row is None:
+        raise FileNotFoundError(source)
+    peaks = sorted((float(row[f"mz{i}"]), float(row[f"Intensity{i}"])) for i in range(1, 101)
+                   if row[f"mz{i}"] and row[f"Intensity{i}"])
+    maximum = max(y for x, y in peaks)
+    text = f">compound {name}\n>parentmass {row['PrecursorMass']}\n>ionization [M+H]+\n>ms2peaks\n"
+    text += "\n".join(f"{x:.4f} {y / maximum:.6f}" for x, y in peaks)
+    return parse_spectrum(text, spectrum_id="test")
 
 
 class ModelTransport:
@@ -68,6 +83,8 @@ class ModelTransport:
                     assignments=[]
                     for peak in payload["peaks"]:
                         if float(peak["relative_intensity_pct"]) <= 3: continue
+                        if abs(float(peak["mz"]) - float(payload["spectrum_metadata"]["precursor_mz"])) <= 0.005:
+                            continue  # The precursor has no fragment assignment.
                         fragment=next(f for f in payload["fragment_formula_candidates"]
                             if f["formula_candidate_id"]==fid and f["peak_id"]==peak["peak_id"])
                         assignments.append(dict(peak_id=peak["peak_id"],fragment_candidate_id=fragment["candidate_id"],
@@ -105,9 +122,9 @@ class ModelTransport:
                                         "usage": {"total_tokens": 100}})
 
 
-def service(tmp_path, model, **kwargs):
+def service(tmp_path, model, *, settings=SETTINGS, **kwargs):
     kwargs.setdefault("memory_mode","disabled")  # tests must not read developer experience cards
-    return WorkflowService(SETTINGS, output_dir=tmp_path, transport=httpx.MockTransport(model), **kwargs)
+    return WorkflowService(settings, output_dir=tmp_path, transport=httpx.MockTransport(model), **kwargs)
 
 
 @pytest.mark.parametrize("name,count,formula", [("ZGC0119-204060", 95, "C15H10O4"), ("ZGC0001-204060", 96, "C22H18O11")])

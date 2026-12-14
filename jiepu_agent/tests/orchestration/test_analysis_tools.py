@@ -55,13 +55,16 @@ def test_paths_keep_repeated_losses_branches_and_ambiguity():
 def test_mass_match_does_not_automatically_explain_a_peak():
     kwargs=dict(peaks=[dict(peak_id="p1",mz="139.039",relative_intensity_pct="100")],
         precursor_mz="459.0919",computed_peak_ids=["p1"],
-        fragments=[dict(candidate_id="ff1",formula_candidate_id="f1",peak_id="p1",ppm_abs="1")],
+        fragments=[dict(candidate_id="ff1",formula_candidate_id="f1",peak_id="p1",ppm_abs="1",charge=1)],
         paths=[],formula_candidate_id="f1",allowed_rule_ids=["r1"])
     result=peak_assignment_audit(assignments=[],**kwargs)
     assert result["unexplained_strong_peak_ids"]==["p1"]
     assignment=dict(peak_id="p1",fragment_candidate_id="ff1",channel="hypothesis",rule_refs=["r1"])
     result=peak_assignment_audit(assignments=[assignment],**kwargs)
     assert result["rows"][0]["status"]=="proposed" and not result["invalid_assignments"]
+    without_charge = {k: v for k, v in kwargs["fragments"][0].items() if k != "charge"}
+    missing = peak_assignment_audit(assignments=[assignment], **dict(kwargs, fragments=[without_charge]))
+    assert missing["invalid_assignments"] and missing["unexplained_strong_peak_ids"] == ["p1"]
     forged=peak_assignment_audit(assignments=[dict(assignment,fragment_candidate_id="ghost")],**kwargs)
     assert forged["invalid_assignments"] and forged["unexplained_strong_peak_ids"]==["p1"]
 

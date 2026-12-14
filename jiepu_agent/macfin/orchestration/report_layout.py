@@ -69,7 +69,7 @@ def peak_evidence_lines(state, labels, ranking=()):
         hypothesis = next((h for h in card.precursor_hypotheses if parent and h.hypothesis_id==parent.precursor_hypothesis_id),None)
         for peak in sorted(card.spectrum.peaks,key=lambda p:p.mz,reverse=True):
             row = rows.get(peak.peak_id)
-            assignment = row.assignment if row else None
+            assignment = (row.assignment or row.program_composition_assignment) if row else None
             fragment = fragments.get(assignment.fragment_candidate_id) if assignment else None
             formula_text, detail = "—", "尚无归属记录"
             if row and row.status=="precursor" and parent and hypothesis:
@@ -98,7 +98,12 @@ def peak_evidence_lines(state, labels, ranking=()):
                     if deltas:extra.append("丢失链："+" → ".join(deltas)+"Da")
                 if assignment.rule_claims:
                     extra.append("规则条款："+"、".join(c.rule_key for c in assignment.rule_claims))
-                if assignment.explanation_basis=="composition_relation":
+                if row.program_composition_assignment:
+                    if row.assignment:
+                        extra.append("程序独立核验组成关系 " + row.program_composition_assignment.loss_candidate_id)
+                    else:
+                        extra.append("程序补录组成；模型峰归属待核验")
+                elif assignment.explanation_basis=="composition_relation":
                     extra.append("组成关系已核对；机制、环来源及位置未确认")
                 if row.mass_match_tier=="expanded":extra.append("扩展质量窗匹配")
                 if any(c.status=="fail" for c in row.checks):extra.append("归属检查待修复")

@@ -1,0 +1,388 @@
+{
+  "cases": [
+    {
+      "id": "glycoside-isomers-node-6411",
+      "label": "node 6411 · 4′-methoxykaempferol-3-O-hexoside",
+      "source_path": "jiepu_agent/skills/flavonoid-glycoside-isomers/rules/cases.md",
+      "first_line": 6,
+      "last_line": 21,
+      "kind": "literature_msms_annotation",
+      "data": {
+        "aliases": [
+          "node 6411",
+          "6411",
+          "4′-methoxykaempferol-3-O-hexoside",
+          "4'-methoxykaempferol-3-O-hexoside"
+        ],
+        "reported_assignment": "4′-methoxykaempferol-3-O-hexoside",
+        "reported_aglycone": "4′-methoxykaempferol",
+        "flavonoid_subtype": "flavonol",
+        "publication": {
+          "doi": "10.1021/acs.analchem.8b05479",
+          "locator": "Figure 6 and conclusion"
+        },
+        "reference_usage": {
+          "intended_stages": [
+            "S4",
+            "S5",
+            "S6"
+          ],
+          "automatic_s3": false,
+          "scope": "负离子糖苷案例，供后续阶段对照糖基位置、甲氧基及结果报告。母核判断应独立核对本谱的苷元组成及其他证据。"
+        },
+        "precursor": {
+          "adduct": "[M-H]-",
+          "polarity": "negative",
+          "reported_nominal_mz": 461
+        },
+        "reported_observations": [
+          {
+            "kind": "nominal_loss_to_fragment",
+            "from_mz": 461,
+            "to_mz": 299,
+            "nominal_loss_da": 162,
+            "interpretation": "论文归为 O-己糖苷的己糖残基丢失。"
+          },
+          {
+            "kind": "nominal_loss",
+            "nominal_loss_da": 15,
+            "interpretation": "论文归为 CH₃• 自由基丢失，用于支持甲氧基取代。"
+          },
+          {
+            "kind": "intensity_ratio_as_reported",
+            "notation": "299/298 > 1.6",
+            "collision_energy_ev": 35,
+            "interpretation": "论文案例据此结合其他观测支持 O-3 糖基位置。"
+          },
+          {
+            "kind": "diagnostic_fragment_as_reported",
+            "reported_nominal_mz": 269,
+            "interpretation": "论文案例中用于支持 C-4′ 甲氧基位置，元素组成未提供。"
+          }
+        ],
+        "theoretical_checks": [
+          {
+            "reported_nominal_mz": 299,
+            "ion_formula": "C16H11O6−",
+            "theoretical_mz": "299.05611"
+          }
+        ],
+        "reported_context": [
+          "Couepia 属化学分类学资料用于辅助归属。"
+        ],
+        "limitations": [
+          "论文案例使用整数级 m/z，理论精确质量单独记录。",
+          "原文 Table 2 的比值和强度阈值为文献汇编。使用时核对离子模式、碰撞能和共同证据。",
+          "相同前体 m/z 或仅有 GNPS 自动匹配不足以区分异构体。",
+          "原文同时写出 `299/298 > 1.6` 和 [Y₀−H]•⁻/Y₀⁻，且将 m/z 299 标为 Y₀⁻。两种写法的分子分母次序需核对原谱，按原文记录。",
+          "m/z 269 为原文名义质量，未给元素组成。"
+        ],
+        "references": [
+          {
+            "source_path": "jiepu_agent/skills/flavonoid-glycoside-isomers/references/provenance.md",
+            "first_line": 7,
+            "last_line": 10,
+            "role": "publication"
+          },
+          {
+            "source_path": "jiepu_agent/skills/flavonoid-glycoside-isomers/references/provenance.md",
+            "first_line": 50,
+            "last_line": 59,
+            "role": "limitations"
+          },
+          {
+            "source_path": "jiepu_agent/skills/flavonoid-glycoside-isomers/rules/cases.md",
+            "first_line": 51,
+            "last_line": 56,
+            "role": "counterexamples"
+          },
+          {
+            "source_path": "jiepu_agent/skills/flavonoid-glycoside-isomers/references/provenance.md",
+            "first_line": 33,
+            "last_line": 39,
+            "role": "case_locator_and_threshold_context"
+          },
+          {
+            "source_path": "jiepu_agent/skills/flavonoid-glycoside-isomers/rules/negative-ion-position-rules.md",
+            "first_line": 38,
+            "last_line": 49,
+            "role": "comparison_and_applicability"
+          },
+          {
+            "source_path": "jiepu_agent/skills/flavonoid-glycoside-isomers/rules/methoxy-substituents.md",
+            "first_line": 21,
+            "last_line": 24,
+            "role": "reported_diagnostic_fragment"
+          }
+        ]
+      }
+    },
+    {
+      "id": "glycoside-isomers-node-7833",
+      "label": "node 7833 · 3′,4′-dimethoxymyricetin-3-O-dideoxyhexosyl-(1→2)-dideoxyhexoside",
+      "source_path": "jiepu_agent/skills/flavonoid-glycoside-isomers/rules/cases.md",
+      "first_line": 23,
+      "last_line": 38,
+      "kind": "literature_msms_annotation",
+      "data": {
+        "aliases": [
+          "node 7833",
+          "7833",
+          "3′,4′-dimethoxymyricetin-3-O-dideoxyhexosyl-(1→2)-dideoxyhexoside",
+          "3',4'-dimethoxymyricetin-3-O-dideoxyhexosyl-(1->2)-dideoxyhexoside"
+        ],
+        "reported_assignment": "3′,4′-dimethoxymyricetin-3-O-dideoxyhexosyl-(1→2)-dideoxyhexoside",
+        "reported_aglycone": "3′,4′-dimethoxymyricetin",
+        "flavonoid_subtype": "flavonol",
+        "publication": {
+          "doi": "10.1021/acs.analchem.8b05479",
+          "locator": "Conclusion"
+        },
+        "reference_usage": {
+          "intended_stages": [
+            "S4",
+            "S5",
+            "S6"
+          ],
+          "automatic_s3": false,
+          "scope": "负离子二糖苷案例，供后续阶段对照糖基位置和糖间键。糖间键和糖位采用可比分能谱，苷元组成须在本谱分支上核对。"
+        },
+        "precursor": {
+          "adduct": "[M-H]-",
+          "polarity": "negative",
+          "reported_nominal_mz": 637
+        },
+        "reported_observations": [
+          {
+            "kind": "nominal_loss_to_fragment",
+            "from_mz": 637,
+            "to_mz": 345,
+            "nominal_loss_da": 292,
+            "interpretation": "论文按两个 −146 u 糖残基解释为 O-二糖苷。"
+          },
+          {
+            "kind": "nominal_loss_to_fragment",
+            "from_mz": 637,
+            "to_mz": 473,
+            "nominal_loss_da": 164,
+            "interpretation": "论文案例记录 m/z 473 为二糖链中间碎片。"
+          },
+          {
+            "kind": "intensity_pairs_as_reported",
+            "notation": [
+              "345/344",
+              "330/329"
+            ],
+            "collision_energy_ev": 35,
+            "condition_source": "双碰撞能判别流程第 29 行",
+            "interpretation": "论文以这两组相邻离子支持 O-3 糖基位置。"
+          },
+          {
+            "kind": "nominal_loss",
+            "nominal_loss_da": 15,
+            "interpretation": "论文案例两次 −15 相关证据支持二甲氧基。"
+          },
+          {
+            "kind": "intermediate_ion_intensity",
+            "ion_role": "Yi−",
+            "collision_energy_ev": 15,
+            "interpretation": "论文案例用 15 eV 的中间含糖碎片强度支持 (1→2) 糖间键。"
+          }
+        ],
+        "theoretical_checks": [
+          {
+            "reported_nominal_mz": 345,
+            "ion_formula": "C17H13O8−",
+            "theoretical_mz": "345.06159"
+          }
+        ],
+        "limitations": [
+          "论文案例使用整数级 m/z，理论精确质量单独记录。",
+          "原文 Table 2 的比值和强度阈值为文献汇编。使用时核对离子模式、碰撞能和共同证据。",
+          "相同前体 m/z 或仅有 GNPS 自动匹配不足以区分异构体。",
+          "原案例未提供离子对的具体比值和 Yi⁻ 的实测相对强度。",
+          "dideoxyhexosyl 及每次 −146 u 按原文保留，糖残基元素式仍需原始证据核对。",
+          "15 eV 的二糖苷强度比较需要可比的低碰撞能谱，三糖苷另行判断。"
+        ],
+        "references": [
+          {
+            "source_path": "jiepu_agent/skills/flavonoid-glycoside-isomers/references/provenance.md",
+            "first_line": 7,
+            "last_line": 10,
+            "role": "publication"
+          },
+          {
+            "source_path": "jiepu_agent/skills/flavonoid-glycoside-isomers/references/provenance.md",
+            "first_line": 50,
+            "last_line": 59,
+            "role": "limitations"
+          },
+          {
+            "source_path": "jiepu_agent/skills/flavonoid-glycoside-isomers/rules/cases.md",
+            "first_line": 51,
+            "last_line": 56,
+            "role": "counterexamples"
+          },
+          {
+            "source_path": "jiepu_agent/skills/flavonoid-glycoside-isomers/references/provenance.md",
+            "first_line": 33,
+            "last_line": 39,
+            "role": "case_locator_and_threshold_context"
+          },
+          {
+            "source_path": "jiepu_agent/skills/flavonoid-glycoside-isomers/rules/negative-ion-position-rules.md",
+            "first_line": 38,
+            "last_line": 49,
+            "role": "comparison_and_applicability"
+          },
+          {
+            "source_path": "jiepu_agent/skills/flavonoid-glycoside-isomers/rules/interglycosidic-linkage.md",
+            "first_line": 32,
+            "last_line": 43,
+            "role": "linkage_and_counterexamples"
+          },
+          {
+            "source_path": "jiepu_agent/skills/flavonoid-glycoside-isomers/rules/collision-energy-workflow.md",
+            "first_line": 25,
+            "last_line": 29,
+            "role": "collision_energy_conditions"
+          }
+        ]
+      }
+    },
+    {
+      "id": "christia-apigenin-apiofuranoside",
+      "label": "apigenin-6-C-β-glucoside-4′-O-α-apiofuranoside",
+      "source_path": "jiepu_agent/skills/flavonoid-molecular-networking/rules/annotation-guidance.md",
+      "first_line": 37,
+      "last_line": 37,
+      "kind": "reported_nmr_confirmation",
+      "data": {
+        "aliases": [
+          "Christia vespertilionis",
+          "芹菜素糖苷",
+          "apigenin",
+          "芹菜素碳糖苷与氧糖苷衍生物"
+        ],
+        "family": "flavonoid",
+        "aglycone": "apigenin",
+        "category": "mixed_C_O_glycoside",
+        "sample": {
+          "taxon": "Christia vespertilionis",
+          "part": "leaf"
+        },
+        "evidence_level": "nmr_confirmation_reported_in_review",
+        "reported_methods": [
+          "CLMN",
+          "targeted isolation",
+          "NMR"
+        ],
+        "literature": {
+          "kind": "secondary_review",
+          "article": "jssc.70230",
+          "publication_year": 2025,
+          "original_reference": "[67]"
+        },
+        "missing_spectral_fields": [
+          "precursor_mz",
+          "adduct",
+          "product_ions",
+          "instrument",
+          "collision_energy"
+        ],
+        "reference_usage": {
+          "intended_stages": [],
+          "automatic_s3": false,
+          "scope": "供人工查阅化合物结构与样品来源。综述转述定向分离后经 NMR 确证。原资料缺少可按本谱前体与实测峰匹配的数据。"
+        },
+        "references": [
+          {
+            "source_path": "jiepu_agent/skills/flavonoid-molecular-networking/references/provenance.md",
+            "first_line": 7,
+            "last_line": 12,
+            "role": "review_source"
+          },
+          {
+            "source_path": "jiepu_agent/skills/flavonoid-molecular-networking/references/provenance.md",
+            "first_line": 49,
+            "last_line": 49,
+            "role": "reported_case_location"
+          },
+          {
+            "source_path": "jiepu_agent/skills/flavonoid-molecular-networking/references/provenance.md",
+            "first_line": 63,
+            "last_line": 63,
+            "role": "source_limitations"
+          }
+        ]
+      }
+    },
+    {
+      "id": "christia-apigenin-dimalonyl-apiofuranoside",
+      "label": "apigenin-6-C-β-[(4″,6″-O-dimalonyl)-glucoside]-4′-O-α-apiofuranoside",
+      "source_path": "jiepu_agent/skills/flavonoid-molecular-networking/rules/annotation-guidance.md",
+      "first_line": 37,
+      "last_line": 37,
+      "kind": "reported_nmr_confirmation",
+      "data": {
+        "aliases": [
+          "Christia vespertilionis",
+          "芹菜素糖苷",
+          "apigenin",
+          "含二丙二酰取代"
+        ],
+        "family": "flavonoid",
+        "aglycone": "apigenin",
+        "category": "mixed_C_O_glycoside",
+        "sample": {
+          "taxon": "Christia vespertilionis",
+          "part": "leaf"
+        },
+        "evidence_level": "nmr_confirmation_reported_in_review",
+        "reported_methods": [
+          "CLMN",
+          "targeted isolation",
+          "NMR"
+        ],
+        "literature": {
+          "kind": "secondary_review",
+          "article": "jssc.70230",
+          "publication_year": 2025,
+          "original_reference": "[67]"
+        },
+        "missing_spectral_fields": [
+          "precursor_mz",
+          "adduct",
+          "product_ions",
+          "instrument",
+          "collision_energy"
+        ],
+        "reference_usage": {
+          "intended_stages": [],
+          "automatic_s3": false,
+          "scope": "供人工查阅化合物结构与样品来源。综述转述定向分离后经 NMR 确证。原资料缺少可按本谱前体与实测峰匹配的数据。"
+        },
+        "references": [
+          {
+            "source_path": "jiepu_agent/skills/flavonoid-molecular-networking/references/provenance.md",
+            "first_line": 7,
+            "last_line": 12,
+            "role": "review_source"
+          },
+          {
+            "source_path": "jiepu_agent/skills/flavonoid-molecular-networking/references/provenance.md",
+            "first_line": 49,
+            "last_line": 49,
+            "role": "reported_case_location"
+          },
+          {
+            "source_path": "jiepu_agent/skills/flavonoid-molecular-networking/references/provenance.md",
+            "first_line": 63,
+            "last_line": 63,
+            "role": "source_limitations"
+          }
+        ]
+      }
+    }
+  ]
+}

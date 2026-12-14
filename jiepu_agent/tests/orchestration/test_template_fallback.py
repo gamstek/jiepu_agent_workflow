@@ -63,7 +63,8 @@ class NitrogenModel:
                 candidate_assessments=[dict(**t,confidence_level="weak",supports=[],uncertainty="Synthetic fixture")
                     for t in payload["report_targets"]])
         else:raise AssertionError(title)
-        return httpx.Response(200,json=dict(choices=[dict(finish_reason="stop",message=dict(content=json.dumps(answer)))],usage={}))
+        return httpx.Response(200,json=dict(choices=[dict(finish_reason="stop",message=dict(content=json.dumps(answer)))],
+            usage=dict(prompt_tokens=1750,completion_tokens=250,total_tokens=2000)))
 
 
 def test_nitrogen_formula_has_explicit_template_coverage_and_generic_definition():

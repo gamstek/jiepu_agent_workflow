@@ -1,4 +1,4 @@
-"""Real workflow backend, compatible with the existing read-only web console."""
+"""Web entry point and session APIs for the controlled MS/MS workflow."""
 import asyncio
 import json
 import re
@@ -16,6 +16,7 @@ from pydantic import BaseModel, Field
 
 from macfin.orchestration.input_parser import parse_spectrum
 from macfin.orchestration.model_client import ModelSettings
+from macfin.orchestration.recovery import ENGINE_VERSION
 from macfin.orchestration.service import WorkflowService, write_json
 from macfin.orchestration.workflow import WorkflowInterrupted
 from macfin.orchestration.experience import memory_configuration
@@ -295,8 +296,9 @@ def create_workflow_app(*, config_path="config/default.py", result_dir="result/w
     app = FastAPI(title="解谱 Agent LangGraph Workflow", version="0.21")
     app.state.workflow_manager = manager
     static = Path(__file__).parent / "static"
+    workflow_static = Path(__file__).parent / "static_dev"
     app.mount("/static", StaticFiles(directory=static), name="static")
-    app.mount("/workflow-assets",StaticFiles(directory=Path(__file__).parent/"static_dev"),name="workflow-assets")
+    app.mount("/workflow-assets", StaticFiles(directory=workflow_static), name="workflow-assets")
 
     def invoke(function, *args, **kwargs):
         try:
@@ -310,12 +312,32 @@ def create_workflow_app(*, config_path="config/default.py", result_dir="result/w
 
     @app.get("/")
     def index():
+        return FileResponse(workflow_static / "workflow-home.html")
+
+    @app.get("/workflow/console")
+    def console():
         html=(static/"index.html").read_text(encoding="utf-8")
         return HTMLResponse(html.replace("</body>",'<script src="/workflow-assets/workflow-controls.js"></script></body>'))
 
     @app.get("/workflow/graph")
     def graph_page():
-        return FileResponse(Path(__file__).parent / "static_dev" / "workflow-graph.html")
+        return FileResponse(workflow_static / "workflow-graph.html")
+
+    @app.get("/api/workflow/setup")
+    def setup():
+        if service_factory is not None:
+            return {"configured": True, "version": ENGINE_VERSION}
+        try:
+            settings = ModelSettings.from_config(manager.config_path)
+        except (ValueError, OSError, KeyError):
+            return {"configured": False, "version": ENGINE_VERSION}
+        return {"configured": True, "version": ENGINE_VERSION, "model": settings.model}
+
+    @app.post("/api/workflow/input/preview")
+    def preview_spectrum(body: ChatRequest):
+        spectrum = invoke(parse_spectrum, body.message, spectrum_id="input-check")
+        return {"peak_count": len(spectrum.peaks), "precursor_mz": str(spectrum.precursor_mz),
+                "adduct": spectrum.declared_adduct, "mass_convention": spectrum.mass_convention}
 
     @app.get("/api/workflow/graph")
     def graph_topology():

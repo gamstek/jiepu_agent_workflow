@@ -145,17 +145,31 @@ def core_decompositions(target_formula, core_formula, max_results=12):
     return results
 
 
-def scaffold_screen(formulas, peaks, adduct, formula_losses=(), channel_ppm_tol=15.0):
+def scaffold_screen(formulas, peaks, adduct, formula_losses=(), channel_ppm_tol=15.0, *,
+                    capture_source=False, precursor_adducts=None):
     from .calculations import calc,format_formula
     from .spectrum_evidence import channel_evidence, representative_channel_hits
     rows = []
     channel_cache = {}
+    source_evidence, source_cache = [], {}
     for f in formulas:
+        precursor_id = f.get("precursor_hypothesis_id")
+        branch_adduct = adduct if precursor_adducts is None else precursor_adducts.get(precursor_id)
         for subtype, (family, core) in CORE_TEMPLATES.items():
             options = core_decompositions(f["formula"], core)
+            table = calc._CLASS_TO_TABLE.get(subtype)
+            if capture_source:
+                key = (table, branch_adduct)
+                if key not in source_cache:
+                    source_cache[key] = channel_evidence(calc, table, peaks, branch_adduct,
+                                                         ppm_tol=channel_ppm_tol, capture_source=True)
+                source_hits, source_contrasts, source_missing = source_cache[key]
+                source_evidence.append(dict(formula_candidate_id=f["candidate_id"],
+                    precursor_hypothesis_id=precursor_id, family_id=family, subtype=subtype, core_formula=core,
+                    adduct=branch_adduct, composition_option_count=len(options), diagnostic_hits=source_hits,
+                    contrasting_channels=source_contrasts, missing_peak_applicability=source_missing))
             if not options:
                 continue
-            table = calc._CLASS_TO_TABLE.get(subtype)
             # The existing channel matcher is evidence only, not its old global
             # REJECT/score machinery. Its required 0-100 intensity scale is explicit.
             if table not in channel_cache:
@@ -196,13 +210,16 @@ def scaffold_screen(formulas, peaks, adduct, formula_losses=(), channel_ppm_tol=
             template_count=count,reason="存在有限模板拆分方案，尚非家族确证" if count else
             "当前CHO母核/修饰模板未覆盖该组成；须审查模板外母核定义，不能作为化学排除"))
     from .scaffold_constraints import registered_pair_constraints
-    return dict(scope="有限CHO母核/净修饰模板；未列出或无组合不等于化学排除；诊断表仅为证据参考",
+    screen = dict(scope="有限CHO母核/净修饰模板；未列出或无组合不等于化学排除；诊断表仅为证据参考",
                 core_pair_constraints=registered_pair_constraints(formulas),
                 channel_matching=dict(ppm_tolerance=channel_ppm_tol,absolute_floor_mda=5,
                     weak_intensity_gate="recorded_not_required",fragment_formula_search_is_independent=True),
                 template_coverage=coverage,formula_definitions=[dict(candidate_id=f["candidate_id"],formula=f["formula"]) for f in formulas],
                 rows=rows, catalog=[dict(subtype=s, family_id=f, core_formula=c,core_smiles=CORE_SMILES[s],
                     definition_source="registered",selection_field="subtype") for s, (f,c) in CORE_TEMPLATES.items()])
+    if capture_source:
+        screen["source_evidence"] = source_evidence
+    return screen
 
 
 def validate_core_definition(core_formula, core_smiles, target_formula, subtype=None, family_id=None):
@@ -352,64 +369,18 @@ def basic_peak_relationships(losses, formula_losses=()):
         scope="全部S1母式的库匹配/元素差量基础连接图；保留条件候选，不截断边、不搜索路径、不判母核或实际裂解顺序")
 
 
-def fragment_relationships(losses=(), peak_intensities=None, max_paths=80, max_depth=3, formula_losses=(), basic_relationships=None):
-    # Legacy/offline callers may build the graph here. Production S3 must read
-    # the S1 graph, then apply its active formulas before spending path budgets.
-    graph=basic_relationships if basic_relationships is not None else basic_peak_relationships(losses,formula_losses)
-    peak_intensities=peak_intensities or {}
-    candidates={f["candidate_id"]:f for f in formula_losses}
-    edges=[]
-    for n in graph["edges"]:
-        selected=[candidates[cid] for cid in n["formula_loss_candidate_ids"] if cid in candidates]
-        if n["library_loss_formulas"] or selected:
-            matches=[dict(formula=f) for f in n["library_loss_formulas"]]
-            existing={m["formula"] for m in matches}
-            matches += [dict(formula=f["loss_formula"]) for f in selected if f["loss_formula"] not in existing]
-            edges.append(dict(observation_id=n["observation_id"],from_peak_id=n["from_peak_id"],to_peak_id=n["to_peak_id"],
-                precursor_hypothesis_id=n.get("precursor_hypothesis_id"),
-                delta_da=n["delta_da"],match_status=n["library_match_status"],matches=matches,
-                formula_ids={f["formula_candidate_id"] for f in selected}))
-    outgoing, incoming = defaultdict(list), defaultdict(list)
-    for n in edges:
-        outgoing[n["from_peak_id"]].append(n); incoming[n["to_peak_id"]].append(n)
-    paths = []
-    expanded = 0
-    def walk(node, route):
-        nonlocal expanded
-        if len(route) >= max_depth or expanded >= 6000:
-            return
-        for edge in outgoing[node]:
-            if route and edge["precursor_hypothesis_id"]!=route[0]["precursor_hypothesis_id"]:continue
-            if expanded >= 6000:
-                break
-            expanded += 1
-            chain = route+[edge]
-            if len(chain) >= 2:
-                labels = [[m["formula"] for m in n["matches"]] for n in chain]
-                counts = Counter(x for terms in labels for x in set(terms))
-                ids = [n["observation_id"] for n in chain]
-                conditioned=[n["formula_ids"] for n in chain if n["formula_ids"]]
-                shared=set.intersection(*conditioned) if conditioned else set()
-                if conditioned and not shared:continue
-                paths.append(dict(path_id="path-"+hashlib.sha256("/".join(ids).encode()).hexdigest()[:12],
-                    precursor_hypothesis_id=chain[0]["precursor_hypothesis_id"],
-                    peak_ids=[chain[0]["from_peak_id"]]+[n["to_peak_id"] for n in chain], loss_ids=ids,
-                    possible_loss_formulas=labels, net_loss_da=sum(float(n["delta_da"]) for n in chain),
-                    repeated_loss_formulas=[x for x,n in counts.items() if n > 1],formula_candidate_ids=sorted(shared)))
-                paths[-1]["edge_evidence_kinds"]=["library_match" if n["match_status"]=="available" else "formula_difference" for n in chain]
-            walk(edge["to_peak_id"], chain)
-    for node in tuple(outgoing):
-        walk(node, [])
-    paths.sort(key=lambda p:("formula_difference" in p["edge_evidence_kinds"],p["peak_ids"][0] is not None,
-        not bool(p["repeated_loss_formulas"]),len(p["loss_ids"]),
-        -sum(peak_intensities.get(pid,0) for pid in p["peak_ids"] if pid),p["path_id"]))
-    endpoints = Counter((p["peak_ids"][0],p["peak_ids"][-1]) for p in paths)
-    for n in edges:
-        endpoints[(n["from_peak_id"],n["to_peak_id"])] += 1
-    return dict(paths=paths[:max_paths], branch_peak_ids=[p for p, es in outgoing.items() if len(es)>1],
-        convergence_peak_ids=[p for p,es in incoming.items() if len(es)>1],
-        ambiguous_endpoint_pairs=[list(pair) for pair,count in endpoints.items() if count>1],
-        scope=f"仅已计算峰、库匹配或经元素差量核对的质量差；最多{max_depth}级、输出前{max_paths}条路径，最多展开6000条边（本次{expanded}）；路径不是机制确证")
+def fragment_relationships(losses=(), peak_intensities=None, max_paths=80, max_depth=3, formula_losses=(),
+                           basic_relationships=None, *, max_expansions=6000, formula_hypotheses=None,
+                           strict_loss_candidate_ids=(), distinguishing_peak_ids=None,
+                           max_topology_transitions=60000, adaptive_search=True):
+    """Reuse S1 observations in S3, or build the same graph for offline callers."""
+    from .fragment_paths import search_paths
+    graph = basic_relationships if basic_relationships is not None else basic_peak_relationships(losses, formula_losses)
+    return search_paths(graph, formula_losses, peak_intensities or {}, max_paths=max_paths, max_depth=max_depth,
+                        max_expansions=max_expansions, formula_hypotheses=formula_hypotheses,
+                        strict_loss_candidate_ids=strict_loss_candidate_ids,
+                        distinguishing_peak_ids=distinguishing_peak_ids or {},
+                        max_topology_transitions=max_topology_transitions, adaptive_search=adaptive_search)
 
 
 def modification_plan_check(core_formula, modifications, target_formula, allowed_core_formulas, allowed_compositions=None,
@@ -452,18 +423,18 @@ def modification_plan_check(core_formula, modifications, target_formula, allowed
 def peak_assignment_audit(peaks, precursor_mz, computed_peak_ids, fragments, paths, assignments,
                           formula_candidate_id, allowed_rule_ids, strong_threshold_pct=3.0, formula_losses=(),loss_observations=(),
                           rule_sources=None,core_subtype=None,adduct=None,formulas=(),precursor_hypotheses=()):
+    from .audit_evidence import audit_row_index
     from .spectrum_evidence import fragment_mass_tier, spectrum_profile
     by_peak = defaultdict(list)
-    fragment_map = {f["candidate_id"]: f for f in fragments}
-    path_map = {p["path_id"]:p for p in paths}
-    formula_loss_map = {f["candidate_id"]:f for f in formula_losses}
+    fragment_map = audit_row_index(fragments, "candidate_id")
+    path_map = audit_row_index(paths, "path_id")
+    formula_loss_map = audit_row_index(formula_losses, "candidate_id")
     formula_hypothesis=next((f.get("precursor_hypothesis_id") for f in formulas if f["candidate_id"]==formula_candidate_id),None)
-    observation_map = {o["observation_id"]:o for o in loss_observations}
-    peak_map = {p["peak_id"]:p for p in peaks}
+    observation_map = audit_row_index(loss_observations, "observation_id")
+    peak_map = audit_row_index(peaks, "peak_id")
     for a in assignments:
         by_peak[a["peak_id"]].append(a)
-    known = {p["peak_id"] for p in peaks}
-    errors = [f"unknown peak {pid}" for pid in by_peak if pid not in known]
+    errors = [f"unknown peak {pid}" for pid in by_peak if pid not in peak_map]
     rows, unexplained = [], []
     for p in peaks:
         pid = p["peak_id"]
@@ -483,7 +454,10 @@ def peak_assignment_audit(peaks, precursor_mz, computed_peak_ids, fragments, pat
                 and f.get("charge")==(-1 if adduct and adduct.endswith("-") else 1))
             path_ok = a.get("path_id") is None or bool(path and pid in path["peak_ids"] and
                 (not path.get("precursor_hypothesis_id") or path["precursor_hypothesis_id"]==formula_hypothesis) and
-                (not path.get("formula_candidate_ids") or formula_candidate_id in path["formula_candidate_ids"]))
+                (not path.get("formula_candidate_ids") or formula_candidate_id in path["formula_candidate_ids"]) and
+                (not path.get("fragment_candidate_ids") or any(
+                    peak == pid and ion in (None, a.get("fragment_candidate_id"))
+                    for peak, ion in zip(path["peak_ids"], path["fragment_candidate_ids"]))))
             loss=formula_loss_map.get(a.get("loss_candidate_id"))
             loss_ok=a.get("loss_candidate_id") is None or bool(loss and loss["to_fragment_id"]==a.get("fragment_candidate_id") and loss["formula_candidate_id"]==formula_candidate_id)
             observation=observation_map.get(a.get("loss_observation_id"))
@@ -517,7 +491,7 @@ def peak_assignment_audit(peaks, precursor_mz, computed_peak_ids, fragments, pat
             reasons=[]
             if not numeric:reasons.append(f"fragment_candidate_id={a.get('fragment_candidate_id')}不属于本峰/{formula_candidate_id}或质量误差超标")
             if not rules_ok:reasons.append(f"rule_refs={a.get('rule_refs')}不是有效规则ID")
-            if not path_ok:reasons.append(f"path_id={a.get('path_id')}不存在或不包含本峰/公式")
+            if not path_ok:reasons.append(f"path_id={a.get('path_id')}不存在或与本峰、母式或碎片候选不符")
             if not loss_ok:reasons.append(f"loss_candidate_id={a.get('loss_candidate_id')}无效；请使用formula_loss_candidates中本峰的floss-开头candidate_id，库观测ID应填loss_observation_id")
             if not observation_ok:reasons.append(f"loss_observation_id={a.get('loss_observation_id')}不指向本峰")
             if not polarity_ok:reasons.append("通道明确标注的离子极性与碎片电荷相反，不能跨极性套用")

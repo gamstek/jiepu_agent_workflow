@@ -101,3 +101,28 @@ def test_exhausted_reference_repair_preserves_good_candidate_and_original_issue(
     # Unknown ID is kept in the repair ledger, never registered as usable evidence.
     assert all(e.evidence_id!="call-not-in-this-run" for e in run.latest.evidence_registry)
     assert all(a.outcome!="invalid_output" for a in attempts)
+
+
+def test_wrong_analysis_binding_can_be_repaired_without_replacing_the_candidate(tmp_path):
+    remote = NitrogenModel()
+    seen = []
+
+    def change(title, payload, answer):
+        if title != "ScaffoldChoice":
+            return
+        candidate = answer["candidates"][0]
+        seen.append(payload)
+        if len(seen) == 1:
+            candidate["analysis"] = dict(target_id="different", target_kind="structure", confidence_level="weak",
+                                         uncertainty="Synthetic fixture")
+
+    run = service(tmp_path, rewrite(remote, change))
+    run.run(nitrogen_spectrum(), run_id="repair-analysis-binding")
+
+    assert len(seen) == 2
+    repair = seen[1]["scaffold_reference_repair_task"]
+    assert repair["target_candidate_ids"] == ["sc-N"]
+    assert {issue["field_path"]: issue["suggested_id"] for issue in repair["reference_issues"]} == {
+        "$.analysis.target_kind": "scaffold", "$.analysis.target_id": "sc-N",
+    }
+    assert run.latest.validation_report.selected_structure_ids == ("str-N",)

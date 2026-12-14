@@ -1,6 +1,7 @@
 """Core-definition errors are repairable proposals, not chemical vetoes."""
 import copy
 import json
+from dataclasses import replace
 
 import httpx
 import pytest
@@ -9,8 +10,11 @@ from macfin.orchestration.analysis_tools import (
     CORE_SMILES,evaluate_scaffold,modification_plan_check,scaffold_screen,
 )
 from macfin.orchestration.schemas import Stage
-from test_real_integration import ModelTransport,service,spectrum
+from test_real_integration import SETTINGS,ModelTransport,service,spectrum
 from test_template_fallback import NitrogenModel,nitrogen_spectrum
+
+# The historical transport reads full fact fields and previous_attempt.program_outputs.
+DEFINITION_SETTINGS = replace(SETTINGS, s3_context_mode="legacy")
 
 
 def flavone_screen():
@@ -71,7 +75,7 @@ def test_registered_core_gets_focused_s3_repair_and_then_reaches_assembly(tmp_pa
             check=feedback["program_outputs"][0]
             assert "screen" not in check["arguments"] and "C9H6O2" in check["output"]["checks"][0]["reason"]
             assert check["output"]["registered_definition"]["core_smiles"]==CORE_SMILES["isoflavone"]
-    run=service(tmp_path,rewrite(remote,change));run.run(spectrum(),run_id="registered-repair")
+    run=service(tmp_path,rewrite(remote,change),settings=DEFINITION_SETTINGS);run.run(spectrum(),run_id="registered-repair")
     assert [a.outcome for a in run.latest.attempt_history if a.stage_id==Stage.SCAFFOLD]==["failed","partial"]
     assert run.latest.validation_report.selected_structure_ids==("str1",)
     assert run.latest.scaffold_assessment.candidates[0].core_smiles==CORE_SMILES["isoflavone"]
@@ -89,7 +93,7 @@ def test_incremental_s3_repair_keeps_previously_accepted_candidates_and_peak_evi
             answer["candidates"].append(bad)
         else:
             answer["candidates"][0]["candidate_id"]="sc2"
-    run=service(tmp_path,rewrite(remote,change));run.run(spectrum(),run_id="incremental-core-repair")
+    run=service(tmp_path,rewrite(remote,change),settings=DEFINITION_SETTINGS);run.run(spectrum(),run_id="incremental-core-repair")
     attempts=[a for a in run.latest.attempt_history if a.stage_id==Stage.SCAFFOLD]
     assert len(attempts)==2
     first=next(c for c in attempts[0].result.candidates if c.candidate_id=="sc1")
@@ -111,13 +115,31 @@ def test_generic_core_definition_can_be_repaired_in_s3_without_changing_family(t
 
 
 def test_exhausted_registered_repair_preserves_class_hypothesis_without_structure(tmp_path):
+    # Exercise three failed definitions. Identical retries are discarded before evaluation.
+    attempts = iter(("O=C1C=COc2ccccc12", "O=C1CCOc2ccccc12", "O=C1CCc2ccccc21"))
     def change(title,payload,answer):
         if title=="ScaffoldChoice":
-            answer["candidates"][0].update(core_formula="C15H10O2",core_smiles="O=C1C=COc2ccccc12")
-    run=service(tmp_path,rewrite(ModelTransport(),change));run.run(spectrum(),run_id="unrepaired-core")
+            answer["candidates"][0].update(core_formula="C15H10O2",core_smiles=next(attempts))
+    run=service(tmp_path,rewrite(ModelTransport(),change),settings=DEFINITION_SETTINGS);run.run(spectrum(),run_id="unrepaired-core")
     assert len([a for a in run.latest.attempt_history if a.stage_id==Stage.SCAFFOLD])==3
     assert run.latest.validation_report.decision=="abstain"
     assert run.latest.scaffold_assessment.candidates[0].subtype=="isoflavone"
+    assert not any(a.stage_id==Stage.ASSEMBLY for a in run.latest.attempt_history)
+    assert not run.latest.excluded_family_ids
+
+
+def test_repeated_failed_definition_is_rejected_but_first_hypothesis_remains_in_history(tmp_path):
+    def change(title,payload,answer):
+        if title=="ScaffoldChoice":
+            answer["candidates"][0].update(core_formula="C15H10O2",core_smiles="O=C1C=COc2ccccc12")
+    run=service(tmp_path,rewrite(ModelTransport(),change),settings=DEFINITION_SETTINGS)
+    run.run(spectrum(),run_id="repeated-core")
+    attempts=[a for a in run.latest.attempt_history if a.stage_id==Stage.SCAFFOLD]
+    assert len(attempts)==3 and attempts[0].result.candidates[0].subtype=="isoflavone"
+    for attempt in attempts[1:]:
+        assert not attempt.result.candidates
+        assert any("重复提交" in row.reason for row in attempt.result.rejected)
+    assert run.latest.validation_report.decision=="abstain"
     assert not any(a.stage_id==Stage.ASSEMBLY for a in run.latest.attempt_history)
     assert not run.latest.excluded_family_ids
 
@@ -139,7 +161,7 @@ def test_s4_wrong_same_formula_topology_is_retried_instead_of_ignored(tmp_path):
         if title=="ModificationChoice":
             count+=1
             if count==1:answer["candidates"][0]["core_smiles"]=CORE_SMILES["flavone"]
-    run=service(tmp_path,rewrite(ModelTransport(),change));run.run(spectrum(),run_id="bound-parent-core")
+    run=service(tmp_path,rewrite(ModelTransport(),change),settings=DEFINITION_SETTINGS);run.run(spectrum(),run_id="bound-parent-core")
     assert count==2 and run.latest.validation_report.selected_structure_ids==("str1",)
     failed=next(a for a in run.latest.attempt_history if a.stage_id==Stage.MODIFICATION)
     assert any(c.check_id.endswith(":parent_core_binding") and c.status=="fail" for c in failed.result.candidates[0].consistency_checks)

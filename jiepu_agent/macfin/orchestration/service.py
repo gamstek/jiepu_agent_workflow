@@ -4,6 +4,7 @@ from contextlib import ExitStack
 from datetime import datetime, timezone
 from pathlib import Path
 
+from .audit_log import RunAudit, compact_json
 from .calculations import ToolRunner,search_configuration
 from .model_client import JsonModelClient
 from .real_nodes import RealNodes
@@ -31,7 +32,7 @@ def write_json(path, payload):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_suffix(path.suffix + ".tmp")
-    temporary.write_text(json.dumps(payload, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
+    temporary.write_text(compact_json(payload), encoding="utf-8")
     temporary.replace(path)
 
 
@@ -134,6 +135,23 @@ def candidate_peak_risk_lines(state):
     return lines
 
 
+def program_composition_lines(state, presenter, heading):
+    assessment = state.scaffold_assessment
+    if not assessment or not assessment.program_composition_evidence:
+        return []
+    lines = ["", f"{heading} 程序严格核验的组成关系",
+        "以下关系以列出的分子式和前体分支为条件。多条备选并列保留。母核、环位置和裂解机理由独立证据判断。"]
+    for group in assessment.program_composition_evidence:
+        lines.append(f"- `{group.peak_id}`（m/z {group.observed_mz}） · "
+            f"`{group.formula_candidate_id}` / `{group.precursor_hypothesis_id}` · {len(group.alternatives)} 条关系")
+        for item in group.alternatives:
+            source = "条件前体" if item.from_peak_id is None else f"`{item.from_peak_id}`"
+            lines.append(f"  - {source}（m/z {item.source_mz}）→ `{item.fragment_ion_formula}`（`{item.fragment_candidate_id}`），"
+                f"差量 `{item.loss_formula}`，误差 {item.error_mda} mDa。"
+                f"关系 `{item.loss_candidate_id}`，观测 `{item.observation_id}`，依据 {presenter.refs(item.evidence_refs)}。")
+    return lines
+
+
 def render_audit_report(state, tool_calls=(),scoring_config=None):
     presenter=EvidencePresenter(state,tool_calls)
     report = state.validation_report
@@ -178,6 +196,12 @@ def render_audit_report(state, tool_calls=(),scoring_config=None):
         lines += ["", "### 母核模板覆盖"]
         lines += [f"- {r.formula_candidate_id}：{r.status}，组合模板{r.template_count}个；{r.reason}。"
                   for r in state.scaffold_assessment.template_coverage]
+    if state.scaffold_assessment and state.scaffold_assessment.pending_candidates:
+        lines += ["", "### 待核验母核组合"]
+        labels = {"eligible": "存在已登记的组成方案", "template_gap": "模板覆盖有缺口"}
+        lines += [f"- `{r.formula_candidate_id}` / `{r.precursor_hypothesis_id}` / {r.subtype}。{labels[r.status]}。"
+                  f"证据 {presenter.refs(r.evidence_refs)}。" for r in state.scaffold_assessment.pending_candidates]
+    lines += program_composition_lines(state, presenter, "###")
     lines += ["", "### 母核与修饰假设"]
     for c in scaffolds:
         lines.append(f"- {c.family_id} / {c.subtype or '未定'}；候选ID `{c.candidate_id}`；证据：{presenter.refs(c.evidence_refs)}")
@@ -196,7 +220,8 @@ def render_audit_report(state, tool_calls=(),scoring_config=None):
         for path in relations.paths[:12]:
             labels = " → ".join(peak_label(pid) for pid in path.peak_ids)
             losses = " / ".join("或".join(terms) for terms in path.possible_loss_formulas)
-            lines.append(f"- `{path.path_id}`：{labels}；边匹配：{losses}；重复丢失：{','.join(path.repeated_loss_formulas) or '无'}。")
+            branch = f"{path.precursor_hypothesis_id or '前体未指定'} / {','.join(path.formula_candidate_ids) or '仅库匹配'}"
+            lines.append(f"- `{path.path_id}`（{branch}）{labels}，逐步候选为 {losses}，重复丢失为 {','.join(path.repeated_loss_formulas) or '无'}。")
         lines += [f"- 分支节点：{', '.join(peak_label(p) for p in relations.branch_peak_ids) or '未检出'}。",
                   f"- 汇合节点：{', '.join(peak_label(p) for p in relations.convergence_peak_ids) or '未检出'}。",
                   "- 不同路径可有相同净质量差；上述均为质量/规则支持的路径假设，未当作实测反应顺序。"]
@@ -212,7 +237,7 @@ def render_audit_report(state, tool_calls=(),scoring_config=None):
                       "proposed为规则引用假设；composition_supported仅为已复核组成关系，机制、环来源及位置仍未确认。",
                       "|峰号|m/z|相对强度%|状态|离子式|来源侧／通道假设|规则|证据层级|", "|---|---|---|---|---|---|---|---|"]
             for row in audit.rows:
-                p, a = peak_map[row.peak_id], row.assignment
+                p, a = peak_map[row.peak_id], row.assignment or row.program_composition_assignment
                 fragment = fragment_map.get(a.fragment_candidate_id) if a else None
                 channel = ((a.region+" / "+a.channel).replace("|","／").replace("\n"," ")) if a else "尚未归属"
                 label={"not_computed":"未纳入本轮计算","unexplained":"已计算，尚未解释","proposed":"归属假设","composition_supported":"组成关系已核对","precursor":"声明前体附近"}[row.status]
@@ -221,6 +246,13 @@ def render_audit_report(state, tool_calls=(),scoring_config=None):
                 detail=f"离子式={layers.ion_formula.value}；差量={layers.element_difference.value}；规则={layers.rule_applicability.value}；机制={layers.mechanism.value}；来源={layers.region.value}；位置={layers.position.value}"
                 if row.assignment:
                     detail+=f"；质量级别={row.mass_match_tier}，实际{row.fragment_ppm_abs}ppm/搜索窗{row.search_tolerance_ppm}ppm"
+                if row.program_composition_assignment:
+                    loss_id = row.program_composition_assignment.loss_candidate_id
+                    if row.assignment:
+                        detail += f"；程序独立核验组成关系 {loss_id}"
+                    else:
+                        label = "程序补录组成"
+                        detail = f"严格组成关系 {loss_id}；模型峰归属待核验"
                 lines.append(f"|{p.peak_id}|{p.mz}|{float(p.relative_intensity_pct):.3f}|{label}|{fragment.ion_formula if fragment else ''}|{channel}；归属自评：{confidence}|{presenter.refs(a.rule_refs) if a else ''}|{detail}|")
             lines += ["- 归属检查记录："+message for message in audit.annotation_errors]
     lines += ["", "### 结构候选"]
@@ -341,6 +373,7 @@ def render_report(state, tool_calls=(),scoring_config=None):
             lines += formula_details_lines(state,presenter,labels)
             lines += [line.replace("### ","#### ",1) if line.startswith("### ") else line for line in formula_review_lines(state)]
     lines += ["", "### 五、逐峰证据"]+peak_evidence_lines(state,labels,ranking)
+    lines += program_composition_lines(state, presenter, "####")
     lines += [line.replace("### ","#### ",1) if line.startswith("### ") else line for line in candidate_lines]
     if synthesis:
         lines += ["", "#### 候选排序与置信度", "以下为模型综合自评，未经过统计校准；不是结构正确率。",
@@ -378,8 +411,11 @@ class WorkflowService:
         self.prediction_export = None
         self.emit = emit or (lambda *args: None)
         self.cancelled = cancelled or (lambda: False)
-        self.runner = ToolRunner(emit=self.emit, cancelled=self.cancelled,persist=self.save_audit)
-        self.client = JsonModelClient(settings, emit=self.emit, cancelled=self.cancelled, transport=transport,persist=self.save_audit)
+        self._audit = None
+        self._control_count = None
+        self.runner = ToolRunner(emit=self.emit, cancelled=self.cancelled, persist=lambda: self._record("tool"))
+        self.client = JsonModelClient(settings, emit=self.emit, cancelled=self.cancelled, transport=transport,
+                                      persist=lambda: self._record("model"))
         self.search_configuration=search_configuration(elements=elements,max_formulas=max_formulas,max_peaks=max_peaks)
         self.memory_configuration=memory_configuration(mode=memory_mode,root=memory_dir)
         self.execution_configuration=dict(search=self.search_configuration,memory=self.memory_configuration)
@@ -390,9 +426,27 @@ class WorkflowService:
         self.graph_info = None
         self.control_events = []
 
+    def _record(self, kind, *, snapshot=False):
+        records = self.runner.records if kind == "tool" else self.client.records
+        if self._audit is None:
+            # Studio owns its checkpoint lifecycle and reads arrays between nodes.
+            write_json(self.output_dir / f"{kind}_calls.json", records)
+        else:
+            self._audit.record(kind, records, snapshot=snapshot)
+
     def save_audit(self):
-        write_json(self.output_dir / "tool_calls.json",self.runner.records)
-        write_json(self.output_dir / "model_calls.json",self.client.records)
+        for kind in ("tool", "model"):
+            self._record(kind, snapshot=True)
+            if self._audit is not None:
+                journal = self._audit.calls[kind]
+                if journal.dirty or not journal.snapshot.exists():
+                    write_json(journal.snapshot, journal.previous)
+                    journal.dirty = False
+
+    def _save_controls(self):
+        if self._control_count != len(self.control_events):
+            write_json(self.output_dir / "control_events.json", self.control_events)
+            self._control_count = len(self.control_events)
 
     def bundle(self):
         return dict(engine="workflow", state=self.latest.model_dump(mode="json") if self.latest else None,
@@ -406,14 +460,15 @@ class WorkflowService:
                     prediction_export=self.prediction_export)
 
     def save(self):
-        write_json(self.output_dir / "workflow.json", self.bundle())
-        write_json(self.output_dir / "tool_calls.json", self.runner.records)
-        write_json(self.output_dir / "model_calls.json", self.client.records)
-        write_json(self.output_dir / "control_events.json",self.control_events)
-        write_json(self.output_dir / "evidence_index.json",build_evidence_index(self.latest,self.runner.records))
+        if self._audit is not None and self._audit.failed:
+            return
+        self.save_audit()
+        self._save_controls()
+        bundle = self.bundle()
+        write_json(self.output_dir / "evidence_index.json", bundle["evidence_index"])
         if self.latest:
-            write_json(self.output_dir/"candidate_scores.json",score_candidates(self.latest,configuration=self.scoring_configuration))
-            write_json(self.output_dir/"candidate_progress.json",candidate_progress(self.latest))
+            write_json(self.output_dir/"candidate_scores.json", bundle["candidate_scores"])
+            write_json(self.output_dir/"candidate_progress.json", bundle["candidate_progress"])
             write_json(self.output_dir/"formula_review_records.json",
                 [r.model_dump(mode="json") for r in self.latest.formula_assessment.review_records] if self.latest.formula_assessment else [])
         if self.latest and self.latest.facts_result:
@@ -422,6 +477,7 @@ class WorkflowService:
             if getattr(self, "_fact_artifacts_revision", None) != revision:
                 write_fact_card_artifacts(self.output_dir, card)
                 self._fact_artifacts_revision = revision
+        write_json(self.output_dir / "workflow.json", bundle)
 
     def run(self, spectrum, *, run_id,single_step=False):
         initial = WorkflowState.from_spectrum(run_id=run_id, spectrum=spectrum,
@@ -456,6 +512,7 @@ class WorkflowService:
         def publish(state):
             self.latest = state
             event = state.events[-1]
+            self._audit.event(event)
             index = list(Stage).index(event.stage_id) + 1
             if event.kind == "stage_started":
                 self.runner.begin_attempt(state.current_attempt_id)
@@ -466,7 +523,10 @@ class WorkflowService:
             else:
                 self.emit("tool_result", {"tool_name": "workflow_control", "content":
                     f"{event.stage_id.value} {event.kind}: {event.reason}", "workflow_event": event.model_dump(mode="json")})
-            self.save()
+            # Keep the first in-flight run discoverable by Web after a crash.
+            # Subsequent intermediate events are streamed, not full snapshots.
+            if not single_step and (event.sequence == 1 or event.kind in ("route", "retry", "backtrack")):
+                self.save()
 
         try:
             with ExitStack() as stack:
@@ -474,27 +534,32 @@ class WorkflowService:
                 current_fingerprint,packages=fingerprint(self.client.settings,self.runner.version,family_reviews=self.family_reviews,
                     execution_scope=self.execution_configuration)
                 path=self.output_dir/"run.json"
+                self._audit = RunAudit(self.output_dir, run_id)
                 if initial is not None:
                     if path.exists():raise ValueError("输出目录已有运行清单；使用resume或新的输出目录")
                     manifest=dict(run_id=run_id,input_hash=initial.input_hash,fingerprint=current_fingerprint,
+                                  audit_format=self._audit.format,
                                   engine_version=ENGINE_VERSION,packages=packages,family_reviews=self.family_reviews.model_dump(mode="json"),
                                   context_policy=workflow_catalog(),
                                   memory_configuration=self.memory_configuration,
                                   created_at=datetime.now(timezone.utc).isoformat())
+                    self._audit.create()
                     write_json(path,manifest)
                     self.latest=initial
                 else:
                     manifest=read_json(path)
                     if not manifest or manifest.get("fingerprint")!=current_fingerprint:
                         raise ValueError("代码、规则、工具、模型配置或依赖版本已变化，禁止混用旧检查点；请创建新运行")
-                    self.runner.restore(read_json(self.output_dir/"tool_calls.json",[]))
-                    self.client.restore(read_json(self.output_dir/"model_calls.json",[]))
+                    if manifest.get("audit_format") != self._audit.format:
+                        raise ValueError("调用日志格式不兼容，请创建新运行")
+                    self._audit.restore(self.runner, self.client)
                     self.control_events=read_json(self.output_dir/"control_events.json",[])
                 # LIFO: publish final artifacts while the process lease is held.
                 # A rejected resume/lease never overwrites an existing run.
                 stack.callback(self.save)
                 self.control_events.append(dict(operation="start" if initial is not None else "step" if single_step else "resume",
                     timestamp=datetime.now(timezone.utc).isoformat(),run_id=run_id))
+                self._save_controls()
                 with checkpoint_saver(self.output_dir) as saver:
                     engine=Workflow(self.nodes.mapping(),on_state=publish,cancelled=self.cancelled,checkpointer=saver,
                         evidence_provider=self.nodes.trusted_evidence)
@@ -538,5 +603,6 @@ class WorkflowService:
                 termination_reason=event.reason,events=self.latest.events+(event,),
                 stages=tuple(StageRuntime(stage_id=s.stage_id,attempts=s.attempts,
                     status="interrupted" if s.status=="running" else s.status) for s in self.latest.stages))
+            self._audit.event(event)
             self.emit("tool_result",dict(tool_name="workflow_control",content=event.reason,workflow_event=event.model_dump(mode="json")))
             self.control_events.append(dict(operation="interrupted",timestamp=datetime.now(timezone.utc).isoformat(),run_id=run_id))

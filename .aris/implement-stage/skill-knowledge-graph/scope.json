@@ -1,0 +1,296 @@
+{
+  "domain": "flavonoid_material_knowledge",
+  "dedicated_skill_markdown": [
+    "flavone-methoxy-regioisomers",
+    "flavonoid-anthocyanin-ccs",
+    "flavonoid-c-glycoside-fragmentation",
+    "flavonoid-comprehensive-annotation",
+    "flavonoid-cring-cleavage",
+    "flavonoid-dart-msms",
+    "flavonoid-glycoside-isomers",
+    "flavonoid-glycoside-msms",
+    "flavonoid-glycoside-msn",
+    "flavonoid-hram-diagnostics",
+    "flavonoid-ms3-annotation",
+    "flavonoid-msms",
+    "flavonoid-pmf-msms",
+    "flavonoid-proanthocyanidin-gallate-esi",
+    "flavonoid-proanthocyanidin-msms",
+    "flavonoid-qsrr-rt",
+    "isoflavone-msms"
+  ],
+  "mixed_skill_sources": {
+    "licorice-ddtk-profiling": {
+      "whole_documents": [
+        "rules/skeleton-diagnostics.md",
+        "rules/sulfite-alkaloid.md"
+      ],
+      "excerpts": {
+        "rules/conditions.md": {
+          "ranges": [
+            [
+              1,
+              34
+            ]
+          ],
+          "sha256": "c2b44c4af5c631d2a1403a53d1a5ec441a73bc4ae669dc8b9fe0b208a8e24097",
+          "note": "该研究黄酮观测使用的 UPLC 和 MS 条件"
+        },
+        "rules/other-classes.md": {
+          "ranges": [
+            [
+              1,
+              43
+            ]
+          ],
+          "sha256": "12a5697deedf7ecf7d3e7e274ea9f08cf36615e9368af5b317962ca0ec3eb055",
+          "note": "C-糖苷、异戊烯基黄酮、查尔酮和相关黄酮衍生物信号"
+        },
+        "references/provenance.md": {
+          "ranges": [
+            [
+              1,
+              13
+            ]
+          ],
+          "sha256": "427306f6536c525e66713e05ac31b4b48ca826f188a8b723cda471c521795ebf",
+          "note": "原论文及补充材料出处"
+        },
+        "rules/structure-strategy.md": {
+          "ranges": [
+            [
+              1,
+              1
+            ],
+            [
+              40,
+              54
+            ],
+            [
+              66,
+              80
+            ]
+          ],
+          "sha256": "c7ced9be773caabd516d1e0d709c9aa5863a104583a0e026563501ff9a918bf3",
+          "note": "甘草黄酮糖苷的保留顺序、异构体案例及源表碎片缩写"
+        }
+      }
+    },
+    "polyphenol-class-scoring-ms2": {
+      "whole_documents": [
+        "rules/flavone-flavonol-scoring.md",
+        "rules/isoflavone-anthocyanin-scoring.md",
+        "rules/saturated-c-ring-scoring.md"
+      ],
+      "excerpts": {
+        "rules/cannflavin-phenolic-acids-scoring.md": {
+          "ranges": [
+            [
+              1,
+              22
+            ]
+          ],
+          "sha256": "b769880fe660ab8b99ae7b32776601cc72353e57bbfe13c97d869ad561dee603",
+          "note": "Table S11 的 Cannflavin 判据和观测"
+        },
+        "rules/database-workflow.md": {
+          "ranges": [
+            [
+              1,
+              8
+            ],
+            [
+              10,
+              17
+            ],
+            [
+              19,
+              19
+            ],
+            [
+              21,
+              30
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              47,
+              54
+            ],
+            [
+              56,
+              56
+            ],
+            [
+              61,
+              73
+            ]
+          ],
+          "sha256": "1158f518ba72d763fe260939dd6f40c7e9eadfaa30c4c380caca7257b0db2abf",
+          "note": "黄酮基础单元、原花青素构成及源采集条件"
+        },
+        "rules/scoring-guide.md": {
+          "ranges": [
+            [
+              1,
+              2
+            ],
+            [
+              27,
+              37
+            ],
+            [
+              39,
+              41
+            ],
+            [
+              42,
+              45
+            ],
+            [
+              48,
+              53
+            ]
+          ],
+          "sha256": "e5559692df14bebd2cd83e20cb597b9fea9f626744395a0b42e11da80a9e4b46",
+          "note": "黄酮判别通道和相对丰度适用条件"
+        },
+        "references/provenance.md": {
+          "ranges": [
+            [
+              1,
+              15
+            ],
+            [
+              38,
+              60
+            ]
+          ],
+          "sha256": "0a682a0bafccc71ba2647c7c987446d9065f006daf533a3ed8f6133f565c9409",
+          "note": "原论文出处、源表质量核对和黄酮诊断离子抽验"
+        }
+      }
+    },
+    "prenyl-saponin-msms": {
+      "whole_documents": [
+        "rules/negative-flavanone-chalcone.md",
+        "rules/prenyl-loss.md"
+      ],
+      "excerpts": {
+        "rules/glycyrrhiza-phenolic.md": {
+          "ranges": [
+            [
+              1,
+              15
+            ],
+            [
+              41,
+              56
+            ],
+            [
+              57,
+              57
+            ],
+            [
+              59,
+              61
+            ],
+            [
+              68,
+              68
+            ],
+            [
+              70,
+              74
+            ],
+            [
+              76,
+              94
+            ]
+          ],
+          "sha256": "30de6d9d7708ab39295516eea604935ded38f8f35bee512c9cc2127dcb33f3bb",
+          "note": "GP-1、GP-4、GP-5 中与甘草黄酮有关的条件及实测行，保留来源中的候选并列和必要对照"
+        },
+        "references/provenance.md": {
+          "ranges": [
+            [
+              1,
+              12
+            ]
+          ],
+          "sha256": "81498c366160d1c32ae9eb978f5704d09dfcde3b3972165f5a8048faf981cdd1",
+          "note": "原论文及补充材料出处"
+        }
+      }
+    }
+  },
+  "case_source_excerpts": {
+    "flavonoid-molecular-networking": {
+      "excerpts": {
+        "rules/annotation-guidance.md": {
+          "ranges": [[37, 37]],
+          "sha256": "a27f68fee0f18e7989090dd0e4380ca20e3175d8e7dc4c39411e598f7cec68c9",
+          "note": "仅收录 Christia 叶中经报道由分离和 NMR 确证的两个芹菜素衍生物个例"
+        },
+        "references/provenance.md": {
+          "ranges": [[7, 12], [49, 49], [63, 63]],
+          "sha256": "fc09e9a2fe224141d3c00f5f549d9df5875be8d41993bcb4b359178857b62d11",
+          "note": "只保留该个例综述出处、原研究引用编号及二手来源限制"
+        }
+      }
+    }
+  },
+  "python_literal_data": {
+    "flavonoid-comprehensive-annotation/references/char_fragment_lookup.py": [
+      "PRECURSOR_TABLE",
+      "ANTHOCYANIN_TABLE"
+    ],
+    "flavonoid-cring-cleavage/references/cring_lookup.py": [
+      "FLAVONES",
+      "A13_THEO",
+      "A13_FORMULA",
+      "ISOFLAVONES",
+      "FRAG_THEO",
+      "OBSERVED"
+    ],
+    "flavonoid-ms3-annotation/references/flavonoid_ms3.py": [
+      "LOSSES56",
+      "A_RING",
+      "B_RING",
+      "S6_LOOKUP",
+      "CAT_IHD",
+      "S8_COMMON"
+    ],
+    "flavonoid-qsrr-rt/references/qsrr_retention.py": [
+      "T0",
+      "RE_FAIL",
+      "T_CANDIDATES",
+      "F_CANDIDATES"
+    ],
+    "isoflavone-msms/references/nominal_loss_lookup.py": [
+      "LOSSES",
+      "TREES"
+    ],
+    "licorice-ddtk-profiling/references/licorice_screening.py": [
+      "SKELETONS"
+    ]
+  },
+  "excluded_skill_packages": {
+    "msms-decode": "跨物质的通用小分子串联质谱解谱和计算工具",
+    "flavonoid-molecular-networking": "分子网络工作流、工具链与案例模式按包排除。芹菜素糖苷的个例和出处按 case_source_excerpts 单独收录",
+    "glucuronide-saponin-msn": "目标物为含葡萄糖醛酸的三萜皂苷"
+  },
+  "boundary_notes": [
+    "以黄酮识别知识和读懂它所需的实验条件、反例及来源为入库单位。原文邻列和对照条件可保留，视为原始上下文。",
+    "甘草混合表中保留原文提出黄酮候选的行。3-Hydroxyglabrol / glyinflanin A 的并列视为待区分证据。",
+    "纳入广义黄酮衍生物的相应原文行，例如 coumestan 型与 2-arylbenzofuran 型，保留原文命名和表征不确定性。"
+  ],
+  "boundary_references": {
+    "Glycyrol 的 coumestan 黄酮分类": "https://lipidmaps.org/databases/lmsd/LMPK12090044",
+    "Licofuranone 的结构": "https://pubchem.ncbi.nlm.nih.gov/compound/15060135",
+    "Kanzonol T 的异黄酮衍生物目录": "https://link.springer.com/article/10.1186/s40203-015-0008-z",
+    "3-Hydroxyglabrol 与 glyinflanin A 的不同分类": "https://scholar.cu.edu.eg/sites/default/files/mfarag73/files/farag_et_al._2012_phytochemistry.pdf#page=4"
+  }
+}

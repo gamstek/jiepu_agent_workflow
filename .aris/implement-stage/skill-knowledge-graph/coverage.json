@@ -1,0 +1,544 @@
+{
+  "schema_version": "3",
+  "skill_packages": 20,
+  "s3_eligible_packages": 17,
+  "skill_markdown_files": 130,
+  "skill_python_source_files": 6,
+  "source_documents": 138,
+  "numbered_rule_entries": 233,
+  "curated_rule_entries": 4,
+  "curated_observation_entries": 8,
+  "tables": 207,
+  "table_rows": 1697,
+  "nodes": 5638,
+  "edges": 11737,
+  "source_bytes": 607343,
+  "node_kinds": {
+    "activation": 1,
+    "adduct": 1,
+    "adduct_notation": 95,
+    "case": 4,
+    "code_block": 23,
+    "curated_rule": 4,
+    "data_record": 21,
+    "document": 138,
+    "doi": 15,
+    "formula": 314,
+    "frontmatter": 17,
+    "ionization": 1,
+    "method": 5,
+    "mz": 201,
+    "neutral_loss_da": 20,
+    "observation": 95,
+    "polarity": 1,
+    "publication": 2,
+    "rule": 233,
+    "section": 524,
+    "skill": 20,
+    "stage": 5,
+    "statement": 2055,
+    "subtype": 6,
+    "table": 207,
+    "table_row": 1630
+  },
+  "relationship_kinds": {
+    "alternative_channel": 1,
+    "applies_to_activation": 4,
+    "applies_to_adduct": 4,
+    "applies_to_ionization": 4,
+    "applies_to_polarity": 4,
+    "applies_to_subtype": 12,
+    "case_evidence": 91,
+    "cites": 25,
+    "companion_channels": 1,
+    "contains": 3097,
+    "contrasting_c4_condition": 2,
+    "defines": 21,
+    "derived_from": 15,
+    "diagnostic_formula": 3,
+    "diagnostic_mz": 3,
+    "documented_in": 19,
+    "eligible_in": 62,
+    "exception_to": 1,
+    "has_claim": 215,
+    "has_condition": 344,
+    "has_document": 134,
+    "has_exception": 457,
+    "has_implementation": 277,
+    "has_interpretation": 401,
+    "has_neutral_loss": 2,
+    "has_observation": 379,
+    "has_provenance": 625,
+    "has_row": 1697,
+    "has_signal": 267,
+    "links_to": 123,
+    "mentions": 2751,
+    "references_rule": 474,
+    "reported_counterexample": 1,
+    "reported_example": 1,
+    "reported_examples": 3,
+    "reports_value": 210,
+    "screen_with": 1,
+    "specificity_counterexample": 2,
+    "structured_version_of": 4
+  },
+  "knowledge_entries_by_kind": {
+    "case": 4,
+    "curated_rule": 4,
+    "data_record": 21,
+    "document": 138,
+    "numbered_rule": 233,
+    "observation": 95,
+    "publication": 2,
+    "section": 256,
+    "table": 207,
+    "table_row": 1630,
+    "unnumbered_guidance": 268
+  },
+  "knowledge_fields_by_role": {
+    "case": 4,
+    "claim": 86,
+    "code_block": 23,
+    "condition": 113,
+    "curated_rule": 4,
+    "data_record": 21,
+    "exception": 156,
+    "frontmatter": 17,
+    "implementation": 89,
+    "interpretation": 168,
+    "observation": 173,
+    "provenance": 183,
+    "publication": 2,
+    "rule": 233,
+    "section": 524,
+    "signal": 69,
+    "source_text": 1574,
+    "table": 207,
+    "table_row": 1630
+  },
+  "numbered_rules_with_direct_fields": {
+    "claim": 54,
+    "condition": 25,
+    "exception": 25,
+    "interpretation": 58,
+    "observation": 21,
+    "provenance": 64,
+    "signal": 7
+  },
+  "source_scope": {
+    "case_source_skill_count": 1,
+    "dedicated_skill_count": 17,
+    "domain": "flavonoid_material_knowledge",
+    "mixed_skill_count": 3,
+    "root": "jiepu_agent/skills",
+    "routing_source": "jiepu_agent/macfin/orchestration/context_policy.py",
+    "scope_file": ".aris/implement-stage/skill-knowledge-graph/scope.json",
+    "scope_sha256": "de5c807e05ab87909e6ecf2b70c61aaf7ed056119e9734edcf09cd39968436e8",
+    "supplementary_sources": [
+      "jiepu_agent/macfin/orchestration/scaffold_rule_kg.json",
+      ".aris/implement-stage/skill-knowledge-graph/case_registry.json"
+    ]
+  },
+  "excerpt_documents": 18,
+  "source_case_entries": 4,
+  "verification": "passed",
+  "byte_exact_sources": 120,
+  "declared_numbered_headings_checked": 168,
+  "verified_files_by_skill": {
+    "flavone-methoxy-regioisomers": 5,
+    "flavonoid-anthocyanin-ccs": 5,
+    "flavonoid-c-glycoside-fragmentation": 5,
+    "flavonoid-comprehensive-annotation": 11,
+    "flavonoid-cring-cleavage": 7,
+    "flavonoid-dart-msms": 6,
+    "flavonoid-glycoside-isomers": 7,
+    "flavonoid-glycoside-msms": 7,
+    "flavonoid-glycoside-msn": 7,
+    "flavonoid-hram-diagnostics": 5,
+    "flavonoid-molecular-networking": 2,
+    "flavonoid-ms3-annotation": 10,
+    "flavonoid-msms": 7,
+    "flavonoid-pmf-msms": 7,
+    "flavonoid-proanthocyanidin-gallate-esi": 6,
+    "flavonoid-proanthocyanidin-msms": 5,
+    "flavonoid-qsrr-rt": 9,
+    "isoflavone-msms": 7,
+    "licorice-ddtk-profiling": 7,
+    "polyphenol-class-scoring-ms2": 7,
+    "prenyl-saponin-msms": 4
+  },
+  "unaligned_original_table_rows": [],
+  "unresolved_original_references": [],
+  "scaffold_reference_index_version": "1",
+  "scaffold_reference_rows_checked": {
+    "reference_documents": 113,
+    "section_index": 439,
+    "ion_index": 35,
+    "loss_index": 111,
+    "formula_index": 816,
+    "subtype_index": 21,
+    "condition_index": 689,
+    "exception_index": 155
+  },
+  "byte_exact_source_excerpts": 18,
+  "verified_source_excerpts": [
+    {
+      "path": "jiepu_agent/skills/flavonoid-comprehensive-annotation/references/char_fragment_lookup.py",
+      "original_ranges": [
+        [
+          14,
+          41
+        ],
+        [
+          44,
+          51
+        ]
+      ],
+      "original_sha256": "b3acc4ff59a7e232760dc4e4486778ab2a8cd310b43f00a248c75ee9f17c7ee8",
+      "scope_note": "声明的数据字面量"
+    },
+    {
+      "path": "jiepu_agent/skills/flavonoid-cring-cleavage/references/cring_lookup.py",
+      "original_ranges": [
+        [
+          19,
+          24
+        ],
+        [
+          25,
+          25
+        ],
+        [
+          26,
+          26
+        ],
+        [
+          29,
+          36
+        ],
+        [
+          39,
+          39
+        ],
+        [
+          42,
+          46
+        ]
+      ],
+      "original_sha256": "da84d11c6ee34abd0883f470b6f720068ba04d68bdbff8067bb942080b519704",
+      "scope_note": "声明的数据字面量"
+    },
+    {
+      "path": "jiepu_agent/skills/flavonoid-molecular-networking/references/provenance.md",
+      "original_ranges": [
+        [
+          7,
+          12
+        ],
+        [
+          49,
+          49
+        ],
+        [
+          63,
+          63
+        ]
+      ],
+      "original_sha256": "fc09e9a2fe224141d3c00f5f549d9df5875be8d41993bcb4b359178857b62d11",
+      "scope_note": "只保留该个例综述出处、原研究引用编号及二手来源限制"
+    },
+    {
+      "path": "jiepu_agent/skills/flavonoid-molecular-networking/rules/annotation-guidance.md",
+      "original_ranges": [
+        [
+          37,
+          37
+        ]
+      ],
+      "original_sha256": "a27f68fee0f18e7989090dd0e4380ca20e3175d8e7dc4c39411e598f7cec68c9",
+      "scope_note": "仅收录 Christia 叶中经报道由分离和 NMR 确证的两个芹菜素衍生物个例"
+    },
+    {
+      "path": "jiepu_agent/skills/flavonoid-ms3-annotation/references/flavonoid_ms3.py",
+      "original_ranges": [
+        [
+          25,
+          82
+        ],
+        [
+          84,
+          84
+        ],
+        [
+          85,
+          85
+        ],
+        [
+          88,
+          156
+        ],
+        [
+          157,
+          161
+        ],
+        [
+          166,
+          204
+        ]
+      ],
+      "original_sha256": "324de840aa825f9bce399597a8c4d5bbfc68a1f8439113b5b043ff467c813dbc",
+      "scope_note": "声明的数据字面量"
+    },
+    {
+      "path": "jiepu_agent/skills/flavonoid-qsrr-rt/references/qsrr_retention.py",
+      "original_ranges": [
+        [
+          17,
+          17
+        ],
+        [
+          20,
+          20
+        ],
+        [
+          90,
+          95
+        ],
+        [
+          96,
+          102
+        ]
+      ],
+      "original_sha256": "8162094c5f3a911be9290a47e3836ef37408cf036337ce7a9d8eefc2012213ab",
+      "scope_note": "声明的数据字面量"
+    },
+    {
+      "path": "jiepu_agent/skills/isoflavone-msms/references/nominal_loss_lookup.py",
+      "original_ranges": [
+        [
+          17,
+          27
+        ],
+        [
+          35,
+          48
+        ]
+      ],
+      "original_sha256": "dbc3148c631509103177174dcab21404b5b0f615f940c64a8256ecbcc0e89226",
+      "scope_note": "声明的数据字面量"
+    },
+    {
+      "path": "jiepu_agent/skills/licorice-ddtk-profiling/references/licorice_screening.py",
+      "original_ranges": [
+        [
+          23,
+          28
+        ]
+      ],
+      "original_sha256": "5d8aad97408ac98150c062bbb1ee76e41833565cdbfdc86977c86f2c64a60ae2",
+      "scope_note": "声明的数据字面量"
+    },
+    {
+      "path": "jiepu_agent/skills/licorice-ddtk-profiling/references/provenance.md",
+      "original_ranges": [
+        [
+          1,
+          13
+        ]
+      ],
+      "original_sha256": "427306f6536c525e66713e05ac31b4b48ca826f188a8b723cda471c521795ebf",
+      "scope_note": "原论文及补充材料出处"
+    },
+    {
+      "path": "jiepu_agent/skills/licorice-ddtk-profiling/rules/conditions.md",
+      "original_ranges": [
+        [
+          1,
+          34
+        ]
+      ],
+      "original_sha256": "c2b44c4af5c631d2a1403a53d1a5ec441a73bc4ae669dc8b9fe0b208a8e24097",
+      "scope_note": "该研究黄酮观测使用的 UPLC 和 MS 条件"
+    },
+    {
+      "path": "jiepu_agent/skills/licorice-ddtk-profiling/rules/other-classes.md",
+      "original_ranges": [
+        [
+          1,
+          43
+        ]
+      ],
+      "original_sha256": "12a5697deedf7ecf7d3e7e274ea9f08cf36615e9368af5b317962ca0ec3eb055",
+      "scope_note": "C-糖苷、异戊烯基黄酮、查尔酮和相关黄酮衍生物信号"
+    },
+    {
+      "path": "jiepu_agent/skills/licorice-ddtk-profiling/rules/structure-strategy.md",
+      "original_ranges": [
+        [
+          1,
+          1
+        ],
+        [
+          40,
+          54
+        ],
+        [
+          66,
+          80
+        ]
+      ],
+      "original_sha256": "c7ced9be773caabd516d1e0d709c9aa5863a104583a0e026563501ff9a918bf3",
+      "scope_note": "甘草黄酮糖苷的保留顺序、异构体案例及源表碎片缩写"
+    },
+    {
+      "path": "jiepu_agent/skills/polyphenol-class-scoring-ms2/references/provenance.md",
+      "original_ranges": [
+        [
+          1,
+          15
+        ],
+        [
+          38,
+          60
+        ]
+      ],
+      "original_sha256": "0a682a0bafccc71ba2647c7c987446d9065f006daf533a3ed8f6133f565c9409",
+      "scope_note": "原论文出处、源表质量核对和黄酮诊断离子抽验"
+    },
+    {
+      "path": "jiepu_agent/skills/polyphenol-class-scoring-ms2/rules/cannflavin-phenolic-acids-scoring.md",
+      "original_ranges": [
+        [
+          1,
+          22
+        ]
+      ],
+      "original_sha256": "b769880fe660ab8b99ae7b32776601cc72353e57bbfe13c97d869ad561dee603",
+      "scope_note": "Table S11 的 Cannflavin 判据和观测"
+    },
+    {
+      "path": "jiepu_agent/skills/polyphenol-class-scoring-ms2/rules/database-workflow.md",
+      "original_ranges": [
+        [
+          1,
+          8
+        ],
+        [
+          10,
+          17
+        ],
+        [
+          19,
+          19
+        ],
+        [
+          21,
+          30
+        ],
+        [
+          32,
+          32
+        ],
+        [
+          47,
+          54
+        ],
+        [
+          56,
+          56
+        ],
+        [
+          61,
+          73
+        ]
+      ],
+      "original_sha256": "1158f518ba72d763fe260939dd6f40c7e9eadfaa30c4c380caca7257b0db2abf",
+      "scope_note": "黄酮基础单元、原花青素构成及源采集条件"
+    },
+    {
+      "path": "jiepu_agent/skills/polyphenol-class-scoring-ms2/rules/scoring-guide.md",
+      "original_ranges": [
+        [
+          1,
+          2
+        ],
+        [
+          27,
+          37
+        ],
+        [
+          39,
+          41
+        ],
+        [
+          42,
+          45
+        ],
+        [
+          48,
+          53
+        ]
+      ],
+      "original_sha256": "e5559692df14bebd2cd83e20cb597b9fea9f626744395a0b42e11da80a9e4b46",
+      "scope_note": "黄酮判别通道和相对丰度适用条件"
+    },
+    {
+      "path": "jiepu_agent/skills/prenyl-saponin-msms/references/provenance.md",
+      "original_ranges": [
+        [
+          1,
+          12
+        ]
+      ],
+      "original_sha256": "81498c366160d1c32ae9eb978f5704d09dfcde3b3972165f5a8048faf981cdd1",
+      "scope_note": "原论文及补充材料出处"
+    },
+    {
+      "path": "jiepu_agent/skills/prenyl-saponin-msms/rules/glycyrrhiza-phenolic.md",
+      "original_ranges": [
+        [
+          1,
+          15
+        ],
+        [
+          41,
+          56
+        ],
+        [
+          57,
+          57
+        ],
+        [
+          59,
+          61
+        ],
+        [
+          68,
+          68
+        ],
+        [
+          70,
+          74
+        ],
+        [
+          76,
+          94
+        ]
+      ],
+      "original_sha256": "30de6d9d7708ab39295516eea604935ded38f8f35bee512c9cc2127dcb33f3bb",
+      "scope_note": "GP-1、GP-4、GP-5 中与甘草黄酮有关的条件及实测行，保留来源中的候选并列和必要对照"
+    }
+  ],
+  "excluded_skill_packages": {
+    "msms-decode": "跨物质的通用小分子串联质谱解谱和计算工具",
+    "flavonoid-molecular-networking": "分子网络工作流、工具链与案例模式按包排除。芹菜素糖苷的个例和出处按 case_source_excerpts 单独收录",
+    "glucuronide-saponin-msn": "目标物为含葡萄糖醛酸的三萜皂苷"
+  },
+  "knowledge_members_checked": 4815,
+  "markdown_spans_with_graph_membership": 4797,
+  "source_cases_checked": 4,
+  "scaffold_channel_index_version": "1",
+  "scaffold_channels_checked": 5,
+  "scaffold_channel_alternatives_checked": 1,
+  "scaffold_channel_observations_checked": 8
+}

@@ -585,6 +585,7 @@ class PeakAuditRow(Contract):
     mass_match_tier: Literal["strict", "expanded", "unverified"] = "unverified"
     fragment_ppm_abs: Nonnegative | None = None
     search_tolerance_ppm: Positive | None = None
+    program_composition_assignment: PeakAssignment | None = None
 
 
 class PeakAudit(Contract):
@@ -607,11 +608,48 @@ class LossPath(Contract):
     net_loss_da: Positive
     repeated_loss_formulas: tuple[Text, ...] = ()
     formula_candidate_ids: tuple[Text, ...] = ()
-    edge_evidence_kinds: tuple[Literal["library_match", "formula_difference"], ...] = ()
+    edge_evidence_kinds: tuple[Literal["library_match", "formula_difference", "library_and_formula"], ...] = ()
+    formula_loss_candidate_ids: tuple[Text | None, ...] = ()
+    fragment_candidate_ids: tuple[Text | None, ...] = ()
+
+    @model_validator(mode="after")
+    def aligned_bindings(self) -> Self:
+        if self.formula_loss_candidate_ids or self.fragment_candidate_ids:
+            if not (len(self.formula_loss_candidate_ids) == len(self.edge_evidence_kinds) == len(self.loss_ids)
+                    == len(self.possible_loss_formulas) == len(self.peak_ids) - 1 == len(self.fragment_candidate_ids) - 1):
+                raise ValueError("path candidate bindings must align with edges and peaks")
+            if len(self.formula_candidate_ids) != int(any(self.formula_loss_candidate_ids)):
+                raise ValueError("a composition path must bind exactly one formula")
+        return self
+
+
+class BranchTopology(Contract):
+    precursor_hypothesis_id: Text | None
+    formula_candidate_id: Text | None
+    branch_peak_ids: tuple[Text | None, ...]
+    convergence_peak_ids: tuple[Text, ...]
+    ambiguous_endpoint_pairs: tuple[tuple[Text | None, Text], ...]
+
+
+class PathSearchStats(Contract):
+    expanded: int = Field(ge=0, le=6000)
+    expansion_limit_reached: bool
+    paths_found: int = Field(ge=0)
+    # Older saved records only contain the three counters above.
+    stop_reason: Literal["exhausted", "proven_bound", "expansion_limit"] | None = None
+    bound_pruned: int = Field(default=0, ge=0)
+    topology_complete: bool | None = None
+    topology_transitions: int = Field(default=0, ge=0)
+    topology_budget: int = Field(default=0, ge=0)
+    topology_additions: int = Field(default=0, ge=0)
+    branch_count: int = Field(default=0, ge=0)
+    branches_with_paths: int = Field(default=0, ge=0)
 
 
 class FragmentRelationships(Contract):
     paths: tuple[LossPath, ...] = ()
+    branch_topology: tuple[BranchTopology, ...] = ()
+    search_stats: PathSearchStats | None = None
     branch_peak_ids: tuple[Text | None, ...] = ()
     convergence_peak_ids: tuple[Text, ...] = ()
     ambiguous_endpoint_pairs: tuple[tuple[Text | None, Text], ...] = ()
@@ -843,6 +881,55 @@ class TemplateCoverage(Contract):
     evidence_refs: tuple[Text, ...] = ()
 
 
+class ScaffoldPendingCandidate(Contract):
+    """A registered combination still awaiting model-backed review."""
+
+    formula_candidate_id: Text
+    precursor_hypothesis_id: Text
+    family_id: Text
+    subtype: Text
+    status: Literal["eligible", "template_gap"]
+    evidence_refs: tuple[Text, ...] = ()
+
+
+class ScaffoldCompositionAlternative(Contract):
+    """An original, strictly matched difference within one conditional formula."""
+
+    loss_candidate_id: Text
+    observation_id: Text
+    loss_formula: Text
+    loss_exact_mass: Positive
+    observed_delta_da: Positive
+    error_mda: Nonnegative
+    source_kind: Literal["precursor", "fragment"]
+    source_mz: Positive
+    from_peak_id: Text | None = None
+    from_fragment_id: Text | None = None
+    fragment_ion_formula: Text
+    fragment_candidate_id: Text
+    fragment_charge: Literal[-1, 1]
+    evidence_refs: Annotated[tuple[Text, ...], Field(min_length=1)]
+
+    @model_validator(mode="after")
+    def source_binding(self) -> Self:
+        if self.source_kind == "precursor":
+            if self.from_peak_id is not None or self.from_fragment_id is not None:
+                raise ValueError("a conditional precursor has no source fragment identifiers")
+        elif self.from_peak_id is None or self.from_fragment_id is None:
+            raise ValueError("a fragment source requires its observed peak and formula candidate")
+        return self
+
+
+class ScaffoldCompositionEvidence(Contract):
+    """Conditional composition alternatives for one observed peak, without a structural assignment."""
+
+    formula_candidate_id: Text
+    precursor_hypothesis_id: Text
+    peak_id: Text
+    observed_mz: Positive
+    alternatives: Annotated[tuple[ScaffoldCompositionAlternative, ...], Field(min_length=1)]
+
+
 class ScaffoldAssessment(StageResult):
     formula_proposals: Annotated[tuple[FormulaProposal, ...], Field(max_length=3)] = ()
     stage_id: Literal[Stage.SCAFFOLD] = Stage.SCAFFOLD
@@ -851,6 +938,8 @@ class ScaffoldAssessment(StageResult):
     fragment_relationships: FragmentRelationships | None = None
     peak_audits: tuple[PeakAudit, ...] = ()
     template_coverage: tuple[TemplateCoverage, ...] = ()
+    pending_candidates: tuple[ScaffoldPendingCandidate, ...] = ()
+    program_composition_evidence: tuple[ScaffoldCompositionEvidence, ...] = ()
 
 
 class ElementDelta(Contract):
