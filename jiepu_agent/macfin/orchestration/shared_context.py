@@ -9,31 +9,48 @@ from collections import Counter
 
 from .schemas import Stage
 
-FACT_SUMMARY_VERSION = "6"
+FACT_SUMMARY_VERSION = "7"
 STRONG_PEAK_THRESHOLD_PCT = 3
+
+
+def fragment_support_summary(card):
+    """Summarize observed peaks by formula and fragment mass tier."""
+    strong_peaks = {p.peak_id for p in card.spectrum.peaks
+                    if p.relative_intensity_pct > STRONG_PEAK_THRESHOLD_PCT}
+    matched_peaks = {f.candidate_id: set() for f in card.formula_candidates}
+    strict_peaks = {f.candidate_id: set() for f in card.formula_candidates}
+    expanded_peaks = {f.candidate_id: set() for f in card.formula_candidates}
+    candidate_counts = Counter()
+    for fragment in card.fragment_formula_candidates:
+        formula_id = fragment.formula_candidate_id
+        matched_peaks[formula_id].add(fragment.peak_id)
+        if fragment.mass_match_tier == "strict":
+            strict_peaks[formula_id].add(fragment.peak_id)
+        elif fragment.mass_match_tier == "expanded":
+            expanded_peaks[formula_id].add(fragment.peak_id)
+        candidate_counts[formula_id] += 1
+    rows = []
+    for formula in card.formula_candidates:
+        formula_id = formula.candidate_id
+        rows.append(dict(formula_candidate_id=formula_id, precursor_hypothesis_id=formula.precursor_hypothesis_id,
+            matched_peak_count=len(matched_peaks[formula_id]),
+            candidate_count=candidate_counts[formula_id],
+            strong_matched_peak_ids=sorted(matched_peaks[formula_id] & strong_peaks),
+            weak_matched_peak_ids=sorted(matched_peaks[formula_id] - strong_peaks),
+            strict_matched_peak_count=len(strict_peaks[formula_id]),
+            expanded_matched_peak_count=len(expanded_peaks[formula_id]),
+            strict_strong_matched_peak_ids=sorted(strict_peaks[formula_id] & strong_peaks),
+            expanded_strong_matched_peak_ids=sorted(expanded_peaks[formula_id] & strong_peaks)))
+    return rows
 
 
 def compact_fact_card(card):
     from .spectrum_evidence import spectrum_profile
+
     def reference(field):
         return "fact_card_evidence.json#/" + field
 
     fragments = card.fragment_formula_candidates
-    strong_peaks = {p.peak_id for p in card.spectrum.peaks
-                    if p.relative_intensity_pct > STRONG_PEAK_THRESHOLD_PCT}
-    matched_peaks = {f.candidate_id: set() for f in card.formula_candidates}
-    candidate_counts = Counter()
-    for fragment in fragments:
-        matched_peaks[fragment.formula_candidate_id].add(fragment.peak_id)
-        candidate_counts[fragment.formula_candidate_id] += 1
-    by_formula = [dict(formula_candidate_id=f.candidate_id,precursor_hypothesis_id=f.precursor_hypothesis_id,
-        matched_peak_count=len(matched_peaks[f.candidate_id]),
-        candidate_count=candidate_counts[f.candidate_id],
-        strong_matched_peak_ids=sorted(matched_peaks[f.candidate_id] & strong_peaks),
-        weak_matched_peak_ids=sorted(matched_peaks[f.candidate_id] - strong_peaks),
-        strict_matched_peak_count=len({r.peak_id for r in fragments if r.formula_candidate_id==f.candidate_id and r.mass_match_tier=="strict"}),
-        expanded_matched_peak_count=len({r.peak_id for r in fragments if r.formula_candidate_id==f.candidate_id and r.mass_match_tier=="expanded"}))
-        for f in card.formula_candidates]
     return dict(
         summary_version=FACT_SUMMARY_VERSION, fact_card_id=card.fact_card_id, input_hash=card.input_hash,
         scope="S1原始输入与计算保留；S2回溯仅追加已计算的分子式假设，origin标记来源；质量冲突不等于通过质量校验",
@@ -62,7 +79,7 @@ def compact_fact_card(card):
         fragment_summary=dict(candidate_count=len(fragments),
             strong_threshold_pct=STRONG_PEAK_THRESHOLD_PCT,
             computation_status_counts=dict(Counter(r.status.value for r in card.fragment_computations)),
-            by_formula=by_formula, details_ref=reference("fragment_formula_candidates"),
+            by_formula=fragment_support_summary(card), details_ref=reference("fragment_formula_candidates"),
             computations_ref=reference("fragment_computations")),
         fragment_candidates=dict(
             columns=["candidate_id","formula_candidate_id","peak_id","ion_formula","charge","ppm_abs","search_tolerance_ppm","mass_match_tier"],

@@ -128,9 +128,11 @@ def program_review_trigger(state, result):
 def review_packet(state, records):
     """Small proposal-only context; reuse actual upstream rules, no memories."""
     from .rule_context import complete_sections
+    from .shared_context import fragment_support_summary
     card = state.facts_result.fact_card
     active = set(state.formula_review_trigger.active_formula_ids)
-    strong = {p.peak_id for p in card.spectrum.peaks if p.relative_intensity_pct > 3}
+    support = {row["formula_candidate_id"]: row for row in fragment_support_summary(card)}
+    peak_fields = ("strong_matched_peak_ids", "strict_strong_matched_peak_ids", "expanded_strong_matched_peak_ids")
     registry = {e.evidence_id: e for e in card.evidence + state.evidence_registry}
     rules, seen, remaining = [], set(), 12000
     candidates = []
@@ -149,7 +151,7 @@ def review_packet(state, records):
             rules.append({**rule, "excerpt": excerpt}); remaining -= len(excerpt)
     formulas = [dict(candidate_id=f.candidate_id, formula=f.formula, precursor_hypothesis_id=f.precursor_hypothesis_id,
         ppm_abs=str(f.ppm_abs), dbe=str(f.dbe), evidence_refs=f.evidence_refs,
-        strong_matched_peak_ids=sorted({r.peak_id for r in card.fragment_formula_candidates if r.formula_candidate_id == f.candidate_id and r.peak_id in strong}))
+        **{field: support[f.candidate_id][field] for field in peak_fields})
         for f in card.formula_candidates if f.candidate_id in active]
     allowed = set(state.formula_review_trigger.evidence_refs)
     allowed.update(e for f in formulas for e in f["evidence_refs"])

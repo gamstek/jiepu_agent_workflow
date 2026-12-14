@@ -99,7 +99,9 @@ def test_s4_annotation_error_is_repaired_without_claiming_balance_failure(tmp_pa
     assert run.latest.validation_report.decision=="candidate_set" and run.latest.backtrack_count==0
     packet=json.loads(remote.calls[-1]["messages"][1]["content"])
     assert any(f["fact_id"].endswith(":balance") and f["value"]=="pass" for f in packet["program_facts"])
-    assert "evidence_layers" in packet["peak_analysis"][0]["rows"][0]
+    analysis=packet["peak_analysis"][0]
+    audit_row=dict(zip(analysis["columns"],analysis["rows"][0],strict=True))
+    assert audit_row["evidence_layers"] and audit_row["peak_id"] in {p.peak_id for p in run.latest.spectrum.peaks}
     raw=run.latest.validation_report.synthesis.model_dump(mode="json")
     raw["sections"][0]["statements"][0]["text"]="元素平衡失败"
     with pytest.raises(ValueError,match="元素平衡均通过"):

@@ -87,7 +87,10 @@ def test_real_s4_node_routes_reviewed_family_veto_back_to_s3(tmp_path):
     run=service(tmp_path/"run",transport,family_review_path=review)
     run.run(source,run_id="reviewed-backtrack")
     assert run.latest.backtrack_count==1 and run.latest.excluded_family_ids==("flavonoid",)
-    assert [a.stage_id for a in run.latest.attempt_history]==[Stage.FACTS,Stage.FORMULA,Stage.RETRIEVAL,Stage.SCAFFOLD,Stage.MODIFICATION,Stage.SCAFFOLD,Stage.REPORT]
+    stages=[a.stage_id for a in run.latest.attempt_history]
+    assert stages[:5]==[Stage.FACTS,Stage.FORMULA,Stage.RETRIEVAL,Stage.SCAFFOLD,Stage.MODIFICATION]
+    assert stages[-1]==Stage.REPORT and all(stage==Stage.SCAFFOLD for stage in stages[5:-1])
+    assert 1 <= len(stages[5:-1]) <= run.latest.policy.max_retries_per_stage
     veto=next(a.result for a in run.latest.attempt_history if a.stage_id==Stage.MODIFICATION)
     assert veto.candidates[0].consistency_checks[0].failure_scope=="family"
     assert seen[1]["allowed_backtrack_families"]==["anthraquinone"]

@@ -8,7 +8,8 @@ from pathlib import Path
 
 from .schemas import (
     CheckResult, Evidence, FactCard, FactsResult, FormulaAssessment, FormulaCandidate,
-    ModificationAssessment, ModificationCandidate, ObservedIsotopes, PeakCoverage,
+    ModificationAssessment, ModificationCandidate, ObservedIsotopes, PeakAssignment, PeakAudit,
+    PeakAuditRow, PeakCoverage, PeakEvidenceLayers,
     PrecursorHypothesis, ScaffoldAssessment, ScaffoldCandidate, Stage,
     StructureCandidate, StructureCandidates, ValidationReport,RetrievalResult,LibrarySearch,
 )
@@ -60,8 +61,16 @@ def mock_nodes(scenario="normal"):
         status = "unknown" if scenario == "unknown" else (
             "fail" if scenario == "backtrack" and not state.backtrack_count else "pass")
         cid = f"mock-mod-{state.backtrack_count}"
+        audit = None
+        if status == "pass" and state.spectrum.peaks:
+            peak = state.spectrum.peaks[0]
+            row = PeakAuditRow(peak_id=peak.peak_id, relative_intensity_pct=10, is_strong=True,
+                status="proposed", assignment=PeakAssignment(peak_id=peak.peak_id, channel="synthetic"),
+                evidence_layers=PeakEvidenceLayers(ion_formula="pass"))
+            audit = PeakAudit(target_id=cid, rows=(row,), evidence_refs=("mock-e1",))
         return ModificationAssessment(**common(state), candidates=(ModificationCandidate(
             candidate_id=cid, scaffold_candidate_id=state.scaffold_assessment.candidates[0].candidate_id,
+            peak_audit=audit,
             consistency_checks=(CheckResult(check_id=f"mock-check-{state.backtrack_count}", target_id=cid,
                                             status=status, reason="synthetic consistency result", failure_scope="family",
                                             evidence_refs=("mock-e1",)),)),))

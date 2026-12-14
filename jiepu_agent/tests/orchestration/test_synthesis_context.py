@@ -34,7 +34,7 @@ def test_s6_analysis_and_audit_are_separate_and_preserve_program_verdict(tmp_pat
     assert report.selected_structure_ids==("str1",)
     assert report.synthesis.candidate_assessments[0].confidence_source=="model_self_assessment"
     assert not report.synthesis.candidate_assessments[0].calibrated
-    assert "综合判定" in text and "未经过统计校准" in text and "40%" in text
+    assert "候选排序与置信度" in text and "未经过统计校准" in text and "40%" in text
     assert "|p0096|" not in text
     audit=(tmp_path/"audit_report.md").read_text(encoding="utf-8")
     assert "|p0095|" in audit and "未纳入本轮计算" in audit
@@ -77,13 +77,15 @@ def test_s6_analyzes_partial_results_without_inventing_a_deliverable_structure(t
 
 
 def test_stage_tool_permissions_are_enforced_before_execution_or_cache(tmp_path):
-    runner=ToolRunner();runner.call("calc_exact_mass",formula="C15H10O4")
+    runner=ToolRunner()
+    runner.call("enumerate_formulas",neutral_mass=254)
     runner.begin_attempt("permissions:S2:1")
-    with pytest.raises(PermissionError,match="S2"):runner.call("calc_exact_mass",formula="C15H10O4")
-    with pytest.raises(PermissionError,match="S2"):runner.call("enumerate_formulas",neutral_mass=254)
+    with pytest.raises(PermissionError,match="S2"):
+        runner.call("enumerate_formulas",neutral_mass=254)
     assert len(runner.records)==1
+    runner.call("calc_exact_mass",formula="C15H10O4")
     runner.call("formula_program_checks",formulas=[],adduct="[M+H]+",observed_status="missing_input")
-    assert runner.records[-1]["stage"]=="S2"
+    assert [record["stage"] for record in runner.records[-2:]]==["S2","S2"]
 
 
 def test_catalog_covers_all_registered_tools_and_all_project_skill_packages():
@@ -176,7 +178,8 @@ def test_s6_packet_preserves_direct_compositions_when_library_has_no_match():
         formula_assessment=FormulaAssessment(attempt_id="s2",status="partial",active_formula_ids=(f.candidate_id,)),
         scaffold_assessment=ScaffoldAssessment(attempt_id="s3",status="partial",fragment_relationships=FragmentRelationships(scope="calculated fixture",formula_loss_candidates=data["rows"])))
     payload=report_packet(state,"abstain",(),(),[],{},Evidence(evidence_id="input",kind="input",reference="test"))
-    formulas={f["loss_formula"] for f in payload["derived_precursor_losses"]}
+    table=payload["derived_precursor_losses"]
+    formulas={dict(zip(table["columns"],row,strict=True))["loss_formula"] for row in table["rows"]}
     assert {"C7H4O4","C7H6O5"}<=formulas
     assert payload["precursor_losses"]
     assert payload["complementary_ions"]

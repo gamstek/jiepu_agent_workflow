@@ -223,7 +223,8 @@ def _fact_view(state, payload, protected, fragment_ids, observation_ids):
         computation_summary=dict(status_counts=dict(Counter(c.status.value for c in card.fragment_computations)),
             computed_peak_count=len(card.coverage.computed_peak_ids), not_computed_peak_count=len(card.coverage.not_computed_peak_ids)),
         fragment_support=[dict(_pick(row, ("formula_candidate_id", "precursor_hypothesis_id", "matched_peak_count", "candidate_count",
-            "strong_matched_peak_ids", "strict_matched_peak_count", "expanded_matched_peak_count")),
+            "strong_matched_peak_ids", "strict_strong_matched_peak_ids", "expanded_strong_matched_peak_ids",
+            "strict_matched_peak_count", "expanded_matched_peak_count")),
             weak_matched_peak_count=len(row["weak_matched_peak_ids"]),
             evidence_refs=list(dict.fromkeys(e for c in card.fragment_computations if c.formula_candidate_id==row["formula_candidate_id"]
                                             for e in c.evidence_refs))) for row in payload["fact_card"]["fragment_summary"]["by_formula"]],

@@ -6,7 +6,7 @@ from macfin.orchestration.analysis_tools import peak_assignment_audit
 from macfin.orchestration.rule_checks import SOURCE,check_claims,unsupported_diagnostic_statement
 from macfin.orchestration.schemas import ReportSynthesis
 from macfin.orchestration.schemas import Evidence,CheckResult
-from macfin.orchestration.scoring import score_candidates
+from macfin.orchestration.scoring import load_scoring_config,score_candidates
 from macfin.orchestration.reporting import validate_synthesis
 from test_real_integration import ModelTransport,service,spectrum
 
@@ -86,5 +86,17 @@ def test_chemical_rule_points_require_checked_clause_not_only_file_citation(tmp_
         structure_candidates=state.structure_candidates.model_copy(update=dict(candidates=(structure,))),
         modification_assessment=state.modification_assessment.model_copy(update=dict(candidates=(mod,))))
     checked=score_candidates(state)[0]
-    assert checked["dimensions"]["chemical_evidence"]["score"]==baseline["dimensions"]["chemical_evidence"]["score"]+30
-    assert checked["overall_score"]==pytest.approx(baseline["overall_score"]+6)
+    config=load_scoring_config()
+    weight=config["chemical_points"]["rule_support"]
+    weak=config["assignment_factors"]["weak"]
+    assert checked["dimensions"]["chemical_evidence"]["score"]==pytest.approx(
+        baseline["dimensions"]["chemical_evidence"]["score"]+weight*weak)
+    assert checked["dimensions"]["chemical_evidence"]["point_factors"]["rule_support"]==weak
+    rule_pass=row.evidence_layers.model_copy(update={"rule_applicability":"pass"})
+    rows[index]=rows[index].model_copy(update={"mass_match_tier":"strict","evidence_layers":rule_pass})
+    strict=mod.model_copy(update={"peak_audit":audit.model_copy(update={"rows":tuple(rows)})})
+    state=state.validated_update(modification_assessment=state.modification_assessment.model_copy(update={"candidates":(strict,)}))
+    scored=score_candidates(state)[0]["dimensions"]["chemical_evidence"]
+    assert scored["point_factors"]["rule_support"]==1
+    assert scored["score"]==pytest.approx(sum(config["chemical_points"][key]*factor
+                                             for key,factor in scored["point_factors"].items()))

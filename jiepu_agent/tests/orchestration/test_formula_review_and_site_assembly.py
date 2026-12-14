@@ -77,7 +77,9 @@ def test_formula_review_runs_s2_again_preserves_mass_failure_and_rebuilds_downst
         formulas = payload.get("formula_candidates", [])
         extra = next((f for f in formulas if f.get("origin") == "fragment_hypothesis"), None)
         if title == "FormulaReviewChoice":
-            assert not upstream_proposal and payload["task"] == "formula_review"
+            assert payload["task"] == "formula_review"
+            reasons=[proposal["reason"] for proposal in payload["upstream_formula_proposals"]]
+            assert any(reason.startswith("synthetic fixture:") for reason in reasons) is upstream_proposal
             assert len(json.dumps(payload,ensure_ascii=False)) < 26000
             assert any("C18H16O7" in r["excerpt"] for r in payload["rules"])
             hypothesis=next(h for h in payload["precursor_hypotheses"] if h["mass_convention"] == "neutral_mass")
@@ -137,11 +139,16 @@ def test_formula_review_runs_s2_again_preserves_mass_failure_and_rebuilds_downst
     assert state.formula_review_count == 1 and state.backtrack_count == 0
     assert state.spectrum == source and state.facts_result.fact_card.spectrum == source
     assert state.validation_report.selected_structure_ids == ("str",)
-    assert calls == ["FormulaChoice", "ScaffoldChoice"] + ([] if upstream_proposal else ["FormulaReviewChoice","FormulaChoice"]) + [
-        "FormulaChoice", "ScaffoldChoice", "ModificationChoice", "StructureChoice", "ReportSynthesis"]
-    assert calls.count("FormulaReviewChoice") == (0 if upstream_proposal else 1)
+    review = calls.index("FormulaReviewChoice")
+    assert calls[0] == "FormulaChoice"
+    assert all(call == "ScaffoldChoice" for call in calls[1:review]) and review > 1
+    assert calls.count("FormulaReviewChoice") == 1
+    assert calls[review+1:] == ["FormulaChoice"] * (1 if upstream_proposal else 2) + [
+        "ScaffoldChoice", "ModificationChoice", "StructureChoice", "ReportSynthesis"]
     assert state.formula_review_trigger is not None
-    assert "质量冲突候选 C18H16O7" in report and "未通过5 ppm" in report
+    assert "C18H16O7" in report and "前体质量冲突" in report
+    audit=(tmp_path/"audit_report.md").read_text(encoding="utf-8")
+    assert "质量冲突候选 C18H16O7" in audit and "未通过5 ppm" in audit
     assert any(c.check_id.endswith(":precursor_ppm") and c.status == "fail" and c.target_id.startswith("review") for c in state.formula_assessment.checks)
     checks = [r for r in run.runner.records if r["tool"] == "calc_ppm" and r["arguments"]["formula"] == "C18H16O7"]
     h = next(h for h in state.facts_result.fact_card.precursor_hypotheses if h.mass_convention == "neutral_mass")

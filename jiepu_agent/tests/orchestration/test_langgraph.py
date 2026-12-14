@@ -190,7 +190,8 @@ def test_web_step_resume_and_history_restore(tmp_path):
     from fastapi.testclient import TestClient
     remote=ModelTransport()
     with TestClient(make_web(tmp_path,remote)) as client:
-        assert "workflow-controls.js" in client.get("/").text
+        assert client.get("/").status_code==200
+        assert "workflow-controls.js" in client.get("/workflow/console").text
         assert client.get("/workflow-assets/workflow-controls.js").status_code==200
         sid=client.post("/api/session").json()["session_id"]
         result=client.post(f"/api/session/{sid}/chat",json={"message":spectrum().raw_text,"execution_mode":"step"})

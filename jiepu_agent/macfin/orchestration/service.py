@@ -317,6 +317,10 @@ def render_report(state, tool_calls=(),scoring_config=None):
     synthesis=report.synthesis if report else None
     summary_lines=["## "+title,"", "### 结论先行", "",
         labels.text(synthesis.headline) if synthesis else fallback_conclusion(state,labels)]
+    if not selected and report:
+        summary_lines += ["", report_outcome_line(state)]
+    summary_lines += [line.replace("### ", "#### ", 1) if line.startswith("### ") else line
+                      for line in input_warning_lines(state, presenter)]
     lines=[]
     prediction=None
     scores=score_candidates(state,configuration=scoring_config)
@@ -393,7 +397,13 @@ def render_report(state, tool_calls=(),scoring_config=None):
     lines += ["", "### 六、不确定性与风险"]
     if "结构与风险" in sections:
         lines += [f"- {labels.text(s.text)}（依据：{presenter.refs(s.evidence_refs)}）" for s in sections["结构与风险"].statements]
-    lines.append(report_outcome_line(state))
+    if selected or report is None:
+        lines.append(report_outcome_line(state))
+    pending = [row for row in candidate_progress(state) if not row["retained_structure_ids"]]
+    if pending:
+        lines += ["", "#### 未生成可用结构的母核候选"]
+        lines += [f"- {row['display_label']}。{row['reason']}。"
+                  for row in pending]
     lines += [line.replace("### ","#### ",1) if line.startswith("### ") else line for line in candidate_peak_risk_lines(state)]
     if synthesis and synthesis.next_evidence_needed:
         lines += ["", "#### 补充证据建议"]+["- "+labels.text(v) for v in synthesis.next_evidence_needed]

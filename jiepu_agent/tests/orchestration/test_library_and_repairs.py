@@ -134,7 +134,7 @@ def test_retrieval_is_a_durable_node_and_absence_does_not_stop_analysis(tmp_path
     remote=ModelTransport();run=service(tmp_path/"run",remote);report=run.run(spectrum(),run_id="library-node")
     assert [a.stage_id.value for a in run.latest.attempt_history]==["S1","S2","R","S3","S4","S5","S6"]
     assert run.latest.retrieval_result.search.status=="unavailable" and run.latest.validation_report.decision=="candidate_set"
-    assert "数据源不可用" in report
+    assert "数据源不可用" in (run.output_dir/"audit_report.md").read_text(encoding="utf-8")
     assert any(c["tool"]=="search_spectral_library" and c["stage"]=="R" for c in run.runner.records)
     s3=json.loads(remote.calls[1]["messages"][1]["content"])
     assert s3["library_retrieval"]["query_input_hash"]==run.latest.input_hash
@@ -176,7 +176,8 @@ def test_local_library_hit_reaches_s6_with_real_score(tmp_path,monkeypatch):
     s6=json.loads(remote.calls[-1]["messages"][1]["content"])
     assert s6["library_retrieval"]["search"]["matches"][0]["score"]==pytest.approx(1)
     assert s6["program_evidence_availability"]["spectral_library"]["match_count"]==1
-    assert "score=1.0000" in report
+    match=run.latest.retrieval_result.search.matches[0]
+    assert match.record_id=="synthetic-reference" and match.score==pytest.approx(1)
 
 
 def test_s4_selects_program_composition_without_rewriting_element_counts(tmp_path):

@@ -11,7 +11,7 @@ import pytest
 from macfin.orchestration.analysis_tools import evaluate_scaffold, scaffold_screen, validate_core_definition
 from macfin.orchestration.calculations import validate_structure
 from macfin.orchestration.schemas import SpectrumInput
-from test_real_integration import service
+from test_real_integration import assert_program_assembly_fallback, service
 
 
 def nitrogen_spectrum():
@@ -105,23 +105,30 @@ def test_nitrogen_generic_path_reaches_structure_with_real_program_checks(tmp_pa
     assert packet["conclusion_layers"]["structure"]["status"]=="program_valid_candidates"
 
 
-@pytest.mark.parametrize("options,stop_stage",[(dict(bad_core=True),"S4"),(dict(unknown_mod=True),"S4")])
+@pytest.mark.parametrize("options,stop_stage",[(dict(bad_core=True),"S3"),(dict(unknown_mod=True),"S4")])
 def test_unverified_definition_or_modification_preserves_hypothesis_without_assembly(tmp_path,options,stop_stage):
     model=NitrogenModel(**options);run=service(tmp_path,model);run.run(nitrogen_spectrum(),run_id="N-limited")
     assert "StructureChoice" not in model.payloads
     assert run.latest.validation_report.decision=="abstain" and run.latest.termination_reason.startswith(stop_stage)
     packet=model.payloads["ReportSynthesis"][0]
-    assert packet["conclusion_layers"]["scaffold"]["status"]=="hypotheses"
-    assert packet["scaffolds"][0]["evaluation_checks"]
+    assert packet["task"]=="abstention_summary"
+    assert packet["program_verdict"]["selected_structure_ids"]==[]
     assert not run.latest.excluded_family_ids
-    assert "ModificationChoice" in model.payloads  # keep agent analysis on coverage gaps
+    if stop_stage=="S3":
+        assert "ModificationChoice" not in model.payloads
+        assert any(check.status=="fail" for attempt in run.latest.attempt_history
+            if attempt.stage_id=="S3" and attempt.result for candidate in attempt.result.candidates
+            for check in candidate.evaluation_checks)
+    else:
+        assert "ModificationChoice" in model.payloads and packet["scaffolds"]
 
 
 def test_invalid_structure_does_not_erase_upstream_hypotheses(tmp_path):
     model=NitrogenModel(invalid_structure=True);run=service(tmp_path,model)
     run.run(nitrogen_spectrum(),run_id="N-invalid-assembly")
     packet=model.payloads["ReportSynthesis"][0]
-    assert run.latest.validation_report.decision=="abstain"
+    assert_program_assembly_fallback(run.latest)
+    assert "str-N" not in run.latest.validation_report.selected_structure_ids
     assert packet["conclusion_layers"]["scaffold"]["candidate_ids"]==["sc-N"]
     assert packet["conclusion_layers"]["modification"]["candidate_ids"]==["mod-N"]
     assert len(packet["structure_validation_summary"])==3
@@ -140,7 +147,9 @@ def test_missing_core_definition_still_gets_modification_agent_analysis(tmp_path
     assert "ModificationChoice" in model.payloads and "StructureChoice" not in model.payloads
     assert run.latest.validation_report.decision=="abstain"
     assert run.latest.modification_assessment.candidates[0].core_formula is None
-    assert model.payloads["ReportSynthesis"][0]["conclusion_layers"]["modification"]["status"]=="hypotheses"
+    packet=model.payloads["ReportSynthesis"][0]
+    assert packet["task"]=="abstention_summary"
+    assert any(row["candidate_id"]=="mod-N" for row in packet["modifications"])
 
 
 def test_modification_agent_can_complete_unverified_core_definition(tmp_path):
@@ -157,7 +166,8 @@ def test_s2_omission_is_audited_separately_from_rejection(tmp_path):
     records=run.latest.formula_assessment.selection_records
     assert len(records)==len(run.latest.facts_result.fact_card.formula_candidates)
     assert {r.candidate_id for r in records if r.disposition=="retained"}==set(run.latest.formula_assessment.active_formula_ids)
-    assert any(r.disposition=="not_selected" and "不能视为" in r.reason for r in records)
+    omitted={r.candidate_id for r in records if r.disposition=="not_selected"}
+    assert omitted and omitted.isdisjoint(r.candidate_id for r in run.latest.formula_assessment.rejected)
 
 
 def test_element_scope_and_retention_budget_are_configurable_and_fingerprinted(monkeypatch,tmp_path):

@@ -9,7 +9,8 @@ STAGE_TOOLS = {
                     "fragment_formulas","calc_isotope_pattern","formula_loss_candidates","basic_peak_relationships","formula_review_seeds"),
     Stage.RETRIEVAL: ("search_spectral_library",),
     Stage.SCAFFOLD: ("scaffold_screen", "fragment_relationships", "evaluate_scaffold", "peak_assignment_audit","retrieve_experience","formula_review_seeds"),
-    Stage.MODIFICATION: ("family_review_check", "modification_plan_check", "peak_assignment_audit","retrieve_experience"),
+    Stage.MODIFICATION: ("family_review_check", "modification_plan_check", "peak_assignment_audit",
+                         "retrieve_experience", "formula_review_seeds"),
     Stage.ASSEMBLY: ("validate_structure","retrieve_experience","structure_assembly_plan","assemble_structure"),
     Stage.REPORT: (),
 }

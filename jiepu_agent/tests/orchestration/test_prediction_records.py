@@ -41,7 +41,8 @@ def test_completed_flow_records_same_top1_in_report_json_and_csv(prediction_run)
     assert primary["structure_positions"]["named_positions"]["hydroxy"] != ["7", "4'"]
     assert primary["canonical_smiles"] in report and "本次用于Top-1记录的唯一首选" in report
     batch = json.loads(report.split("<batch_result>")[-1].split("</batch_result>")[0])
-    assert batch["primary_candidate"]["candidate_id"] == "high" and batch["smiles"] == primary["smiles"]
+    fields=("molecular_formula","mother_core","substituent_count","substituent_position","smiles")
+    assert batch == {field: primary[field] for field in fields}
     rows = list(csv.DictReader((directory / "predictions.csv").read_text(encoding="utf-8-sig").splitlines()))
     assert len(rows) == 1 and rows[0]["完整SMILES"] == primary["canonical_smiles"]
     assert rows[0]["取代基位置"] == primary["substituent_position"]

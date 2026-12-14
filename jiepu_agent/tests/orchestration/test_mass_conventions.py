@@ -60,8 +60,10 @@ def test_ambiguous_mass_preserves_raw_input_and_recovers_eligible_formula():
     result=checks(card)
     assert next(r for r in result["candidates"] if r["candidate_id"]==formula.candidate_id)["eligible"]
     summary={h["hypothesis_id"]:h for h in result["hypothesis_comparison"]}
-    assert "p0004" not in summary["h1"]["strong_matched_peak_ids"]
-    assert "p0004" in summary["h2"]["strong_matched_peak_ids"]
+    assert "p0004" in summary["h1"]["strong_matched_peak_ids"]
+    assert "p0004" in summary["h1"]["expanded_strong_matched_peak_ids"]
+    assert "p0004" not in summary["h1"]["strict_strong_matched_peak_ids"]
+    assert "p0004" in summary["h2"]["strict_strong_matched_peak_ids"]
     assert not result["input_consistency"]["automatic_correction"]
     assert FactCard.model_validate_json(card.model_dump_json())==card
     assert len(card.formula_searches)==2
@@ -163,3 +165,21 @@ def test_s2_sees_both_branches_and_retrieval_uses_selected_branch(tmp_path,retai
     review=record_review({"state":run.latest.model_dump(mode="json"),"tool_calls":run.runner.records,"model_calls":[]})
     assert len(review["reviews"]["S1"]["precursor_interpretation"]["hypotheses"])==2
 
+
+
+@pytest.mark.parametrize("strict,expanded,eligible", [
+    (["p1"], ["p2"], True),
+    (["p1", "p2"], [], True),
+    ([], ["p1", "p2"], False),
+    (["p1"], [], False),
+    ([], [], False),
+])
+def test_mass_conflict_hypothesis_requires_a_strict_peak_and_two_verified_peaks(strict, expanded, eligible):
+    formula=dict(candidate_id="f1",formula="C15H10O6",ppm_abs="12",dbe="11",
+                 origin="fragment_hypothesis",mass_conflict=True,support_peak_ids=["p1","p2"])
+    support=dict(formula_candidate_id="f1",strong_matched_peak_ids=["p1","p2"],
+                 strict_strong_matched_peak_ids=strict,expanded_strong_matched_peak_ids=expanded)
+    row=formula_program_checks([formula],"[M+H]+","missing_input",fragment_support=[support])["candidates"][0]
+    assert row["eligible"] is eligible
+    assert row["scope"]==("mass_conflict_hypothesis_only" if eligible else "standard_mass_window")
+    assert row["checks"][0]["status"]=="fail"

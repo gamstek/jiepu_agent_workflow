@@ -9,6 +9,7 @@ from macfin.orchestration.schemas import Stage
 from macfin.orchestration.shared_context import retry_feedback
 from macfin.orchestration.node_types import NodeOutput
 from test_real_integration import ModelTransport,service,spectrum
+from test_branch_repair_v15 import branch_transport
 from test_scaffold_definition_recovery import rewrite
 
 
@@ -44,25 +45,35 @@ def test_optional_rule_request_does_not_fail_a_usable_modification(tmp_path):
 
 
 def test_reference_retry_preserves_good_candidate_and_accepts_incremental_repair(tmp_path):
-    count=0;rule=None
+    count=0
+    rule=None
+
     def change(title,payload,answer):
         nonlocal count,rule
-        if title!="ModificationChoice":return
+        if title!="ModificationChoice":
+            return
         count+=1
-        if count==1:rule=add_bad_reference(answer,payload)
+        if count==1:
+            alternate=answer["candidates"].pop()
+            bad_only={"candidates":[alternate]}
+            rule=add_bad_reference(bad_only,payload,cid="mod-alt")
+            answer["candidates"].append(bad_only["candidates"][-1])
         else:
-            assert payload["modifications"][0]["candidate_id"]=="mod1"
+            assert payload["retained_modifications"][0]["candidate_id"]=="mod1"
             issue=payload["previous_attempt"]["reference_issues"][0]
             assert issue["suggested_id"]==rule and issue["field_path"].endswith("evidence_refs[0]")
             assert payload["previous_attempt"]["reference_repair_candidates"]
-            # Return only the repaired candidate, keeping mod1's checkpoint.
-            answer["candidates"][0]["candidate_id"]="mod-bad"
-    run=service(tmp_path,rewrite(ModelTransport(),change));run.run(spectrum(),run_id="reference-repair")
+            answer["candidates"][0]["analysis"]=dict(target_id="mod-alt",target_kind="modification",
+                confidence_level="weak",uncertainty="Synthetic repair",
+                supports=[dict(text="Registered evidence",evidence_refs=[rule])])
+
+    run=service(tmp_path,branch_transport(amend=change))
+    run.run(spectrum(),run_id="reference-repair")
     attempts=[a for a in run.latest.attempt_history if a.stage_id==Stage.MODIFICATION]
     assert [a.outcome for a in attempts]==["failed","partial"]
     assert attempts[0].errors[0].error_type=="ReferenceValidationError"
-    assert {c.candidate_id for c in run.latest.modification_assessment.candidates}=={"mod1","mod-bad"}
-    assert run.latest.validation_report.selected_structure_ids==("str1",)
+    assert {c.candidate_id for c in run.latest.modification_assessment.candidates}=={"mod1","mod-alt"}
+    assert set(run.latest.validation_report.selected_structure_ids)=={"str1","str-alt"}
 
 
 def test_tool_facts_survive_invalid_node_output_and_are_citable_on_retry(tmp_path):
@@ -92,20 +103,21 @@ def test_tool_facts_survive_invalid_node_output_and_are_citable_on_retry(tmp_pat
 
 
 def test_later_malformed_retries_cannot_erase_a_passed_checkpoint(tmp_path):
-    remote=ModelTransport();count=0
+    remote=branch_transport()
+    count=0
+
     def handler(request):
         nonlocal count
         body=json.loads(request.content)
         title=json.loads(body["messages"][0]["content"].split("JSON Schema:\n")[1])["title"]
-        if title!="ModificationChoice":return remote(request)
-        count+=1
-        if count>1:return httpx.Response(200,json=dict(choices=[dict(message=dict(content="{malformed"))]))
-        data=remote(request).json()
-        answer=json.loads(data["choices"][0]["message"]["content"])
-        add_bad_reference(answer,json.loads(body["messages"][1]["content"]))
-        data["choices"][0]["message"]["content"]=json.dumps(answer)
-        return httpx.Response(200,json=data)
-    run=service(tmp_path,handler);run.run(spectrum(),run_id="checkpoint-recovery")
+        if title=="ModificationChoice":
+            count+=1
+            if count>1:
+                return httpx.Response(200,json=dict(choices=[dict(message=dict(content="{malformed"))]))
+        return remote(request)
+
+    run=service(tmp_path,handler)
+    run.run(spectrum(),run_id="checkpoint-recovery")
     assert count==3 and run.latest.validation_report.selected_structure_ids==("str1",)
     assert run.latest.modification_assessment.attempt_id.endswith(":S4:1")
     assert next(r for r in run.latest.stages if r.stage_id==Stage.MODIFICATION).status=="partial"
@@ -115,16 +127,24 @@ def test_later_malformed_retries_cannot_erase_a_passed_checkpoint(tmp_path):
 
 def test_invalid_revision_does_not_overwrite_previously_checked_candidate(tmp_path):
     count=0
+
     def change(title,payload,answer):
         nonlocal count
-        if title!="ModificationChoice":return
+        if title!="ModificationChoice":
+            return
         count+=1
-        if count==1:add_bad_reference(answer,payload)
-        else:answer["candidates"][0].update(core_formula="C15H10O4",modifications=[])
-    run=service(tmp_path,rewrite(ModelTransport(),change));run.run(spectrum(),run_id="valid-revision-checkpoint")
-    assert run.latest.validation_report.selected_structure_ids==("str1",)
-    assert run.latest.modification_assessment.candidates[0].core_formula=="C15H10O2"
-    assert any("修订未通过" in q.question for q in run.latest.modification_assessment.unresolved)
+        if count>1:
+            revision=copy.deepcopy(answer["candidates"][0])
+            revision.update(candidate_id="mod1",scaffold_candidate_id="sc1",core_formula="C15H10O4",modifications=[])
+            answer["candidates"].append(revision)
+
+    run=service(tmp_path,branch_transport(amend=change))
+    run.run(spectrum(),run_id="valid-revision-checkpoint")
+    assert set(run.latest.validation_report.selected_structure_ids)=={"str1","str-alt"}
+    retained=next(c for c in run.latest.modification_assessment.candidates if c.candidate_id=="mod1")
+    assert retained.core_formula=="C15H10O2"
+    record=[r for r in run.client.records if r["stage"]=="S4"][-1]
+    assert record["ignored_completed_modification_submissions"][0]["candidate_id"]=="mod1"
 
 
 def test_feedback_cannot_advertise_an_unregistered_tool_reference():

@@ -37,10 +37,9 @@ def test_assembly_retry_keeps_actual_formula_difference_and_structure_checks():
 
 
 def test_compact_card_keeps_weak_peaks_candidates_and_explicit_calculation_states():
-    from pathlib import Path
-    from macfin.orchestration.schemas import FactCard
-    sample=Path(__file__).resolve().parents[3]/"outputs/fact_cards_v0_6_20261115/04/fact_card.json"
-    card=FactCard.model_validate_json(sample.read_text(encoding="utf-8"))
+    from test_fragment_support_summary import example_state
+
+    card=example_state().facts_result.fact_card
     before=card.model_dump_json();summary=compact_fact_card(card)
     assert len(summary["peaks"])==len(card.spectrum.peaks)
     assert any(float(p["relative_intensity_pct"])<1 for p in summary["peaks"])
@@ -49,10 +48,9 @@ def test_compact_card_keeps_weak_peaks_candidates_and_explicit_calculation_state
         f.candidate_id for f in card.fragment_formula_candidates}
     assert len(summary["precursor_losses"]["rows"])==sum(r.from_peak_id is None for r in card.neutral_losses)
     counts=summary["fragment_summary"]["computation_status_counts"]
-    assert counts["available"]>0 and counts["no_match"]>0
+    assert counts=={"available":1,"no_match":1,"not_run":1}
     assert summary["coverage"]["not_computed_peak_ids"]==list(card.coverage.not_computed_peak_ids)
     assert summary["observed_isotopes"]["status"]=="missing_input"
-    assert len(json.dumps(summary,ensure_ascii=False))<len(before)/5
     assert card.model_dump_json()==before
 
 

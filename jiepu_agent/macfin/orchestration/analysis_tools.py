@@ -85,9 +85,16 @@ def formula_program_checks(formulas, adduct, observed_status, ppm_tolerance=5.0,
         tests.append(dict(name="observed_isotope_comparison", status="unknown", reason=(
             "实测包络缺失或未归属，不能用理论模式当实测支持" if observed_status != "available" else "尚无经过验证的同位素包络比较器")))
         support = next((s for s in fragment_support if s["formula_candidate_id"] == f["candidate_id"]), {})
-        hypothesis_only = (f.get("origin") == "fragment_hypothesis" and f.get("mass_conflict") is True
-            and len(set(f.get("support_peak_ids", ()))) >= 2
-            and set(f["support_peak_ids"]) <= set(support.get("strong_matched_peak_ids", ())))
+        claimed_peaks = set(f.get("support_peak_ids", ()))
+        strict_peaks = set(support.get("strict_strong_matched_peak_ids", ()))
+        expanded_peaks = set(support.get("expanded_strong_matched_peak_ids", ()))
+        # Use the same minimum strength as the seed screen for a conditional
+        # proposal outside the precursor window. Preserve the failed ppm check.
+        hypothesis_only = (
+            f.get("origin") == "fragment_hypothesis" and f.get("mass_conflict") is True
+            and len(claimed_peaks) >= 2 and bool(claimed_peaks & strict_peaks)
+            and claimed_peaks <= strict_peaks | expanded_peaks
+        )
         eligible = not any(t["status"] == "fail" and not (hypothesis_only and t["name"] == "precursor_ppm") for t in tests)
         rows.append(dict(candidate_id=f["candidate_id"], formula=f["formula"], precursor_hypothesis_id=f.get("precursor_hypothesis_id"), checks=tests,
                          eligible=eligible, scope="mass_conflict_hypothesis_only" if hypothesis_only else "standard_mass_window"))
@@ -96,11 +103,17 @@ def formula_program_checks(formulas, adduct, observed_status, ppm_tolerance=5.0,
     for h in precursor_hypotheses:
         ids={f["candidate_id"] for f in formulas if f.get("precursor_hypothesis_id")==h["hypothesis_id"]}
         eligible_ids={r["candidate_id"] for r in rows if r["eligible"] and r["candidate_id"] in ids}
-        matched={pid for r in fragment_support if r["formula_candidate_id"] in eligible_ids for pid in r["strong_matched_peak_ids"]}
+        branch_support = [r for r in fragment_support if r["formula_candidate_id"] in eligible_ids]
+        matched = {pid for r in branch_support for pid in r["strong_matched_peak_ids"]}
+        strict = {pid for r in branch_support for pid in r.get("strict_strong_matched_peak_ids", ())}
+        expanded = {pid for r in branch_support for pid in r.get("expanded_strong_matched_peak_ids", ())}
         diagnostics.append(dict(hypothesis_id=h["hypothesis_id"],mass_convention=h.get("mass_convention","ion_mz"),
             mz=h["mz"],neutral_mass=h["neutral_mass"],confirmed=h.get("confirmed",False),
             eligible_formula_ids=sorted(eligible_ids),strong_matched_peak_ids=sorted(matched),
+            strict_strong_matched_peak_ids=sorted(strict), expanded_strong_matched_peak_ids=sorted(expanded),
             matched_strong_intensity_pct=sum(float(p["relative_intensity_pct"]) for p in peaks if p["peak_id"] in matched),
+            strict_strong_intensity_pct=sum(float(p["relative_intensity_pct"]) for p in peaks if p["peak_id"] in strict),
+            expanded_strong_intensity_pct=sum(float(p["relative_intensity_pct"]) for p in peaks if p["peak_id"] in expanded),
             input_consistency=input_consistency(h["mz"],adduct,peaks,[r for r in rows if r["candidate_id"] in ids],
                 [r for r in fragment_support if r["formula_candidate_id"] in ids])))
     consistency=input_consistency(precursor_mz,adduct,peaks,rows,fragment_support)

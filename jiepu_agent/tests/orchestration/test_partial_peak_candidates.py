@@ -5,11 +5,11 @@ import httpx
 import pytest
 
 from macfin.orchestration.peak_coverage import peak_coverage
-from macfin.orchestration.routing import usable_modification,assembly_admission
+from macfin.orchestration.routing import usable_modification,usable_structure,assembly_admission
 from macfin.orchestration.schemas import ModificationCandidate,Stage
 from macfin.orchestration.prediction_records import build_prediction_record
 from macfin.web.workflow_records import record_review
-from test_real_integration import ModelTransport,service,spectrum
+from test_real_integration import assert_program_assembly_fallback,ModelTransport,service,spectrum
 
 
 def partial_candidate():
@@ -77,7 +77,7 @@ def test_partial_peaks_reach_s5_s6_and_keep_risks_in_exports_and_viewer(tmp_path
     assert run.latest.modification_assessment.branches[0].status=="ready"
     for title,payload in seen:
         assert payload["modifications"][0]["assembly_admission"]["scope"]=="candidate_generation_with_peak_gaps"
-    assert "候选结构的峰解释缺口" in report and "强峰强度覆盖率" in report
+    assert "候选结构的峰证据范围" in report and "强峰强度覆盖率" in report
     record=build_prediction_record(run.latest)
     assert record["primary_candidate"]["spectrum_explanation_status"]=="partial"
     assert record["primary_candidate"]["assembly_admission"]["peak_explanation_coverage"]["unexplained_strong_peak_ids"]
@@ -91,7 +91,11 @@ def test_partial_peaks_do_not_waive_structure_formula_or_core_validation(tmp_pat
     run=service(tmp_path,partial_transport(ModelTransport(),change_structure=smiles))
     run.run(spectrum(),run_id="invalid-partial")
     assert any(a.stage_id==Stage.ASSEMBLY for a in run.latest.attempt_history)
-    assert run.latest.validation_report.decision=="abstain" and not run.latest.validation_report.selected_structure_ids
+    first=next(a for a in run.latest.attempt_history if a.stage_id==Stage.ASSEMBLY)
+    rejected=first.result.candidates[0]
+    assert not usable_structure(rejected)
+    assert rejected.candidate_id not in run.latest.validation_report.selected_structure_ids
+    assert_program_assembly_fallback(run.latest)
 
 
 def test_false_full_explanation_is_rejected_and_fallback_keeps_risks(tmp_path):
@@ -99,5 +103,5 @@ def test_false_full_explanation_is_rejected_and_fallback_keeps_risks(tmp_path):
     report=run.run(spectrum(),run_id="partial-report-truth")
     assert run.latest.validation_report.decision=="candidate_set"
     assert run.latest.validation_report.synthesis_status=="unavailable"
-    assert "候选结构的峰解释缺口" in report
+    assert "候选结构的峰证据范围" in report
     assert "全部强峰已解释，峰解释覆盖率100%" not in report
