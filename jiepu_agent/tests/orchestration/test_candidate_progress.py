@@ -1,8 +1,8 @@
 import json
 from types import SimpleNamespace as Obj
 
-from macfin.orchestration.candidate_display import candidate_progress
-from macfin.orchestration.service import render_report
+from macfin.orchestration.reporting.candidate_display import candidate_progress
+from macfin.orchestration.core.service import render_report
 from test_real_integration import ModelTransport,service,spectrum
 
 
@@ -36,9 +36,9 @@ def test_deferred_scaffold_is_visible_but_not_promoted_into_structure_top_k(tmp_
     assert pending["retained_structure_ids"]==[] and pending["model_self_rating_pct"]==45
     assert "m/z "+str(state.spectrum.peaks[0].mz) in pending["reason"]
     text=render_report(state)
-    assert "母核候选与结构生成情况" in text and "查尔酮母核候选" in text
-    assert "不计入最终结构Top-K" in text
-    assert "|45%|修饰方案尚未通过必要检查" in text
+    pending_section=text.split("未生成可用结构的母核候选",1)[1]
+    assert "查尔酮母核候选" in pending_section and "修饰方案尚未通过必要检查" in pending_section
+    assert pending["reason"] in pending_section
     assert state.validation_report.selected_structure_ids==run.latest.validation_report.selected_structure_ids
     assert run.bundle()["candidate_progress"]==json.loads((tmp_path/"candidate_progress.json").read_text(encoding="utf-8"))
 

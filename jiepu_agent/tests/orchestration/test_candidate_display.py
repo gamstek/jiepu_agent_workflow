@@ -2,7 +2,7 @@ from types import SimpleNamespace as Obj
 
 import pytest
 
-from macfin.orchestration.candidate_display import CandidateLabels
+from macfin.orchestration.reporting.candidate_display import CandidateLabels
 
 
 def state(*,matches=(),smiles="O=C1CC(c2ccc(O)cc2)Oc2ccc(O)cc21"):

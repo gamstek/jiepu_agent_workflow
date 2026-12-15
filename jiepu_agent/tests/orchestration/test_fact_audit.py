@@ -6,11 +6,11 @@ import httpx
 import pytest
 from pydantic import ValidationError
 
-from macfin.orchestration.calculations import FactCardBuilder,ToolRunner
-from macfin.orchestration.family_review import FamilyReviews,family_review_check
-from macfin.orchestration.real_nodes import RuleRetriever
-from macfin.orchestration.schemas import FactCard,Stage
-from macfin.orchestration.state import WorkflowState,spectrum_input_hash
+from macfin.orchestration.spectrum.calculations import FactCardBuilder,ToolRunner
+from macfin.orchestration.spectrum.family_review import FamilyReviews,family_review_check
+from macfin.orchestration.core.real_nodes import RuleRetriever
+from macfin.orchestration.core.schemas import FactCard,Stage
+from macfin.orchestration.core.state import WorkflowState,spectrum_input_hash
 from test_real_integration import ModelTransport,SETTINGS,service,spectrum
 
 
@@ -87,7 +87,10 @@ def test_real_s4_node_routes_reviewed_family_veto_back_to_s3(tmp_path):
     run=service(tmp_path/"run",transport,family_review_path=review)
     run.run(source,run_id="reviewed-backtrack")
     assert run.latest.backtrack_count==1 and run.latest.excluded_family_ids==("flavonoid",)
-    assert [a.stage_id for a in run.latest.attempt_history]==[Stage.FACTS,Stage.FORMULA,Stage.RETRIEVAL,Stage.SCAFFOLD,Stage.MODIFICATION,Stage.SCAFFOLD,Stage.REPORT]
+    stages=[a.stage_id for a in run.latest.attempt_history]
+    assert stages[:5]==[Stage.FACTS,Stage.FORMULA,Stage.RETRIEVAL,Stage.SCAFFOLD,Stage.MODIFICATION]
+    assert stages[-1]==Stage.REPORT and all(stage==Stage.SCAFFOLD for stage in stages[5:-1])
+    assert 1 <= len(stages[5:-1]) <= run.latest.policy.max_retries_per_stage
     veto=next(a.result for a in run.latest.attempt_history if a.stage_id==Stage.MODIFICATION)
     assert veto.candidates[0].consistency_checks[0].failure_scope=="family"
     assert seen[1]["allowed_backtrack_families"]==["anthraquinone"]
@@ -113,7 +116,7 @@ def test_changing_review_policy_refuses_resume_without_overwriting_logs(tmp_path
 
 
 def test_offline_export_uses_only_spectrum_input_and_never_overwrites(tmp_path):
-    from macfin.orchestration.export_fact_cards import export
+    from macfin.orchestration.spectrum.export_fact_cards import export
     source=tmp_path/"source.csv"
     with source.open("w",encoding="utf-8",newline="") as handle:
         writer=csv.DictWriter(handle,fieldnames=["input","smiles","mother_core"])
@@ -123,8 +126,8 @@ def test_offline_export_uses_only_spectrum_input_and_never_overwrites(tmp_path):
     assert result["generated_count"]==1 and not result["reference_columns_used"] and result["model_calls"]==0
     for name in ("fact_card.json","fact_card_summary.json","fact_card_evidence.json","input.txt","tool_calls.json"):
         assert "REFERENCE_MUST_NOT_LEAK" not in (output/"01"/name).read_text(encoding="utf-8")
-    from macfin.orchestration.schemas import FactCard
-    from macfin.orchestration.shared_context import compact_fact_card
+    from macfin.orchestration.core.schemas import FactCard
+    from macfin.orchestration.llm.shared_context import compact_fact_card
     evidence=json.loads((output/"01/fact_card_evidence.json").read_text(encoding="utf-8"))
     summary=json.loads((output/"01/fact_card_summary.json").read_text(encoding="utf-8"))
     assert summary==compact_fact_card(FactCard.model_validate(evidence))
@@ -136,7 +139,7 @@ def test_offline_export_uses_only_spectrum_input_and_never_overwrites(tmp_path):
 
 
 def test_offline_export_does_not_count_duplicate_spectra_as_new_examples(tmp_path):
-    from macfin.orchestration.export_fact_cards import export
+    from macfin.orchestration.spectrum.export_fact_cards import export
     source=tmp_path/"source.csv"
     with source.open("w",encoding="utf-8",newline="") as handle:
         writer=csv.DictWriter(handle,fieldnames=["input"]);writer.writeheader()
@@ -147,7 +150,7 @@ def test_offline_export_does_not_count_duplicate_spectra_as_new_examples(tmp_pat
 
 @pytest.mark.parametrize("stage",[Stage.FORMULA,Stage.SCAFFOLD,Stage.MODIFICATION,Stage.ASSEMBLY])
 def test_each_stage_receives_its_protocol_and_preferred_rule(stage):
-    from macfin.orchestration.protocol import RULE_PRIORITIES
+    from macfin.orchestration.llm.protocol import RULE_PRIORITIES
     retriever=RuleRetriever()
     preferred=RULE_PRIORITIES[stage][0]
     retriever.files=[(preferred,"# 通用规则\nscoped evidence"),("other/rules/other.md","# 通用\nunrelated")]

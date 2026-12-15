@@ -4,12 +4,12 @@ import json
 import httpx
 import pytest
 
-from macfin.orchestration.peak_coverage import peak_coverage
-from macfin.orchestration.routing import usable_modification,assembly_admission
-from macfin.orchestration.schemas import ModificationCandidate,Stage
-from macfin.orchestration.prediction_records import build_prediction_record
+from macfin.orchestration.spectrum.peak_coverage import peak_coverage
+from macfin.orchestration.core.routing import usable_modification,usable_structure,assembly_admission
+from macfin.orchestration.core.schemas import ModificationCandidate,Stage
+from macfin.orchestration.reporting.prediction_records import build_prediction_record
 from macfin.web.workflow_records import record_review
-from test_real_integration import ModelTransport,service,spectrum
+from test_real_integration import assert_program_assembly_fallback,ModelTransport,service,spectrum
 
 
 def partial_candidate():
@@ -77,7 +77,7 @@ def test_partial_peaks_reach_s5_s6_and_keep_risks_in_exports_and_viewer(tmp_path
     assert run.latest.modification_assessment.branches[0].status=="ready"
     for title,payload in seen:
         assert payload["modifications"][0]["assembly_admission"]["scope"]=="candidate_generation_with_peak_gaps"
-    assert "候选结构的峰解释缺口" in report and "强峰强度覆盖率" in report
+    assert "候选结构的峰证据范围" in report and "强峰强度覆盖率" in report
     record=build_prediction_record(run.latest)
     assert record["primary_candidate"]["spectrum_explanation_status"]=="partial"
     assert record["primary_candidate"]["assembly_admission"]["peak_explanation_coverage"]["unexplained_strong_peak_ids"]
@@ -91,7 +91,11 @@ def test_partial_peaks_do_not_waive_structure_formula_or_core_validation(tmp_pat
     run=service(tmp_path,partial_transport(ModelTransport(),change_structure=smiles))
     run.run(spectrum(),run_id="invalid-partial")
     assert any(a.stage_id==Stage.ASSEMBLY for a in run.latest.attempt_history)
-    assert run.latest.validation_report.decision=="abstain" and not run.latest.validation_report.selected_structure_ids
+    first=next(a for a in run.latest.attempt_history if a.stage_id==Stage.ASSEMBLY)
+    rejected=first.result.candidates[0]
+    assert not usable_structure(rejected)
+    assert rejected.candidate_id not in run.latest.validation_report.selected_structure_ids
+    assert_program_assembly_fallback(run.latest)
 
 
 def test_false_full_explanation_is_rejected_and_fallback_keeps_risks(tmp_path):
@@ -99,5 +103,29 @@ def test_false_full_explanation_is_rejected_and_fallback_keeps_risks(tmp_path):
     report=run.run(spectrum(),run_id="partial-report-truth")
     assert run.latest.validation_report.decision=="candidate_set"
     assert run.latest.validation_report.synthesis_status=="unavailable"
-    assert "候选结构的峰解释缺口" in report
+    assert "候选结构的峰证据范围" in report
     assert "全部强峰已解释，峰解释覆盖率100%" not in report
+
+
+def test_local_coverage_requires_all_selected_structures_in_the_named_branch():
+    from macfin.orchestration.reporting.reporting import _claims_full_coverage, _complete_subtypes
+
+    full = dict(strong_peak_count=4, explained_strong_peak_count=4, count_coverage_pct=100,
+                intensity_coverage_pct=100, unexplained_strong_peak_ids=[])
+    partial = dict(full, explained_strong_peak_count=3, count_coverage_pct=75, unexplained_strong_peak_ids=["p1"])
+    payload = dict(
+        scaffolds=[dict(candidate_id="s1", subtype="flavonol"), dict(candidate_id="s2", subtype="flavone")],
+        modifications=[dict(candidate_id=mid, scaffold_candidate_id=sid,
+                            assembly_admission=dict(peak_explanation_coverage=cov))
+                       for mid, sid, cov in (("m1", "s1", full), ("m2", "s2", partial), ("m3", "s1", partial))],
+        structures=[dict(candidate_id="c"+n, modification_candidate_id="m"+n) for n in "123"])
+    complete = _complete_subtypes(payload, {"c1", "c2"})
+    assert complete == {"flavonol"}
+    text = "flavonol分支4个强峰均有严格组成关系，强峰计数与强度覆盖率均为100%；flavone分支仍有未解释强峰。"
+    assert not _claims_full_coverage(text, complete)
+    assert _claims_full_coverage(text, _complete_subtypes(payload, {"c1", "c2", "c3"}))
+    assert _claims_full_coverage("flavone分支的强峰覆盖率100%", complete)
+    assert _claims_full_coverage("flavonol分支有结果，其他结构强峰覆盖率100%", complete)
+    assert _claims_full_coverage("flavonol分支有结果，flavone强峰覆盖率100%", complete)
+    assert _claims_full_coverage("flavonol分支有4个强峰。强峰覆盖率100%", complete)
+    assert _claims_full_coverage("所有强峰均已解释", complete)

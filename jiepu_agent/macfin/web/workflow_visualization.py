@@ -2,8 +2,8 @@
 from functools import lru_cache
 import json
 
-from macfin.orchestration.workflow import Workflow
-from macfin.orchestration.candidate_display import CORE_NAMES, MOD_NAMES
+from macfin.orchestration.core.workflow import Workflow
+from macfin.orchestration.reporting.candidate_display import CORE_NAMES, MOD_NAMES
 
 
 STAGES = {
@@ -128,6 +128,7 @@ def call_statistics(bundle):
         name = record.get("tool") or "未命名工具"
         row["tool_names"][name] = row["tool_names"].get(name, 0) + 1
     for record in bundle.get("model_calls") or []:
+        if record.get("status")=="input_budget_exceeded":continue
         key = stage_of(record)
         if key is None:
             unassigned_models += 1
@@ -137,7 +138,7 @@ def call_statistics(bundle):
         row["model_replays"] += record.get("replay_count", 0)
         messages = (record.get("request") or {}).get("messages", [])
         payload = next((parsed(m.get("content")) for m in messages if m.get("role") == "user"), {})
-        manifest = payload.get("context_manifest") or {}
+        manifest = record.get("context_manifest") or payload.get("context_manifest") or {}
         rules = manifest.get("injected_rules")
         if not isinstance(rules, list):
             row["auto_skill_injections"] = row["rule_file_injections"] = None

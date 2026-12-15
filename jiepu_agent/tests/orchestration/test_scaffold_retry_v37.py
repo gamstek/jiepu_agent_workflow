@@ -1,6 +1,6 @@
 """Three targeted offline checks; remote replies use an in-memory transport."""
-from macfin.orchestration.model_client import ModelSettings
-from macfin.orchestration.schemas import Stage
+from macfin.orchestration.llm.model_client import ModelSettings
+from macfin.orchestration.core.schemas import Stage
 from test_real_integration import service
 from test_scaffold_definition_recovery import rewrite
 from test_template_fallback import NitrogenModel, nitrogen_spectrum

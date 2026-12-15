@@ -3,8 +3,9 @@ import json
 import pytest
 from pydantic import ValidationError
 
-from macfin.orchestration.analysis_tools import basic_peak_relationships, formula_loss_candidates, fragment_relationships
-from macfin.orchestration.schemas import FactCard
+from macfin.orchestration.spectrum.analysis_tools import basic_peak_relationships, formula_loss_candidates, fragment_relationships
+from macfin.orchestration.core.schemas import FactCard
+from macfin.orchestration.llm.shared_context import FACT_SUMMARY_VERSION
 from test_real_integration import ModelTransport, service, spectrum
 
 
@@ -24,10 +25,11 @@ def test_s1_precomputes_all_formulas_and_s3_reuses_without_recalculating(complet
     records=run.runner.records
     for tool in ("formula_loss_candidates","basic_peak_relationships"):
         calls=[r for r in records if r["tool"]==tool]
-        assert len(calls)==1 and calls[0]["stage"]=="S1" and not calls[0]["cache_hit"]
-    source=next(r for r in records if r["tool"]=="formula_loss_candidates")
-    assert {f["candidate_id"] for f in source["arguments"]["formulas"]}=={f.candidate_id for f in card.formula_candidates}
-    assert set(card.formula_loss_search.evidence_refs)=={source["call_id"]}
+        assert len(calls)==len(card.precursor_hypotheses)
+        assert all(c["stage"]=="S1" and not c["cache_hit"] for c in calls)
+    sources=[r for r in records if r["tool"]=="formula_loss_candidates"]
+    assert {f["candidate_id"] for r in sources for f in r["arguments"]["formulas"]}=={f.candidate_id for f in card.formula_candidates}
+    assert set(card.formula_loss_search.evidence_refs)=={r["call_id"] for r in sources}
     assert card.formula_loss_candidates and card.basic_peak_relationships.edges
     path=next(r for r in records if r["tool"]=="fragment_relationships")
     assert path["stage"]=="S3" and not path["arguments"]["losses"]
@@ -36,11 +38,15 @@ def test_s1_precomputes_all_formulas_and_s3_reuses_without_recalculating(complet
     assert all(c["formula_candidate_id"] in active for c in path["arguments"]["formula_losses"])
     assert len(path["arguments"]["formula_losses"])<=len(card.formula_loss_candidates)
     derived=[c.model_dump(mode="json") for c in card.formula_loss_candidates if c.formula_candidate_id in active]
+    hints={key:path["arguments"][key] for key in ("formula_hypotheses","strict_loss_candidate_ids","distinguishing_peak_ids")}
+    assert hints["formula_hypotheses"]=={f.candidate_id:f.precursor_hypothesis_id for f in card.formula_candidates if f.candidate_id in active}
+    assert set(hints["strict_loss_candidate_ids"]) <= {c["candidate_id"] for c in derived}
     legacy=fragment_relationships([n.model_dump(mode="json") for n in card.neutral_losses],
-        {p.peak_id:float(p.relative_intensity_pct) for p in card.spectrum.peaks},formula_losses=derived)
+        {p.peak_id:float(p.relative_intensity_pct) for p in card.spectrum.peaks},formula_losses=derived,**hints)
     assert path["output"]==legacy
+    assert all(p["precursor_hypothesis_id"] in hints["formula_hypotheses"].values() for p in legacy["paths"])
     saved=json.loads((run.output_dir/"fact_card_summary.json").read_text(encoding="utf-8"))
-    assert saved["summary_version"]=="4"
+    assert saved["summary_version"]==FACT_SUMMARY_VERSION
     assert saved["formula_loss_summary"]["candidate_count"]==len(card.formula_loss_candidates)
     assert "edges" not in saved["basic_peak_relationship_summary"]  # Full graph stays out of the shared prompt.
 
@@ -60,7 +66,7 @@ def test_active_formula_filter_precedes_path_budget_and_never_rebuilds_base_grap
     assert all_paths["paths"][0]["peak_ids"][-1]=="b"
     selected=derived[1:]
     expected=fragment_relationships(losses,intensities,max_paths=1,formula_losses=selected)
-    import macfin.orchestration.analysis_tools as module
+    import macfin.orchestration.spectrum.analysis_tools as module
     def unexpected(*args,**kwargs):raise AssertionError("S3 must reuse the S1 graph")
     monkeypatch.setattr(module,"basic_peak_relationships",unexpected)
     actual=fragment_relationships(peak_intensities=intensities,max_paths=1,formula_losses=selected,basic_relationships=graph)

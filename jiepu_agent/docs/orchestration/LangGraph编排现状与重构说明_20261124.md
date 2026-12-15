@@ -51,7 +51,7 @@ LangGraph不直接计算ppm，不自行决定分子式，不自动定义事实�
 ## 2. 代码分层与入口
 
 ```text
-main_workflow_web.py / orchestration.run
+main_workflow_web.py / orchestration.core.run
                   ↓
 web.workflow_app：会话、后台任务、HTTP/SSE接口
                   ↓
@@ -72,27 +72,27 @@ ToolRunner                JsonModelClient
 |文件|职责与主要入口|
 |---|---|
 |`main_workflow_web.py`|正式workflow服务启动入口，默认8006端口|
-|`macfin/orchestration/run.py`|命令行执行、单步、恢复、检查和图导出|
+|`macfin/orchestration/core/run.py`|命令行执行、单步、恢复、检查和图导出|
 |`macfin/web/workflow_app.py`|`WebSession`、`WorkflowSessions`、创建运行与恢复API|
-|`macfin/orchestration/service.py`|`WorkflowService`，组织运行和审计/预测/报告产物|
-|`macfin/orchestration/workflow.py`|`Workflow`，封装LangGraph运行及检查点查询|
-|`macfin/orchestration/graph.py`|`GraphState`、`DESTINATIONS`、`build_graph`|
-|`macfin/orchestration/execution.py`|`StageExecutor.attempt/transition/fallback`|
-|`macfin/orchestration/routing.py`|`route_after`与候选进入下一阶段的检查|
-|`macfin/orchestration/state.py`|`WorkflowState`、`WorkflowPolicy`、尝试记录及追加规则|
-|`macfin/orchestration/schemas.py`|谱图、事实卡、候选、阶段结果、证据和报告契约|
-|`macfin/orchestration/real_nodes.py`|实际阶段实现、模型上下文、固定工具顺序及修复任务|
-|`macfin/orchestration/assembly_scope.py`|S5已完成/未完成分支识别、请求范围裁剪和定向修复任务|
-|`macfin/orchestration/structure_assembly.py`|项目自定义的有限位点编辑计划及RDKit组装入口|
-|`macfin/orchestration/reporting.py`、`report_input.py`、`report_compaction.py`|S6报告数据包、证据投影、差量/规则/经验预算及超时后的更小视图；不替换原始State|
-|`macfin/orchestration/stage_input.py`|S3/S4重复峰、碎片、前体丢失和枚举明细的发送侧去重|
-|`macfin/orchestration/response_repair.py`、`scaffold_constraints.py`、`scaffold_reference_scope.py`、`modification_scope.py`|保值语法修复与模型审计备注隔离、母核元素约束及失败指纹、S3候选引用定向修复、S4定向补查与已通过分支继承|
-|`macfin/orchestration/calculations.py`|`FactCardBuilder`、`ToolRunner`和计算适配|
-|`macfin/orchestration/model_client.py`|模型请求、JSON解析、引用校验与请求记录复用|
-|`macfin/orchestration/context_policy.py`|阶段工具权限、Skill包适用范围和运行目录表|
-|`macfin/orchestration/rule_context.py`|规则检索、完整段落选择与字符预算|
-|`macfin/orchestration/protocol.py`|阶段提示词、复用的原版分析要求|
-|`macfin/orchestration/recovery.py`|SQLite检查点、执行指纹、运行写锁|
+|`macfin/orchestration/core/service.py`|`WorkflowService`，组织运行和审计/预测/报告产物|
+|`macfin/orchestration/core/workflow.py`|`Workflow`，封装LangGraph运行及检查点查询|
+|`macfin/orchestration/core/graph.py`|`GraphState`、`DESTINATIONS`、`build_graph`|
+|`macfin/orchestration/core/execution.py`|`StageExecutor.attempt/transition/fallback`|
+|`macfin/orchestration/core/routing.py`|`route_after`与候选进入下一阶段的检查|
+|`macfin/orchestration/core/state.py`|`WorkflowState`、`WorkflowPolicy`、尝试记录及追加规则|
+|`macfin/orchestration/core/schemas.py`|谱图、事实卡、候选、阶段结果、证据和报告契约|
+|`macfin/orchestration/core/real_nodes.py`|实际阶段实现、模型上下文、固定工具顺序及修复任务|
+|`macfin/orchestration/assembly/assembly_scope.py`|S5已完成/未完成分支识别、请求范围裁剪和定向修复任务|
+|`macfin/orchestration/assembly/structure_assembly.py`|项目自定义的有限位点编辑计划及RDKit组装入口|
+|`macfin/orchestration/reporting/reporting.py`、`macfin/orchestration/reporting/report_input.py`、`macfin/orchestration/reporting/report_compaction.py`|S6报告数据包、证据投影、差量/规则/经验预算及超时后的更小视图；不替换原始State|
+|`macfin/orchestration/llm/stage_input.py`|S3/S4重复峰、碎片、前体丢失和枚举明细的发送侧去重|
+|`macfin/orchestration/llm/response_repair.py`、`macfin/orchestration/scaffold/scaffold_constraints.py`、`macfin/orchestration/scaffold/scaffold_reference_scope.py`、`macfin/orchestration/assembly/modification_scope.py`|保值语法修复与模型审计备注隔离、母核元素约束及失败指纹、S3候选引用定向修复、S4定向补查与已通过分支继承|
+|`macfin/orchestration/spectrum/calculations.py`|`FactCardBuilder`、`ToolRunner`和计算适配|
+|`macfin/orchestration/llm/model_client.py`|模型请求、JSON解析、引用校验与请求记录复用|
+|`macfin/orchestration/llm/context_policy.py`|阶段工具权限、Skill包适用范围和运行目录表|
+|`macfin/orchestration/llm/rule_context.py`|规则检索、完整段落选择与字符预算|
+|`macfin/orchestration/llm/protocol.py`|阶段提示词、复用的原版分析要求|
+|`macfin/orchestration/core/recovery.py`|SQLite检查点、执行指纹、运行写锁|
 
 正式服务路径没有调用原版`spectrum_agent/fragment_agent/retrieval_agent`对象来代替各阶段。原版能力通过工具接口、专业提示词及规则片段复用，阶段入口由`RealNodes.mapping()`提供。
 
@@ -294,16 +294,16 @@ S6对检索与继承合并后的正文另设统一预算：v0.36首次即8000字
 python main_workflow_web.py --host 127.0.0.1 --port 8006 --history-dir result/workflow_history_admin --result-dir result/workflow_admin
 
 # 从当前代码实际构建并输出LangGraph图，不发模型请求
-python -m macfin.orchestration.run --graph
+python -m macfin.orchestration.core.run --graph
 
 # 查看已有运行的检查点，不发模型请求
-python -m macfin.orchestration.run --inspect --output-dir <运行目录>
+python -m macfin.orchestration.core.run --inspect --output-dir <运行目录>
 
 # 创建运行但先停在S1前；需要真实输入与有效配置
-python -m macfin.orchestration.run <谱图文本路径> --output-dir <新运行目录> --step
+python -m macfin.orchestration.core.run <谱图文本路径> --output-dir <新运行目录> --step
 
 # 下一次执行一个节点尝试；模型阶段可能产生API费用
-python -m macfin.orchestration.run --resume --step --output-dir <运行目录>
+python -m macfin.orchestration.core.run --resume --step --output-dir <运行目录>
 ```
 
 普通谱图提交使用`POST /api/session/{sid}/chat`；`execution_mode=step`创建暂停运行。后续`POST /workflow/step`、`POST /workflow/resume`均位于同一会话API前缀下。`GET /workflow/status`、`GET /workflow/checkpoints`、`GET /workflow/graph`用于查看状态。

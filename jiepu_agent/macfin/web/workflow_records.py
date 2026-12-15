@@ -3,7 +3,7 @@ from copy import deepcopy
 from datetime import datetime, timezone
 
 from .workflow_visualization import ORDER, execution_presentation, graph_presentation
-from macfin.orchestration.peak_coverage import peak_coverage
+from macfin.orchestration.spectrum.peak_coverage import peak_coverage
 
 STAGES = set(ORDER[1:-1])
 RESULTS = dict(zip(ORDER[1:-1], ("facts_result", "formula_assessment", "retrieval_result",

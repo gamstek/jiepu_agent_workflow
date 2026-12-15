@@ -3,11 +3,11 @@ import json
 
 import pytest
 
-from macfin.orchestration.evidence_display import EvidencePresenter,build_evidence_index
-from macfin.orchestration.reporting import asserts_missing_complementary_candidates,bound_assessment_targets
-from macfin.orchestration.schemas import Evidence
-from macfin.orchestration.state import WorkflowState
-from macfin.orchestration.service import render_report,render_audit_report
+from macfin.orchestration.reporting.evidence_display import EvidencePresenter,build_evidence_index
+from macfin.orchestration.reporting.reporting import asserts_missing_complementary_candidates,bound_assessment_targets
+from macfin.orchestration.core.schemas import Evidence
+from macfin.orchestration.core.state import WorkflowState
+from macfin.orchestration.core.service import render_report,render_audit_report
 from test_real_integration import ModelTransport,service,spectrum
 
 
@@ -73,9 +73,11 @@ def test_error_and_cache_sources_are_visible_without_claiming_independent_eviden
 def test_full_report_exports_readable_index_and_preserves_machine_result(tmp_path):
     remote=ModelTransport();run=service(tmp_path,remote);report=run.run(spectrum(),run_id="readable-report")
     state=run.latest
-    assert "分子式枚举〔call-0001〕" in report
-    assert "enumerate_formulas" in report and "### 证据索引" in report
-    assert "质量吻合只支持候选" in report
+    audit=(tmp_path/"audit_report.md").read_text(encoding="utf-8")
+    enumerated=next(r["call_id"] for r in run.runner.records if r["tool"]=="enumerate_formulas")
+    assert f"分子式枚举〔{enumerated}〕" in audit
+    assert "enumerate_formulas" in audit and "### 证据索引" in audit
+    assert "分子式" in report
     index=json.loads((tmp_path/"evidence_index.json").read_text(encoding="utf-8"))
     bundle=json.loads((tmp_path/"workflow.json").read_text(encoding="utf-8"))
     assert index==bundle["evidence_index"] and index[0]["tool_name"]=="enumerate_formulas"

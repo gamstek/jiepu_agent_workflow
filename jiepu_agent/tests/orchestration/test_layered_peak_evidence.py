@@ -4,10 +4,10 @@ import json
 
 import pytest
 
-from macfin.orchestration.analysis_tools import core_decompositions,peak_assignment_audit
-from macfin.orchestration.rule_context import RuleRetriever,screen_modification_terms
-from macfin.orchestration.schemas import PeakAudit,Stage,ReportSynthesis
-from macfin.orchestration.reporting import validate_synthesis
+from macfin.orchestration.spectrum.analysis_tools import core_decompositions,peak_assignment_audit
+from macfin.orchestration.llm.rule_context import RuleRetriever,screen_modification_terms
+from macfin.orchestration.core.schemas import PeakAudit,Stage,ReportSynthesis
+from macfin.orchestration.reporting.reporting import validate_synthesis
 from test_real_integration import ModelTransport,service,spectrum
 from test_scaffold_definition_recovery import rewrite
 
@@ -38,7 +38,7 @@ def secondary_fixture():
 
 
 def test_checked_secondary_relation_has_separate_layers_and_conservative_score():
-    from macfin.orchestration.scoring import _peaks,load_scoring_config
+    from macfin.orchestration.scoring.scoring import _peaks,load_scoring_config
     from types import SimpleNamespace
     result=peak_assignment_audit(**secondary_fixture())
     assert result["unexplained_strong_peak_ids"]==[] and result["invalid_assignments"]==[]
@@ -48,8 +48,12 @@ def test_checked_secondary_relation_has_separate_layers_and_conservative_score()
         mechanism="unknown",region="unknown",position="unknown")
     audit=PeakAudit(target_id="mod",**{k:result[k] for k in ("rows","unexplained_strong_peak_ids","strong_threshold_pct")})
     config=load_scoring_config()
+    untraced=_peaks(SimpleNamespace(peak_audit=audit),config)
+    assert untraced["score"]==0 and not untraced["scored_composition_peak_ids"]
+    audit=audit.model_copy(update={"evidence_refs":("call-secondary-audit",)})
     score=_peaks(SimpleNamespace(peak_audit=audit),config)
     assert score["score"]==100*config["assignment_factors"]["weak"]
+    assert score["scored_composition_peak_ids"]==["target"]
     # Historic audit JSON remains readable without the new fields.
     legacy=audit.model_dump(mode="json");legacy["rows"][1].pop("evidence_layers")
     legacy["rows"][1]["status"]="proposed";legacy["rows"][1]["assignment"].pop("explanation_basis")
@@ -99,7 +103,9 @@ def test_s4_annotation_error_is_repaired_without_claiming_balance_failure(tmp_pa
     assert run.latest.validation_report.decision=="candidate_set" and run.latest.backtrack_count==0
     packet=json.loads(remote.calls[-1]["messages"][1]["content"])
     assert any(f["fact_id"].endswith(":balance") and f["value"]=="pass" for f in packet["program_facts"])
-    assert "evidence_layers" in packet["peak_analysis"][0]["rows"][0]
+    analysis=packet["peak_analysis"][0]
+    audit_row=dict(zip(analysis["columns"],analysis["rows"][0],strict=True))
+    assert audit_row["evidence_layers"] and audit_row["peak_id"] in {p.peak_id for p in run.latest.spectrum.peaks}
     raw=run.latest.validation_report.synthesis.model_dump(mode="json")
     raw["sections"][0]["statements"][0]["text"]="元素平衡失败"
     with pytest.raises(ValueError,match="元素平衡均通过"):

@@ -1,14 +1,14 @@
 """Control-flow tests use synthetic nodes and never call models or chemistry tools."""
 import pytest
 
-from macfin.orchestration.schemas import (
+from macfin.orchestration.core.schemas import (
     CheckResult, Evidence, FactsResult, FormulaAssessment, ModificationAssessment,
     ModificationCandidate, ScaffoldAssessment, ScaffoldCandidate, SpectrumInput,
     Stage, StructureCandidates, ValidationReport, WorkflowError,
 )
-from macfin.orchestration.simulation import mock_nodes
-from macfin.orchestration.state import WorkflowPolicy, WorkflowState
-from macfin.orchestration.workflow import NodeOutput, RetryableNodeError, Workflow
+from macfin.orchestration.core.simulation import mock_nodes
+from macfin.orchestration.core.state import WorkflowPolicy, WorkflowState
+from macfin.orchestration.core.workflow import NodeOutput, RetryableNodeError, Workflow
 
 
 @pytest.fixture

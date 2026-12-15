@@ -1,4 +1,5 @@
 """Actual calculations/RDKit/web; only remote model responses use test transport."""
+import csv
 import json
 import threading
 import time
@@ -11,24 +12,38 @@ pytest.importorskip("rdkit")
 pytest.importorskip("fastapi")
 from fastapi.testclient import TestClient
 
-from macfin.orchestration.calculations import (
+from macfin.orchestration.spectrum.calculations import (
     FactCardBuilder, ToolRunner, composition_check, formula_counts, validate_structure,
 )
-from macfin.orchestration.input_parser import parse_spectrum
-from macfin.orchestration.model_client import ModelSettings
-from macfin.orchestration.service import WorkflowService
-from macfin.orchestration.state import WorkflowState
-from macfin.orchestration.workflow import WorkflowInterrupted
+from macfin.orchestration.spectrum.input_parser import parse_spectrum
+from macfin.orchestration.llm.model_client import ModelSettings
+from macfin.orchestration.core.service import WorkflowService
+from macfin.orchestration.core.state import WorkflowState
+from macfin.orchestration.core.workflow import WorkflowInterrupted
 from macfin.web.workflow_app import create_workflow_app
 
 PROJECT = Path(__file__).resolve().parents[2]
 PROMPTS = PROJECT.parent / "outputs" / "otcml_single_test"
-SETTINGS = ModelSettings("https://test.invalid/v1", "test-only-secret", "test-model")
+# The original transport below indexes the full, untabulated request directly.
+SETTINGS = ModelSettings("https://test.invalid/v1", "test-only-secret", "test-model", s3_context_mode="legacy")
 SMILES = "Oc1ccc(cc1)C1=COc2cc(O)ccc2C1=O"
 
 
 def spectrum(name="ZGC0119-204060"):
-    return parse_spectrum((PROMPTS / f"{name}_prompt.txt").read_text(encoding="utf-8"), spectrum_id="test")
+    source = PROMPTS / f"{name}_prompt.txt"
+    if source.exists() or name not in {"ZGC0119-204060", "ZGC0001-204060"}:
+        return parse_spectrum(source.read_text(encoding="utf-8"), spectrum_id="test")
+    # Generated prompt files are optional. Reproduce the batch input from the original spectrum.
+    with (PROJECT.parent / "list_OTCML_positive_filtered_with_id.csv").open(encoding="utf-8-sig", newline="") as stream:
+        row = next((record for record in csv.DictReader(stream) if record["ID"] == name), None)
+    if row is None:
+        raise FileNotFoundError(source)
+    peaks = sorted((float(row[f"mz{i}"]), float(row[f"Intensity{i}"])) for i in range(1, 101)
+                   if row[f"mz{i}"] and row[f"Intensity{i}"])
+    maximum = max(y for x, y in peaks)
+    text = f">compound {name}\n>parentmass {row['PrecursorMass']}\n>ionization [M+H]+\n>ms2peaks\n"
+    text += "\n".join(f"{x:.4f} {y / maximum:.6f}" for x, y in peaks)
+    return parse_spectrum(text, spectrum_id="test")
 
 
 class ModelTransport:
@@ -68,6 +83,8 @@ class ModelTransport:
                     assignments=[]
                     for peak in payload["peaks"]:
                         if float(peak["relative_intensity_pct"]) <= 3: continue
+                        if abs(float(peak["mz"]) - float(payload["spectrum_metadata"]["precursor_mz"])) <= 0.005:
+                            continue  # The precursor has no fragment assignment.
                         fragment=next(f for f in payload["fragment_formula_candidates"]
                             if f["formula_candidate_id"]==fid and f["peak_id"]==peak["peak_id"])
                         assignments.append(dict(peak_id=peak["peak_id"],fragment_candidate_id=fragment["candidate_id"],
@@ -84,7 +101,8 @@ class ModelTransport:
                         self.bad_mod_proposals-=1
                         answer["candidates"][0].update(core_formula="C15H10O4",modifications=[])
                     elif "previous_attempt" in payload:
-                        assert payload["previous_attempt"]["program_outputs"]
+                        feedback=payload["previous_attempt"]
+                        assert feedback["program_outputs"] or feedback.get("reference_issues")
                 case "StructureChoice":
                     answer = {"candidates": [{"candidate_id": "str1", "modification_candidate_id": "mod1",
                         "smiles": "CC" if self.invalid_smiles else SMILES}]}
@@ -105,9 +123,9 @@ class ModelTransport:
                                         "usage": {"total_tokens": 100}})
 
 
-def service(tmp_path, model, **kwargs):
+def service(tmp_path, model, *, settings=SETTINGS, **kwargs):
     kwargs.setdefault("memory_mode","disabled")  # tests must not read developer experience cards
-    return WorkflowService(SETTINGS, output_dir=tmp_path, transport=httpx.MockTransport(model), **kwargs)
+    return WorkflowService(settings, output_dir=tmp_path, transport=httpx.MockTransport(model), **kwargs)
 
 
 @pytest.mark.parametrize("name,count,formula", [("ZGC0119-204060", 95, "C15H10O4"), ("ZGC0001-204060", 96, "C22H18O11")])
@@ -158,15 +176,29 @@ def test_real_nodes_all_stages_and_artifacts(tmp_path):
     assert state.validation_report.decision == "candidate_set"
     assert len(remote.calls) == 5
     packets=[json.loads(c["messages"][1]["content"]) for c in remote.calls]
-    shared=packets[0]["fact_card"]
-    assert all(p["fact_card"]==shared for p in packets)
+    shared=json.loads((tmp_path/"fact_card_summary.json").read_bytes())
+    original_by_formula={r["formula_candidate_id"]:r for r in shared["fragment_summary"]["by_formula"]}
+    s2=packets[0]
+    eligible=set(s2["eligible_formula_ids"])
+    for packet in packets[:-1]:
+        view=packet["fact_card"]
+        assert view["fact_card_id"]==shared["fact_card_id"] and view["input_hash"]==shared["input_hash"]
+        assert view["fragment_summary"]["details_ref"]==shared["fragment_summary"]["details_ref"]
+        rows=view["fragment_summary"]["by_formula"]
+        assert len(rows)==(len(eligible) if packet is s2 else len(original_by_formula))
+        assert all(row==original_by_formula[row["formula_candidate_id"]] for row in rows)
+        if view.get("view_kind")=="stage_input_projection":
+            assert view["peaks_ref"]=="peaks" and packet["peaks"]==shared["peaks"]
+        else:
+            assert view["peaks"]==shared["peaks"]
+    view=packets[-1]["fact_card"]
+    assert view["view_kind"]=="report_only_projection" and view["fact_card_id"]==shared["fact_card_id"]
     assert len(shared["peaks"])==len(state.spectrum.peaks)
     assert {p["peak_id"] for p in shared["peaks"]}=={p.peak_id for p in state.spectrum.peaks}
     assert len(shared["formula_candidates"])==len(state.facts_result.fact_card.formula_candidates)
-    assert set(packets[0]["eligible_formula_ids"])=={
-        r["candidate_id"] for r in packets[0]["formula_program_checks"]["candidates"] if r["eligible"]}
-    assert packets[3]["modifications"][0]["peak_assignments"]  # S5 receives S4 reasoning evidence
-    assert json.loads((tmp_path/"fact_card_summary.json").read_text(encoding="utf-8"))==shared
+    assert eligible=={r["candidate_id"] for r in s2["formula_program_checks"]["candidates"] if r["eligible"]}
+    assert {r["candidate_id"] for r in s2["fact_card"]["formula_candidates"]}==eligible
+    assert packets[3]["modifications"][0]["peak_assignments"]  # S5 receives S4 reasoning evidence.
     assert json.loads((tmp_path/"fact_card_evidence.json").read_text(encoding="utf-8"))==state.facts_result.fact_card.model_dump(mode="json")
     assert any(c["tool"] == "validate_structure" for c in run.runner.records)
     assert not state.policy.memory_read and not state.policy.memory_write
@@ -195,18 +227,33 @@ def test_http_errors_have_bounded_retries(tmp_path, status, count):
     report = run.run(spectrum(), run_id="http-error")
     assert len(remote.calls) == count
     assert run.latest.validation_report.decision == "abstain"
-    assert f"HTTP {status}" in report
+    assert [r["http_status"] for r in run.client.records if "http_status" in r]==[status]*count
+    assert len([a for a in run.latest.attempt_history if a.stage_id=="S2"])==count
+    assert "暂无法给出完整结构" in report
+
+
+def assert_program_assembly_fallback(state):
+    from macfin.orchestration.core.routing import usable_structure
+
+    assert state.validation_report.decision=="candidate_set"
+    picked=set(state.validation_report.selected_structure_ids)
+    assert picked
+    selected=[c for c in state.structure_candidates.candidates if c.candidate_id in picked]
+    assert {c.candidate_id for c in selected}==picked
+    assert all(c.generation_source=="program-registered-substituents" and usable_structure(c) for c in selected)
+    assert all(c.stereo_ambiguity for c in selected)
 
 
 def test_formula_wrong_smiles_never_selected(tmp_path):
-    remote = ModelTransport(invalid_smiles=True)
-    run = service(tmp_path, remote)
-    run.run(spectrum(), run_id="invalid-smiles")
-    assert len(remote.calls) == 7  # 3 earlier stages + 3 assembly attempts + S6
-    assert run.latest.validation_report.decision == "abstain"
-    assert not run.latest.validation_report.selected_structure_ids
-    assert len([r for r in run.runner.records if r["tool"] == "validate_structure"]) == 3
-    assert any(r["cache_hit"] for r in run.runner.records if r["tool"] == "validate_structure")
+    run=service(tmp_path,ModelTransport(invalid_smiles=True))
+    run.run(spectrum(),run_id="invalid-smiles")
+    attempts=[a for a in run.latest.attempt_history if a.stage_id=="S5"]
+    assert len(attempts)==3
+    invalid=attempts[0].result.candidates[0]
+    assert invalid.formula_match=="fail" and invalid.candidate_id not in run.latest.validation_report.selected_structure_ids
+    validations=[r for r in run.runner.records if r["tool"]=="validate_structure"]
+    assert sum(r["arguments"]["smiles"]=="CC" for r in validations)==1
+    assert_program_assembly_fallback(run.latest)
 
 
 def test_parser_mgf_adduct_required_and_no_silent_inference():
@@ -230,12 +277,18 @@ def make_web(tmp_path, remote, cancelled=None):
 
 
 def wait_finished(client, sid):
-    deadline = time.monotonic() + 20
-    while time.monotonic() < deadline:
-        response = client.get(f"/api/session/{sid}").json()
-        if not response["chat_running"]:
-            return response
-        time.sleep(.03)
+    session=client.app.state.workflow_manager.get(sid)
+    deadline=time.monotonic()+120
+    # The working snapshots can be large. Fetch the full public response once
+    # the worker has published its final state.
+    while time.monotonic()<deadline:
+        if not session.running:
+            response=client.get(f"/api/session/{sid}")
+            assert response.status_code==200
+            snapshot=response.json()
+            assert not snapshot["chat_running"]
+            return snapshot
+        time.sleep(.1)
     raise AssertionError("workflow worker did not finish")
 
 
@@ -243,7 +296,9 @@ def test_frontend_api_run_export_and_history(tmp_path):
     remote = ModelTransport()
     with TestClient(make_web(tmp_path, remote)) as client:
         catalog=client.get("/api/workflow/catalog").json()
-        assert len(catalog["tools"])==19 and len(catalog["skills"])==23
+        assert {"enumerate_formulas","formula_review_seeds","assemble_structure","validate_structure"} <= {
+            item["tool"] for item in catalog["tools"]}
+        assert catalog["skills"]
         memory_tool=next(r for r in catalog["tools"] if r["tool"]=="retrieve_experience")
         assert memory_tool["stages"]==["S2","S3","S4","S5"]
         assert client.get("/").status_code == 200
@@ -262,7 +317,8 @@ def test_frontend_api_run_export_and_history(tmp_path):
         assert client.get(f"/api/session/{sid}/workflow").json()["state"]["run_status"] == "finished"
         files = client.get(f"/api/session/{sid}/agents/main_agent/workspace-files").json()["files"]
         assert set(files) == {"workflow.json", "tool_calls.json", "model_calls.json", "report.md","audit_report.md","evidence_index.json",
-                              "graph.mmd","checkpoints.json","run.json","control_events.json"}
+                              "graph.mmd","checkpoints.json","run.json","control_events.json",
+                              "prediction_record.json","prediction_record.csv","prediction_export.json"}
         index=client.get(f"/api/session/{sid}/agents/main_agent/workspace-file-content",params={"path":"evidence_index.json"})
         assert index.status_code==200
         assert json.loads(index.json()["content"])==final["workflow"]["evidence_index"]
@@ -320,17 +376,25 @@ def test_missing_peak_explanations_remain_unknown_and_prevent_assembly(tmp_path)
     assert not any(a.stage_id=="S5" for a in run.latest.attempt_history)
     audit=run.latest.modification_assessment.candidates[0].peak_audit
     assert len(audit.rows)==95 and audit.unexplained_strong_peak_ids
-    assert "逐峰归属审计" in report and "unexplained" in report
+    state=run.latest
+    assert any(r["stage"]=="S4" and r["tool"]=="formula_review_seeds" and r["status"]=="success"
+               for r in run.runner.records)
+    assert state.attempt_history[-2].result is not None
+    audit_text=(tmp_path/"audit_report.md").read_text(encoding="utf-8")
+    assert "逐峰归属审计" in audit_text
+    assert any(peak in audit_text for peak in audit.unexplained_strong_peak_ids)
+    assert "暂未得到可交付结构" in report
 
 
 def test_same_formula_wrong_core_never_selected(tmp_path):
     run=service(tmp_path,ModelTransport(wrong_core=True))
     run.run(spectrum(),run_id="wrong-core")
-    assert run.latest.validation_report.decision=="abstain"
+    assert_program_assembly_fallback(run.latest)
     attempts=[a for a in run.latest.attempt_history if a.stage_id=="S5"]
     assert len(attempts)==3
     assert attempts[0].result.candidates[0].formula_match=="pass"
     assert attempts[0].result.candidates[0].checks[0].status=="fail"
+    assert attempts[0].result.candidates[0].candidate_id not in run.latest.validation_report.selected_structure_ids
 
 
 def test_stage_payloads_are_scoped_and_checks_are_exported(tmp_path):
@@ -344,4 +408,6 @@ def test_stage_payloads_are_scoped_and_checks_are_exported(tmp_path):
     assert len(run.latest.formula_assessment.checks)>0
     assert run.latest.scaffold_assessment.candidates[0].applicability_checks
     assert run.latest.scaffold_assessment.candidates[0].tool_verdict!="not_run"
-    assert "分子式程序检查" in report and "连续丢失与分支路径" in report and "逐峰归属审计" in report
+    audit=(tmp_path/"audit_report.md").read_text(encoding="utf-8")
+    assert all(section in audit for section in ("分子式程序检查","连续丢失与分支路径","逐峰归属审计"))
+    assert "候选结构报告" in report

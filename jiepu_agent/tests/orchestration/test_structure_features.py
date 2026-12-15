@@ -2,10 +2,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from macfin.orchestration.analysis_tools import CORE_SMILES
-from macfin.orchestration.calculations import validate_structure
-from macfin.orchestration.schemas import StructuralFeatures
-from macfin.orchestration.structure_features import count_text
+from macfin.orchestration.spectrum.analysis_tools import CORE_SMILES
+from macfin.orchestration.spectrum.calculations import validate_structure
+from macfin.orchestration.core.schemas import StructuralFeatures
+from macfin.orchestration.assembly.structure_features import count_text
 
 QUERCETIN="O=c1c(O)c(-c2ccc(O)c(O)c2)oc2cc(O)cc(O)c12"
 

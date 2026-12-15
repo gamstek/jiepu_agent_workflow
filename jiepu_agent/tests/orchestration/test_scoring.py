@@ -4,9 +4,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from macfin.orchestration.scoring import load_scoring_config,score_candidates,finalize_score,_peaks
-from macfin.orchestration.schemas import Evidence
-from macfin.orchestration.candidate_ranking import rank_structures
+from macfin.orchestration.scoring.scoring import load_scoring_config,score_candidates,finalize_score,_peaks
+from macfin.orchestration.core.schemas import CheckResult, Evidence, PeakAssignment, PeakAudit, PeakAuditRow, PeakEvidenceLayers
+from macfin.orchestration.scoring.candidate_ranking import rank_structures
 from test_real_integration import ModelTransport,service,spectrum
 
 
@@ -51,14 +51,28 @@ def test_actual_prediction_contract_can_add_only_its_declared_weight(scored_stat
     assert actual["overall_score"]==pytest.approx(baseline["overall_score"]+20)
 
 
-def test_weak_peak_annotations_do_not_receive_full_explainability_credit():
-    rows=[SimpleNamespace(is_strong=True,status="proposed",relative_intensity_pct=100,
-        assignment=SimpleNamespace(confidence_level="weak"))]
-    mod=SimpleNamespace(peak_audit=SimpleNamespace(rows=rows,evidence_refs=("audit",),unexplained_strong_peak_ids=()))
-    weak=_peaks(mod,load_scoring_config())["score"]
-    rows[0].assignment.confidence_level="strong"
-    strong=_peaks(mod,load_scoring_config())["score"]
-    assert weak==40 and strong==100
+def test_peak_credit_distinguishes_strict_expanded_and_unverified_clauses():
+    assignment=PeakAssignment(peak_id="p1",channel="synthetic",confidence_level="weak")
+    row=PeakAuditRow(peak_id="p1",is_strong=True,status="proposed",relative_intensity_pct=100,
+                     assignment=assignment,mass_match_tier="strict",evidence_layers=PeakEvidenceLayers(ion_formula="pass"))
+    def score(peak_row, *, formula_audits=()):
+        audit=PeakAudit(target_id="mod",rows=(peak_row,),evidence_refs=("audit",))
+        return _peaks(SimpleNamespace(peak_audit=audit),load_scoring_config(),
+                      eligible_rule_refs={"rule"},formula_audits=formula_audits)["score"]
+    assert score(row)==0
+    composition = row.model_copy(update=dict(status="composition_supported",
+        evidence_layers=PeakEvidenceLayers(ion_formula="pass", element_difference="pass")))
+    assert score(composition)==40
+    shared = PeakAudit(target_id="other",rows=(composition,),evidence_refs=("peer-audit",))
+    assert score(row,formula_audits=(shared,))==40
+    rule = CheckResult(check_id="p1:rule-0",target_id="p1",status="pass",reason="bound rule",evidence_refs=("rule",))
+    strong=row.model_copy(update={"assignment":assignment.model_copy(update={"rule_refs":("rule",)}),
+        "checks":(rule,), "evidence_layers":PeakEvidenceLayers(ion_formula="pass",rule_applicability="pass")})
+    assert score(strong)==100 and score(strong.model_copy(update={"mass_match_tier":"expanded"}))==40
+    assert score(row.model_copy(update={"mass_match_tier":"expanded"}))==0
+    assert score(strong.model_copy(update={"mass_match_tier":"unverified"}))==0
+    invalid=CheckResult(check_id="invalid",target_id="p1",status="fail",reason="synthetic failed annotation")
+    assert score(strong.model_copy(update={"checks":(invalid,)}))==0
 
 
 def test_formula_score_decreases_with_ppm_error_without_using_reference_labels(scored_state):
@@ -92,7 +106,7 @@ def test_program_total_can_rank_above_a_higher_model_self_rating(scored_state):
 
 
 def test_program_ranking_still_displays_when_s6_interpretation_is_unavailable(scored_state):
-    from macfin.orchestration.service import render_report
+    from macfin.orchestration.core.service import render_report
     report=scored_state.validation_report.model_copy(update=dict(synthesis=None,synthesis_status="unavailable"))
     state=scored_state.validated_update(validation_report=report)
     text=render_report(state)

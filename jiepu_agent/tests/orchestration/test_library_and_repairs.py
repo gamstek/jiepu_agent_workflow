@@ -5,12 +5,12 @@ from pathlib import Path
 import httpx
 import pytest
 
-from macfin.orchestration.calculations import library
-from macfin.orchestration.analysis_tools import peak_assignment_audit
-from macfin.orchestration.model_client import JsonModelClient,ModelSettings
-from macfin.orchestration.real_nodes import FormulaChoice,RuleRetriever
-from macfin.orchestration.schemas import Stage
-from macfin.orchestration.workflow import RetryableNodeError
+from macfin.orchestration.spectrum.calculations import library
+from macfin.orchestration.spectrum.analysis_tools import peak_assignment_audit
+from macfin.orchestration.llm.model_client import JsonModelClient,ModelSettings
+from macfin.orchestration.core.real_nodes import FormulaChoice,RuleRetriever
+from macfin.orchestration.core.schemas import Stage
+from macfin.orchestration.core.workflow import RetryableNodeError
 from test_real_integration import ModelTransport,service,spectrum
 
 
@@ -134,7 +134,7 @@ def test_retrieval_is_a_durable_node_and_absence_does_not_stop_analysis(tmp_path
     remote=ModelTransport();run=service(tmp_path/"run",remote);report=run.run(spectrum(),run_id="library-node")
     assert [a.stage_id.value for a in run.latest.attempt_history]==["S1","S2","R","S3","S4","S5","S6"]
     assert run.latest.retrieval_result.search.status=="unavailable" and run.latest.validation_report.decision=="candidate_set"
-    assert "数据源不可用" in report
+    assert "数据源不可用" in (run.output_dir/"audit_report.md").read_text(encoding="utf-8")
     assert any(c["tool"]=="search_spectral_library" and c["stage"]=="R" for c in run.runner.records)
     s3=json.loads(remote.calls[1]["messages"][1]["content"])
     assert s3["library_retrieval"]["query_input_hash"]==run.latest.input_hash
@@ -176,7 +176,8 @@ def test_local_library_hit_reaches_s6_with_real_score(tmp_path,monkeypatch):
     s6=json.loads(remote.calls[-1]["messages"][1]["content"])
     assert s6["library_retrieval"]["search"]["matches"][0]["score"]==pytest.approx(1)
     assert s6["program_evidence_availability"]["spectral_library"]["match_count"]==1
-    assert "score=1.0000" in report
+    match=run.latest.retrieval_result.search.matches[0]
+    assert match.record_id=="synthetic-reference" and match.score==pytest.approx(1)
 
 
 def test_s4_selects_program_composition_without_rewriting_element_counts(tmp_path):
@@ -199,7 +200,7 @@ def test_s4_selects_program_composition_without_rewriting_element_counts(tmp_pat
 
 
 def test_galloyl_template_receives_composition_loss_support():
-    from macfin.orchestration.analysis_tools import scaffold_screen
+    from macfin.orchestration.spectrum.analysis_tools import scaffold_screen
     loss=dict(candidate_id="floss-test",formula_candidate_id="f",from_fragment_id=None,to_fragment_id="ff",loss_formula="C7H4O4",
         observation_id="loss-test",error_mda=0.2)
     screen=scaffold_screen([dict(candidate_id="f",formula="C22H18O11")],[],"[M+H]+",[loss])
@@ -211,8 +212,8 @@ def test_galloyl_template_receives_composition_loss_support():
 
 @pytest.mark.parametrize("extra_kind",["formula","modification"])
 def test_s6_can_assess_known_upstream_layers_without_changing_required_targets(extra_kind):
-    from macfin.orchestration.reporting import validate_synthesis
-    from macfin.orchestration.schemas import ReportSynthesis
+    from macfin.orchestration.reporting.reporting import validate_synthesis
+    from macfin.orchestration.core.schemas import ReportSynthesis
     def assessment(target,kind):return dict(target_id=target,target_kind=kind,confidence_level="weak",uncertainty="fixture only")
     report=ReportSynthesis(headline="fixture",headline_evidence_refs=["e"],
         sections=[dict(topic=t) for t in ("分子式","母核","取代基与位置","碎片与路径","结构与风险")],

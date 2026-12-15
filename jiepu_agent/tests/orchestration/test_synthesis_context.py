@@ -1,15 +1,19 @@
 """S6 synthesis is informative but cannot change program verdicts or evidence."""
 import json
 from pathlib import Path
+from types import SimpleNamespace
 
 import httpx
 import pytest
 from pydantic import ValidationError
 
-from macfin.orchestration.calculations import TOOLS,ToolRunner
-from macfin.orchestration.context_policy import STAGE_TOOLS,SKILL_POLICY,skill_eligibility,workflow_catalog
-from macfin.orchestration.real_nodes import RuleRetriever
-from macfin.orchestration.schemas import CandidateAssessment,Stage
+from macfin.orchestration.spectrum.calculations import TOOLS,ToolRunner
+from macfin.orchestration.llm.context_policy import STAGE_TOOLS,SKILL_POLICY,skill_eligibility,workflow_catalog
+from macfin.orchestration.core.real_nodes import RuleRetriever
+from macfin.orchestration.core.schemas import CandidateAssessment,Stage
+from macfin.orchestration.llm.stage_input import project_stage_input
+from macfin.orchestration.reporting.evidence_display import build_evidence_index
+from macfin.orchestration.reporting.report_compaction import _rules
 from test_real_integration import ModelTransport,service,spectrum
 
 
@@ -34,7 +38,7 @@ def test_s6_analysis_and_audit_are_separate_and_preserve_program_verdict(tmp_pat
     assert report.selected_structure_ids==("str1",)
     assert report.synthesis.candidate_assessments[0].confidence_source=="model_self_assessment"
     assert not report.synthesis.candidate_assessments[0].calibrated
-    assert "综合判定" in text and "未经过统计校准" in text and "40%" in text
+    assert "候选排序与置信度" in text and "未经过统计校准" in text and "40%" in text
     assert "|p0096|" not in text
     audit=(tmp_path/"audit_report.md").read_text(encoding="utf-8")
     assert "|p0095|" in audit and "未纳入本轮计算" in audit
@@ -77,13 +81,15 @@ def test_s6_analyzes_partial_results_without_inventing_a_deliverable_structure(t
 
 
 def test_stage_tool_permissions_are_enforced_before_execution_or_cache(tmp_path):
-    runner=ToolRunner();runner.call("calc_exact_mass",formula="C15H10O4")
+    runner=ToolRunner()
+    runner.call("enumerate_formulas",neutral_mass=254)
     runner.begin_attempt("permissions:S2:1")
-    with pytest.raises(PermissionError,match="S2"):runner.call("calc_exact_mass",formula="C15H10O4")
-    with pytest.raises(PermissionError,match="S2"):runner.call("enumerate_formulas",neutral_mass=254)
+    with pytest.raises(PermissionError,match="S2"):
+        runner.call("enumerate_formulas",neutral_mass=254)
     assert len(runner.records)==1
+    runner.call("calc_exact_mass",formula="C15H10O4")
     runner.call("formula_program_checks",formulas=[],adduct="[M+H]+",observed_status="missing_input")
-    assert runner.records[-1]["stage"]=="S2"
+    assert [record["stage"] for record in runner.records[-2:]]==["S2","S2"]
 
 
 def test_catalog_covers_all_registered_tools_and_all_project_skill_packages():
@@ -93,6 +99,29 @@ def test_catalog_covers_all_registered_tools_and_all_project_skill_packages():
     assert set(SKILL_POLICY)=={p.parent.name for p in skills.glob("*/SKILL.md")}
     assert len(SKILL_POLICY)==23
     assert STAGE_TOOLS[Stage.REPORT]==()
+
+
+@pytest.mark.parametrize("archived", [False, True])
+def test_stage_protocol_source_is_traceable_and_deduplicated(archived):
+    evidence, text = RuleRetriever().retrieve(Stage.SCAFFOLD, [], "[M+H]+")[0]
+    path, stage = evidence.reference.split("#")
+    assert stage == "S3"
+    assert (Path(__file__).resolve().parents[2] / "macfin" / path).is_file()
+    if archived:
+        evidence = evidence.model_copy(update={"reference": "orchestration/protocol.py#S3"})
+    protocol = dict(evidence_id=evidence.evidence_id, source=evidence.reference, excerpt=text)
+    skill = dict(evidence_id="other", source="skills/example/rules/protocol.md", excerpt="# Rule\nExample")
+    state = SimpleNamespace(facts_result=None, evidence_registry=(evidence,),
+                            scaffold_assessment=None, modification_assessment=None)
+    assert build_evidence_index(state)[0]["label"] == "阶段判谱协议 S3"
+
+    payload = dict(fact_card=dict(peaks=[]), rules=[protocol, skill])
+    view = project_stage_input(payload)
+    assert view["stage_protocols_in_system"] == [dict(evidence_id=evidence.evidence_id, source=evidence.reference)]
+    assert view["rules"] == [skill]
+    _rules(payload, state, retry_level=0)
+    assert payload["rules"] == [skill]
+    assert payload["report_rule_selection"]["deferred"][0]["evidence_id"] == evidence.evidence_id
 
 
 def test_package_polarity_blocks_a_negative_skill_even_with_generic_rule_title():
@@ -132,8 +161,8 @@ def test_actual_model_packets_record_legacy_sources_and_only_stage_context(tmp_p
 
 
 def test_original_specialist_prompts_and_skeleton_chain_are_reused_without_importing_agents():
-    from macfin.orchestration.legacy_prompts import original_analysis
-    from macfin.orchestration.protocol import STAGE_INSTRUCTIONS
+    from macfin.orchestration.llm.legacy_prompts import original_analysis
+    from macfin.orchestration.llm.protocol import STAGE_INSTRUCTIONS
     for stage in (Stage.FORMULA,Stage.SCAFFOLD,Stage.MODIFICATION,Stage.ASSEMBLY,Stage.REPORT):
         original=original_analysis(stage)
         assert original and all(item["text"] in STAGE_INSTRUCTIONS[stage] for item in original)
@@ -151,8 +180,8 @@ def test_non_methoxy_candidates_do_not_receive_pmf_identification_limits():
 
 
 def test_s6_rechecks_inherited_rule_applicability():
-    from macfin.orchestration.reporting import inherited_rule_excerpts
-    from macfin.orchestration.schemas import Evidence
+    from macfin.orchestration.reporting.reporting import inherited_rule_excerpts
+    from macfin.orchestration.core.schemas import Evidence
     source="skills/flavonoid-pmf-msms/rules/identification-limits.md"
     evidence=[Evidence(evidence_id="pmf",kind="rule",reference=source)]
     records=[dict(stage="S3",request=dict(messages=[dict(content=json.dumps(dict(rules=[dict(evidence_id="pmf",source=source,excerpt="PMF only")])))]))]
@@ -161,11 +190,11 @@ def test_s6_rechecks_inherited_rule_applicability():
 
 
 def test_s6_packet_preserves_direct_compositions_when_library_has_no_match():
-    from macfin.orchestration.calculations import FactCardBuilder
-    from macfin.orchestration.analysis_tools import formula_loss_candidates
-    from macfin.orchestration.schemas import FormulaAssessment,ScaffoldAssessment,FragmentRelationships,Evidence
-    from macfin.orchestration.state import WorkflowState
-    from macfin.orchestration.reporting import report_packet
+    from macfin.orchestration.spectrum.calculations import FactCardBuilder
+    from macfin.orchestration.spectrum.analysis_tools import formula_loss_candidates
+    from macfin.orchestration.core.schemas import FormulaAssessment,ScaffoldAssessment,FragmentRelationships,Evidence
+    from macfin.orchestration.core.state import WorkflowState
+    from macfin.orchestration.reporting.reporting import report_packet
     state=WorkflowState.from_spectrum(run_id="precursor-evidence",spectrum=spectrum("ZGC0001-204060")).validated_update(current_attempt_id="precursor-evidence:S1:1")
     facts=FactCardBuilder(ToolRunner())(state);card=facts.fact_card
     f=next(f for f in card.formula_candidates if f.formula=="C22H18O11")
@@ -176,7 +205,8 @@ def test_s6_packet_preserves_direct_compositions_when_library_has_no_match():
         formula_assessment=FormulaAssessment(attempt_id="s2",status="partial",active_formula_ids=(f.candidate_id,)),
         scaffold_assessment=ScaffoldAssessment(attempt_id="s3",status="partial",fragment_relationships=FragmentRelationships(scope="calculated fixture",formula_loss_candidates=data["rows"])))
     payload=report_packet(state,"abstain",(),(),[],{},Evidence(evidence_id="input",kind="input",reference="test"))
-    formulas={f["loss_formula"] for f in payload["derived_precursor_losses"]}
+    table=payload["derived_precursor_losses"]
+    formulas={dict(zip(table["columns"],row,strict=True))["loss_formula"] for row in table["rows"]}
     assert {"C7H4O4","C7H6O5"}<=formulas
     assert payload["precursor_losses"]
     assert payload["complementary_ions"]

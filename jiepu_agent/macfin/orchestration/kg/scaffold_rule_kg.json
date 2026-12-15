@@ -1,0 +1,309 @@
+{
+  "schema_version": 1,
+  "publications": {
+    "jiang-gates-2024": {
+      "doi": "10.3390/molecules29225246",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11596855/"
+    },
+    "zhang-et-al-2014": {
+      "doi": "10.1016/j.talanta.2013.11.025",
+      "url": "https://infopharm.bucm.edu.cn/docs/20160118234438090377.pdf"
+    },
+    "cerrato-et-al-2020": {
+      "doi": "10.1016/j.talanta.2019.120573",
+      "url": "https://doi.org/10.1016/j.talanta.2019.120573"
+    },
+    "jia-et-al-2019": {
+      "doi": "10.1016/j.chroma.2019.460408",
+      "url": "https://doi.org/10.1016/j.chroma.2019.460408"
+    },
+    "fang-et-al-2013": {
+      "doi": "10.3724/SP.J.1008.2013.01108",
+      "url": "https://doi.org/10.3724/SP.J.1008.2013.01108"
+    }
+  },
+  "sources": {
+    "diagnostic-ions": {
+      "path": "jiepu_agent/skills/flavonoid-msms/rules/diagnostic-ions.md",
+      "publication_id": "jiang-gates-2024"
+    },
+    "pmf-flavone-dpi": {
+      "path": "jiepu_agent/skills/flavonoid-pmf-msms/rules/pmf-flavone-dpi.md",
+      "publication_id": "zhang-et-al-2014"
+    },
+    "pmf-screening-table": {
+      "path": "jiepu_agent/skills/flavonoid-pmf-msms/rules/screening-table.md",
+      "publication_id": "zhang-et-al-2014"
+    },
+    "scoring-s4-s5": {
+      "path": "jiepu_agent/skills/polyphenol-class-scoring-ms2/rules/flavone-flavonol-scoring.md",
+      "publication_id": "cerrato-et-al-2020"
+    },
+    "scoring-s6-s8": {
+      "path": "jiepu_agent/skills/polyphenol-class-scoring-ms2/rules/saturated-c-ring-scoring.md",
+      "publication_id": "cerrato-et-al-2020"
+    },
+    "scoring-s9-s10": {
+      "path": "jiepu_agent/skills/polyphenol-class-scoring-ms2/rules/isoflavone-anthocyanin-scoring.md",
+      "publication_id": "cerrato-et-al-2020"
+    },
+    "hram-fragments": {
+      "path": "jiepu_agent/skills/flavonoid-hram-diagnostics/rules/fragment-table.md",
+      "publication_id": "jia-et-al-2019"
+    },
+    "hram-isomers": {
+      "path": "jiepu_agent/skills/flavonoid-hram-diagnostics/rules/isomer-discrimination.md",
+      "publication_id": "jia-et-al-2019"
+    },
+    "isoflavone-series": {
+      "path": "jiepu_agent/skills/isoflavone-msms/rules/rules.md",
+      "publication_id": "fang-et-al-2013"
+    },
+    "isomer-comparison": {
+      "path": "jiepu_agent/skills/flavonoid-msms/rules/isomer-distinction.md",
+      "publication_id": "cerrato-et-al-2020"
+    }
+  },
+  "sections": {
+    "DI-scope": {"source_id": "diagnostic-ions", "heading_prefix": null},
+    "DI-1": {"source_id": "diagnostic-ions", "heading_prefix": "规则 DI-1："},
+    "DI-2": {"source_id": "diagnostic-ions", "heading_prefix": "规则 DI-2："},
+    "DI-3": {"source_id": "diagnostic-ions", "heading_prefix": "规则 DI-3："},
+    "DI-exact-mass": {"source_id": "diagnostic-ions", "heading_prefix": "精确质量速查"},
+    "FD-scope": {"source_id": "pmf-flavone-dpi", "heading_prefix": null},
+    "FD-1": {"source_id": "pmf-flavone-dpi", "heading_prefix": "规则 FD-1："},
+    "FD-2": {"source_id": "pmf-flavone-dpi", "heading_prefix": "规则 FD-2："},
+    "FD-3": {"source_id": "pmf-flavone-dpi", "heading_prefix": "规则 FD-3："},
+    "FD-limits": {"source_id": "pmf-flavone-dpi", "heading_prefix": "已知限制"},
+    "SM-3": {"source_id": "pmf-screening-table", "heading_prefix": "规则 SM-3："},
+    "DI-FLAVONOL-165": {"source_id": "scoring-s4-s5", "heading_prefix": "Table S5. Flavonol"},
+    "DI-BRING-135": {"source_id": "scoring-s4-s5", "heading_prefix": "Table S4. Flavone"},
+    "DI-ISOFLAVONE-2CO": {"source_id": "scoring-s9-s10", "heading_prefix": "Table S9. Isoflavone"},
+    "S6-flavanone": {"source_id": "scoring-s6-s8", "heading_prefix": "Table S6. Flavanone"},
+    "S10-anthocyanin": {"source_id": "scoring-s9-s10", "heading_prefix": "Table S10. Anthocyanin"},
+    "HRAM-165": {"source_id": "hram-fragments", "heading_prefix": "全表（按论文编号）"},
+    "HRAM-135": {"source_id": "hram-isomers", "heading_prefix": "判别表：m/z 287.05501"},
+    "LR-2": {"source_id": "isoflavone-series", "heading_prefix": "规则 LR-2："},
+    "IS-4b": {"source_id": "isomer-comparison", "heading_prefix": "规则 IS-4b："}
+  },
+  "rules": {
+    "DI-1": {
+      "execution": {"peak": "product", "minimum_modifications": {}, "caution": "多个含 C4 酮亚型共享此通道，A 环来源及双羟基等结构条件仍待独立核验。"},
+      "type": "diagnostic_ion",
+      "title": "A 环双羟基与 C-4 酮的 153 通道",
+      "scope": {"polarity": ["positive"], "adduct": ["[M+H]+"], "ionization": ["ESI"], "activation": ["CID"], "subtype": ["flavone", "flavonol", "flavanone", "flavanonol", "isoflavone"]},
+      "diagnostic_ion": {"theoretical_mz": "153.0182", "ion_formula": "C7H5O4", "charge": 1, "region": "A_ring", "channel": "rC1,4^A"},
+      "structural_conditions": {"c4_ketone": true, "a_ring_hydroxy_count": 2},
+      "reported_pattern": {"a_ring_sites": {"C-6": "OH", "C-8": "OH"}, "nominal_loss_from_precursor": "PI − 153", "reported_error_ppm_range": ["0.7", "2.6"]},
+      "conditions": ["本谱峰应有同一活动分子式和前体分支下的离子式证据", "需与候选 A 环双羟基及 C-4 酮条件一致"],
+      "supports": "在条款适用时支持 A 环双羟基并含 C-4 酮的候选。",
+      "limits": ["须结合来源侧和其他观测进行归属", "具体羟基位点、唯一亚型及裂解机制仍需独立证据", "报道的质量误差范围属于参考观测，采用项目当前的谱峰质量核验阈值"],
+      "source_sections": ["DI-scope", "DI-1", "DI-exact-mass"],
+      "paper_locator": "§2.1、Table 2/3、Appendix B Tables A5/A6/A8",
+      "related_rules": [{"relation": "contrasting_c4_condition", "rule_id": "DI-3"}],
+      "observation_links": [{"relation": "reported_examples", "observation_id": "jiang2024-table2-153"}]
+    },
+    "DI-2": {
+      "execution": {"peak": "product", "minimum_modifications": {}, "caution": "适用范围宽于论文实测正例。A 环来源和 OH/OMe 组合仍待核验。"},
+      "type": "diagnostic_ion",
+      "title": "A 环 OH/OMe 与 C-4 酮的 167 通道",
+      "scope": {"polarity": ["positive"], "adduct": ["[M+H]+"], "ionization": ["ESI"], "activation": ["CID"], "subtype": ["flavone", "flavonol", "flavanone", "flavanonol", "isoflavone"]},
+      "diagnostic_ion": {"theoretical_mz": "167.0339", "ion_formula": "C8H7O4", "charge": 1, "region": "A_ring", "channel": "rC1,4^A"},
+      "structural_conditions": {"c4_ketone": true, "a_ring_hydroxy_count": 1, "a_ring_methoxy_count": 1},
+      "reported_pattern": {"a_ring_sites": {"C-6": "OH", "C-8": "OMe"}, "nominal_difference_from_di1": 14, "reported_error_ppm": "2.4"},
+      "conditions": ["本谱峰应有同一活动分子式和前体分支下的离子式证据", "需与候选 A 环 OH/OMe 组合及 C-4 酮条件一致"],
+      "supports": "在条款适用时支持 A 环一个 OH、一个 OMe 并含 C-4 酮的候选。",
+      "limits": ["要求 A 环来源侧的证据。B 环甲氧基可见相同前体质量及不同诊断通道", "Table 2 的实测正例是 Rhamnetin、Sakuranetin 和 Genkwanin。现有程序覆盖的亚型集合比这组实测例证更宽", "具体取代位点及机制仍需独立证据"],
+      "source_discrepancy": "项目原文有 Isorhamnetin/Kaempferide 可能产生 167 的疑问句。论文 Table 2 未把它们列为 167 正例。Table A5 的 Isorhamnetin 列出 153.0186，未列 167。保留原文字段供核对。",
+      "source_sections": ["DI-scope", "DI-2", "DI-exact-mass"],
+      "paper_locator": "§2.1、Table 2/3、Appendix B Tables A4/A5",
+      "related_rules": [],
+      "observation_links": [
+        {"relation": "reported_examples", "observation_id": "jiang2024-table2-167"},
+        {"relation": "reported_counterexample", "observation_id": "jiang2024-a5-isorhamnetin"}
+      ]
+    },
+    "DI-3": {
+      "execution": {"peak": "product", "minimum_modifications": {}, "caution": "同离子式可以来自其它通道，例如 Rhamnetin 的 179−CO，不能单凭该峰区分亚型。"},
+      "type": "diagnostic_ion",
+      "title": "黄烷醇特定 A 环裂解的 151 通道",
+      "scope": {"polarity": ["positive"], "adduct": ["[M+H]+"], "ionization": ["ESI"], "activation": ["CID"], "subtype": ["flavan-3-ol"]},
+      "diagnostic_ion": {"theoretical_mz": "151.0390", "ion_formula": "C8H7O3", "charge": 1, "region": "A_ring", "channel": "rC3,10^A"},
+      "structural_conditions": {"c4_ketone": false, "a_ring_hydroxy_count": 2},
+      "reported_pattern": {"a_ring_sites": {"C-6": "OH", "C-8": "OH"}, "c4_group": "CH2"},
+      "conditions": ["本谱峰应有同一活动分子式和前体分支下的离子式证据", "需与候选 A 环双羟基、C-4 无酮及黄烷醇通道相符"],
+      "supports": "在条款适用时支持黄烷-3-醇的 A 环双羟基、无 C-4 酮候选。",
+      "limits": ["同一理论 m/z 和离子式可由其他通道产生，应单独核对候选亚型和来源侧", "该诊断通道的成立只支持当前结构假设。单峰出现或缺失均不足以排除其他母核"],
+      "source_discrepancy": "项目原文概括有酮氧的黄酮无法产生 151，论文 Table A4 提供了反例。Rhamnetin 的 151.0393（理论 151.0390）在 Table A4 归为 179−CO，与 Table 2 所列的黄烷醇诊断通道不同。",
+      "source_sections": ["DI-scope", "DI-3", "DI-exact-mass"],
+      "paper_locator": "§2.1、Table 2/3、Appendix B Table A4",
+      "related_rules": [{"relation": "contrasting_c4_condition", "rule_id": "DI-1"}],
+      "observation_links": [
+        {"relation": "reported_examples", "observation_id": "jiang2024-table2-151"},
+        {"relation": "alternative_channel", "observation_id": "jiang2024-a4-rhamnetin-151"}
+      ]
+    },
+    "FD-3": {
+      "execution": {"peak": "base_product", "minimum_modifications": {"methoxy": 2, "hydroxy": 1}, "caution": "无游离羟基的标准品也可产生 −61 基峰，组合差量只支持条件性解释。"},
+      "type": "fragmentation_exception",
+      "title": "含羟基 PMF 的含水组合丢失基峰",
+      "scope": {"polarity": ["positive"], "adduct": ["[M+H]+"], "ionization": ["ESI"], "activation": ["CID"], "subtype": ["flavone"]},
+      "structural_conditions": {"polymethoxylated": true, "has_hydroxy": true},
+      "reference_experiment": {"instrument": "LTQ-Orbitrap", "collision_energy_percent_of_max": "35"},
+      "companion_loss_examples_nominal_da": [15, 30, 28, 31],
+      "neutral_losses": [
+        {"nominal_da": 33, "theoretical_da": "33.0340", "components": ["H2O", "CH3·"]},
+        {"nominal_da": 61, "theoretical_da": "61.0290", "components": ["H2O", "CO", "CH3·"]}
+      ],
+      "conditions": ["候选是含 OH 的多甲氧基黄酮，核对同分支的分子式及 SM-3 筛表", "核对组合丢失是否为本谱的基峰通道，结合其他含甲基相关丢失复核", "参考数据来自 LTQ-Orbitrap 正离子 ESI-CID，参考碰撞能为 35%"],
+      "supports": "含 OH 的 PMF 可由含水组合丢失形成基峰。基峰偏离常见 −15/−30 系列时保留候选，再核对分子式和其他通道。",
+      "limits": ["35% 是参考实验条件。碰撞能改变时基峰可能变化，条件未知时保留不确定性", "单见普通脱水或丢 CO 的支持力度不足。基峰偏离常见甲基系列与整张谱缺少甲基相关信号是两种观察", "保留 OH-PMF 作为候选，具体取代位点及唯一结构需其他证据", "参考论文的校准描述与逐峰实测误差分别保存。核验当前谱图采用项目既有阈值", "Fig. 1 的 4、6 号标准品无游离羟基，Table 2 仍观测到 −61 基峰。组合差量不能单独证明羟基；10 号是含羟基的 −33 正例"],
+      "source_sections": ["FD-scope", "FD-3", "FD-limits", "FD-1", "FD-2", "SM-3"],
+      "paper_locator": "§2.6、§3.1.1、Tables 1/2",
+      "related_rules": [],
+      "related_sections": [
+        {"relation": "exception_to", "section_id": "FD-1"},
+        {"relation": "companion_channels", "section_id": "FD-2"},
+        {"relation": "screen_with", "section_id": "SM-3"}
+      ],
+      "observation_links": [
+        {"relation": "specificity_counterexample", "observation_id": "zhang2014-table2-standard4"},
+        {"relation": "specificity_counterexample", "observation_id": "zhang2014-table2-standard6"},
+        {"relation": "reported_example", "observation_id": "zhang2014-table2-standard10"}
+      ]
+    },
+    "DI-FLAVONOL-165": {
+      "execution": {"peak": "product", "conditional_only": true, "minimum_modifications": {}, "caution": "核对游离3-OH及6/8位取代。弱峰可提示，缺峰不否决，单峰不定类。"},
+      "type": "diagnostic_ion",
+      "title": "黄酮醇 3-OH 假设下的 165 通道",
+      "scope": {"polarity": ["positive"], "adduct": ["[M+H]+"], "ionization": ["ESI"], "activation": ["HCD", "CID"], "subtype": ["flavonol"]},
+      "diagnostic_ion": {"theoretical_mz": "165.0182", "ion_formula": "C8H5O4", "charge": 1, "region": "A_ring", "channel": "0,2A+"},
+      "structural_conditions": {"c3_hydroxy": true},
+      "conditions": ["同支严格 C8H5O4+，核对 0,2A+ 及游离 3-OH"],
+      "supports": "同式候选中为黄酮醇提供条件性线索。",
+      "limits": ["3-OH 为登记母核内含条件，不能再要求额外增加一个羟基。真实位点、裂解路径尚待核验。", "保留 6/8 位取代及其他来源解释。S10 的花青素 [M]+ 可有同质量产物，不能跨加合物套用。", "S5 的通道记号与 Jiang & Gates Table A6 的 rC3,10A 不同，离子式吻合不证明机制。"],
+      "source_sections": ["DI-FLAVONOL-165", "HRAM-165", "S10-anthocyanin"],
+      "paper_locator": "Cerrato S5/S10, Jia Table 2, Jiang & Gates A6",
+      "related_rules": [],
+      "observation_links": [
+        {"relation": "reported_example", "observation_id": "jiang2024-a6-165"},
+        {"relation": "specificity_counterexample", "observation_id": "cerrato2020-s10-165"}
+      ]
+    },
+    "DI-BRING-135": {
+      "execution": {"peak": "product", "conditional_only": true, "minimum_relative_intensity_pct": 3, "minimum_modifications": {"hydroxy": 2}, "caution": "3%为工程筛选线。须核对B环邻二羟基和其他峰，黄烷酮也可给出同质量产物。"},
+      "type": "diagnostic_ion",
+      "title": "黄酮 B 环邻二羟基假设下的 135 通道",
+      "scope": {"polarity": ["positive"], "adduct": ["[M+H]+"], "ionization": ["ESI"], "activation": ["HCD"], "subtype": ["flavone"]},
+      "diagnostic_ion": {"theoretical_mz": "135.0441", "ion_formula": "C8H7O2", "charge": 1, "region": "B_ring", "channel": "1,3B+"},
+      "structural_conditions": {"b_ring_3_4_dihydroxy": true},
+      "conditions": ["同支严格 C8H7O2+ ≥3%，1,3B+ 假设需 3′,4′-二羟基"],
+      "supports": "支持与 B 环邻二羟基相容的黄酮候选。",
+      "limits": ["同一配平方案至少有两个羟基才能保留位点假设，计数不能证明 B 环定位。", "Jia 的异构体比较限于 Luteolin 与 Cyanidin chloride。参见 S6 另一来源的同质量峰。", "3% 为本地筛选阈值，未跨仪器标定。"],
+      "source_sections": ["DI-BRING-135", "HRAM-135", "S6-flavanone"],
+      "paper_locator": "Cerrato S4/S6, Jia §3.3 Fig. 6",
+      "related_rules": [],
+      "observation_links": [
+        {"relation": "reported_example", "observation_id": "cerrato2020-s4-135"},
+        {"relation": "specificity_counterexample", "observation_id": "cerrato2020-s6-135"}
+      ]
+    },
+    "DI-ISOFLAVONE-2CO": {
+      "execution": {"peak": "product", "conditional_only": true, "minimum_relative_intensity_pct": 2, "minimum_modifications": {}, "caution": "2%为工程筛选线。黄酮弱峰不作反证，黄酮醇也可有同总差量。结合其他峰核对。"},
+      "type": "neutral_loss",
+      "title": "异黄酮苷元的前体 C2O2 总差量",
+      "scope": {"polarity": ["positive"], "adduct": ["[M+H]+"], "ionization": ["ESI"], "activation": ["HCD", "CID"], "subtype": ["isoflavone"]},
+      "neutral_losses": [{"nominal_da": 56, "theoretical_da": "55.9898", "components": ["CO", "CO"]}],
+      "structural_conditions": {"b_ring_at_c3": true, "c4_ketone": true},
+      "conditions": ["同支苷元前体直接差量 C2O2，产物 ≥2%，核对 −CO 及环裂解"],
+      "supports": "前体总差量与异黄酮的 −2CO 系列相容。",
+      "limits": ["仅核对组成。名义 56、片间差量或糖苷脱糖后的二次损失不代替当前前体直接差量。", "S4 未列的通道不能视为黄酮禁有。黄酮偶发弱峰不升格为异黄酮依据。", "黄酮醇也有同总差量。2% 是未跨仪器标定的本地筛选线。LR-2 仅提供名义质量趋势。"],
+      "source_sections": ["DI-ISOFLAVONE-2CO", "IS-4b", "LR-2"],
+      "paper_locator": "Cerrato S4/S9, Fang §3, Jiang & Gates A6",
+      "related_rules": [],
+      "observation_links": [
+        {"relation": "reported_example", "observation_id": "cerrato2020-s9-2co"},
+        {"relation": "specificity_counterexample", "observation_id": "jiang2024-a6-2co"}
+      ]
+    }
+  },
+  "observations": {
+    "jiang2024-a6-165": {
+      "publication_id": "jiang-gates-2024", "paper_locator": "Table A6", "compound": "Kaempferol",
+      "reported_product_mz": "165.0183", "ion_formula": "C8H5O4", "charge": 1, "reported_channel": "rC3,10A"
+    },
+    "cerrato2020-s10-165": {
+      "publication_id": "cerrato-et-al-2020", "paper_locator": "Table S10", "compound": "Aurantinidin",
+      "reported_product_mz": "165.0186", "reported_channel": "0,2A+", "note": "花青素 [M]+，6-OH"
+    },
+    "cerrato2020-s4-135": {
+      "publication_id": "cerrato-et-al-2020", "paper_locator": "Table S4", "compound": "Luteolin",
+      "reported_product_mz": "135.0443", "reported_channel": "1,3B+", "relative_intensity_pct": "19"
+    },
+    "cerrato2020-s6-135": {
+      "publication_id": "cerrato-et-al-2020", "paper_locator": "Table S6", "compound": "Eriodictyol",
+      "reported_product_mz": "135.0443", "reported_channel": "0,4B+ −CO", "relative_intensity_pct": "21"
+    },
+    "cerrato2020-s9-2co": {
+      "publication_id": "cerrato-et-al-2020", "paper_locator": "Table S9", "compound": "Genistein",
+      "reported_precursor_mz": "271.0606", "ms2_products": [{"mz": "215.0705", "nominal_loss_da": 56, "relative_intensity_pct": "15"}]
+    },
+    "jiang2024-a6-2co": {
+      "publication_id": "jiang-gates-2024", "paper_locator": "Table A6", "compound": "Kaempferol",
+      "reported_precursor_mz": "287.0552", "ms2_products": [{"mz": "231.0652", "nominal_loss_da": 56, "ion_formula": "C13H11O4"}],
+      "note": "经 259.0603 两次失 CO，表中未列强度"
+    },
+    "jiang2024-table2-153": {
+      "publication_id": "jiang-gates-2024", "paper_locator": "Table 2", "nominal_mz": 153,
+      "compounds": ["Quercetin", "Morin", "Isorhamnetin", "Kaempferide", "Kaempferol", "Galangin", "Apigenin", "Luteolin", "Chrysin", "Aromadedrin", "Eriodictyol", "Naringenin", "Genistein"]
+    },
+    "jiang2024-table2-167": {
+      "publication_id": "jiang-gates-2024", "paper_locator": "Table 2", "nominal_mz": 167,
+      "compounds": ["Rhamnetin", "Sakuranetin", "Genkwanin"]
+    },
+    "jiang2024-table2-151": {
+      "publication_id": "jiang-gates-2024", "paper_locator": "Table 2", "nominal_mz": 151,
+      "compounds": ["Gallocatechin", "Epigallocatechin", "Catechin", "Epicatechin"]
+    },
+    "jiang2024-a5-isorhamnetin": {
+      "publication_id": "jiang-gates-2024", "paper_locator": "Table A5", "compound": "Isorhamnetin",
+      "reported_precursor_mz": "317.0664", "reported_product_mz": "153.0186",
+      "note": "Table A5 的正离子 CID 列表未列出 167。该记录描述此论文的观测范围。"
+    },
+    "jiang2024-a4-rhamnetin-151": {
+      "publication_id": "jiang-gates-2024", "paper_locator": "Table A4", "compound": "Rhamnetin",
+      "reported_product_mz": "151.0393", "theoretical_mz": "151.0390", "ion_formula": "C8H7O3", "charge": 1,
+      "reported_error_ppm": "2.0", "reported_channel": "179−CO"
+    },
+    "zhang2014-table2-standard4": {
+      "publication_id": "zhang-et-al-2014", "paper_locator": "Fig. 1; Table 2, standard 4", "standard_number": 4,
+      "free_hydroxy_count": 0, "methoxy_count": 5,
+      "reported_precursor_mz": "373.1287",
+      "ms2_products": [
+        {"mz": "312.1009", "relative_intensity_pct": "100", "ion_formula": "C18H16O5", "reported_error_ppm": "5.4", "nominal_loss_da": 61},
+        {"mz": "343.0829", "relative_intensity_pct": "25.6", "ion_formula": "C18H15O7", "reported_error_ppm": "4.9", "nominal_loss_da": 30},
+        {"mz": "358.1063", "relative_intensity_pct": "20.3", "ion_formula": "C19H18O7", "reported_error_ppm": "4.5", "nominal_loss_da": 15}
+      ]
+    },
+    "zhang2014-table2-standard6": {
+      "publication_id": "zhang-et-al-2014", "paper_locator": "Fig. 1; Table 2, standard 6", "standard_number": 6,
+      "free_hydroxy_count": 0, "methoxy_count": 6,
+      "reported_precursor_mz": "403.1391",
+      "ms2_products": [
+        {"mz": "342.1108", "relative_intensity_pct": "100", "ion_formula": "C19H18O6", "reported_error_ppm": "2.9", "nominal_loss_da": 61},
+        {"mz": "388.1162", "relative_intensity_pct": "45.9", "ion_formula": "C20H20O8", "reported_error_ppm": "2.4", "nominal_loss_da": 15},
+        {"mz": "373.0928", "relative_intensity_pct": "28.3", "ion_formula": "C19H17O8", "reported_error_ppm": "2.7", "nominal_loss_da": 30},
+        {"mz": "359.1135", "relative_intensity_pct": "25.3", "ion_formula": "C19H19O7", "reported_error_ppm": "2.7", "nominal_loss_da": 44}
+      ]
+    },
+    "zhang2014-table2-standard10": {
+      "publication_id": "zhang-et-al-2014", "paper_locator": "Fig. 1; Table 2, standard 10", "standard_number": 10,
+      "free_hydroxy_count": 1, "methoxy_count": 4,
+      "reported_precursor_mz": "359.1129",
+      "ms2_products": [
+        {"mz": "326.0796", "relative_intensity_pct": "100", "ion_formula": "C18H14O6", "reported_error_ppm": "3.4", "nominal_loss_da": 33},
+        {"mz": "344.0902", "relative_intensity_pct": "71.4", "ion_formula": "C18H16O7", "reported_error_ppm": "3.3", "nominal_loss_da": 15}
+      ]
+    }
+  }
+}

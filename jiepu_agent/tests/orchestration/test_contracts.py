@@ -1,18 +1,19 @@
 """Offline contract tests. Synthetic chemistry values are not a validation run."""
+from datetime import datetime, timezone
 from decimal import Decimal
 
 import pytest
 from pydantic import ValidationError
 
-from macfin.orchestration.schemas import (
+from macfin.orchestration.core.schemas import (
     CheckResult, CheckStatus, Evidence, FactCard, FactsResult, FormulaAssessment,
     FormulaCandidate, IsotopePeak, ModificationAssessment, ModificationCandidate,
     NeutralLossObservation, ObservedIsotopes, PeakCoverage, PrecursorHypothesis,
     ScaffoldAssessment, ScaffoldCandidate, SpectrumInput, Stage, StructureCandidate,
     StructureCandidates, ValidationReport,
 )
-from macfin.orchestration.state import (
-    StageRuntime, WorkflowPolicy, WorkflowState, spectrum_input_hash,
+from macfin.orchestration.core.state import (
+    AttemptRecord, StageRuntime, WorkflowPolicy, WorkflowState, spectrum_input_hash,
 )
 
 
@@ -150,6 +151,23 @@ def test_published_fact_card_cannot_be_removed_or_replaced(spectrum, card):
     with pytest.raises(ValueError, match="cannot be replaced"):
         state.validated_update(facts_result=FactsResult(
             attempt_id="s1-2", status="completed", fact_card=changed))
+
+
+def test_state_updates_reuse_only_frozen_facts_and_keep_evidence_checks(spectrum, card):
+    state = populated_state(spectrum, card)
+    now = datetime.now(timezone.utc)
+    history = tuple(AttemptRecord(stage_id=result.stage_id, attempt_id=result.attempt_id,
+                                  attempt_number=1, started_at=now, finished_at=now,
+                                  outcome=result.status, result=result)
+                    for result in (state.facts_result, state.scaffold_assessment))
+    state = state.validated_update(attempt_history=history)
+    updated = state.validated_update(run_status="running")
+    assert updated == WorkflowState.model_validate(dict(state.model_dump(), run_status="running"))
+    assert updated.facts_result.fact_card is state.facts_result.fact_card
+    assert updated.attempt_history[0].result.fact_card is state.attempt_history[0].result.fact_card
+    assert updated.attempt_history[1].result is not state.attempt_history[1].result
+    with pytest.raises(ValidationError, match="evidence IDs must be unique"):
+        updated.validated_update(evidence_registry=card.evidence)
 
 
 def test_unvalidated_structure_cannot_be_selected(spectrum, card):

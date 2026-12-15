@@ -1,8 +1,8 @@
 from types import SimpleNamespace
 
-from macfin.orchestration.schemas import SpectrumInput, Stage, ValidationReport
-from macfin.orchestration.service import render_audit_report, render_report, report_outcome_line
-from macfin.orchestration.state import WorkflowState
+from macfin.orchestration.core.schemas import SpectrumInput, Stage, ValidationReport
+from macfin.orchestration.core.service import render_audit_report, render_report, report_outcome_line
+from macfin.orchestration.core.state import WorkflowState
 
 
 def test_s4_report_opens_with_readable_conclusion_and_preserves_technical_reason():
@@ -14,7 +14,7 @@ def test_s4_report_opens_with_readable_conclusion_and_preserves_technical_reason
         validation_report=ValidationReport(attempt_id="report-display:S6:1",status="partial",decision="abstain",exit_reason=reason))
     before=state.model_dump_json()
     report=render_report(state)
-    opening=report.split("###",1)[0]
+    opening=report.split("### 一、分子式",1)[0]
     assert "结论：取代基与碎片解释尚未通过完整检查，暂未得到可交付结构。" in opening
     assert reason not in opening and "程序结论" not in opening
     assert reason in render_audit_report(state)

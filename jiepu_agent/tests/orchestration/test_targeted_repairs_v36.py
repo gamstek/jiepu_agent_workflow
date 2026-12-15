@@ -6,14 +6,14 @@ import httpx
 import pytest
 from pydantic import BaseModel, ConfigDict
 
-from macfin.orchestration.response_repair import parse_content, remove_benign_candidate_metadata, scalar_tokens
-from macfin.orchestration.model_client import JsonModelClient, ModelSettings
-from macfin.orchestration.workflow import RetryableNodeError
-from macfin.orchestration.schemas import Stage, CheckResult, ModificationCandidate, PeakAudit, PeakAuditRow, PeakAssignment
-from macfin.orchestration.scaffold_constraints import core_element_excess, scaffold_fingerprint
-from macfin.orchestration.analysis_tools import evaluate_scaffold
-from macfin.orchestration.modification_scope import modification_scope, scope_modification_payload, closed_submission
-from macfin.orchestration.real_nodes import modification_repair_needed
+from macfin.orchestration.llm.response_repair import parse_content, remove_benign_candidate_metadata, scalar_tokens
+from macfin.orchestration.llm.model_client import JsonModelClient, ModelSettings
+from macfin.orchestration.core.workflow import RetryableNodeError
+from macfin.orchestration.core.schemas import Stage, CheckResult, ModificationCandidate, PeakAudit, PeakAuditRow, PeakAssignment
+from macfin.orchestration.scaffold.scaffold_constraints import core_element_excess, scaffold_fingerprint
+from macfin.orchestration.spectrum.analysis_tools import evaluate_scaffold
+from macfin.orchestration.assembly.modification_scope import modification_scope, scope_modification_payload, closed_submission
+from macfin.orchestration.core.real_nodes import modification_repair_needed
 
 
 def test_local_repairs_preserve_chemical_values_and_only_remove_known_metadata():
@@ -118,10 +118,10 @@ def test_real_6418_char_response_regression_stays_bounded():
 
 
 def test_branch_gaps_and_s5_feedback_name_actual_failures():
-    from macfin.orchestration.calculations import validate_structure
-    from macfin.orchestration.structure_repair import assembly_repair_task
-    from macfin.orchestration.real_nodes import branch_gap_details
-    from macfin.orchestration.schemas import CandidateBranch, StructureCandidate
+    from macfin.orchestration.spectrum.calculations import validate_structure
+    from macfin.orchestration.assembly.structure_repair import assembly_repair_task
+    from macfin.orchestration.core.real_nodes import branch_gap_details
+    from macfin.orchestration.core.schemas import CandidateBranch, StructureCandidate
     core="O=C1CC(c2ccccc2)Oc2ccccc21";target="C18H16O8"
     modifications=[dict(name="methoxy",count=1),dict(name="acetyl",count=1),dict(name="hydroxy",count=4)]
     mod=SimpleNamespace(candidate_id="mod-f",scaffold_candidate_id="scaf-f",core_formula="C15H12O2",
@@ -168,8 +168,8 @@ def test_branch_gaps_and_s5_feedback_name_actual_failures():
 
 def test_program_fallback_is_global_only():
     from pathlib import Path
-    from macfin.orchestration.real_nodes import program_fallback_needed, structure_branch_state
-    from macfin.orchestration.schemas import StructureCandidate
+    from macfin.orchestration.core.real_nodes import program_fallback_needed, structure_branch_state
+    from macfin.orchestration.core.schemas import StructureCandidate
     path=Path(__file__).resolve().parents[3]/"workflow-20261126101046164715.json"
     if not path.exists():pytest.skip("run artifact not present")
     state=json.loads(path.read_text(encoding="utf-8"))["workflow"]["state"]
@@ -184,9 +184,9 @@ def test_program_fallback_is_global_only():
 
 
 def test_program_fallback_assembles_flavanone_branch_formula():
-    from macfin.orchestration.real_nodes import program_fallback_needed
-    from macfin.orchestration.structure_assembly import program_assembly
-    from macfin.orchestration.calculations import validate_structure
+    from macfin.orchestration.core.real_nodes import program_fallback_needed
+    from macfin.orchestration.assembly.structure_assembly import program_assembly
+    from macfin.orchestration.spectrum.calculations import validate_structure
     assert program_fallback_needed([],True) is True
     core="O=C1CC(c2ccccc2)Oc2ccccc21"
     modifications=[dict(name="methoxy",count=1),dict(name="acetyl",count=1),dict(name="hydroxy",count=4)]

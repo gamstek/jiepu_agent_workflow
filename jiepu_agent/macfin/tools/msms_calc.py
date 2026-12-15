@@ -328,7 +328,7 @@ def _tol_mda(mz: float, ppm_tol: float) -> float:
 
 
 def _match_scoring_channels(table_cls: str, frag_peaks: List[tuple],
-                            adduct: str, ppm_tol: float) -> tuple:
+                            adduct: str, ppm_tol: float, *, retain_raw_contrasts=False) -> tuple:
     """打分表逐通道比对（裁决器数字化核心）。
 
     峰优先归本类：谱峰先与候选类自身通道最近匹配（own_hit 占用），剩余强峰再查
@@ -338,6 +338,9 @@ def _match_scoring_channels(table_cls: str, frag_peaks: List[tuple],
       hits: [{channel, compound, table_mz, table_int, obs_mz, obs_int}] 本类通道命中
       exclusive: [{channel, source_class, compound, obs_mz, obs_int}]
                  谱中未归本类的峰命中他类通道（该峰是另一类的指纹 → 反证本类）
+
+    retain_raw_contrasts 保留跨类参考条目的原始匹配，不执行末尾的同峰合并。
+    每个参考条目仍按输入顺序使用首个符合现有强度和质量条件的未占用峰。
     """
     tbl = _SCORING_TABLES.get(table_cls, {})
     channels = tbl.get("channels", {})
@@ -381,12 +384,20 @@ def _match_scoring_channels(table_cls: str, frag_peaks: List[tuple],
                     if idx in own_hit:
                         continue  # 该峰已归本类通道，不重复用作他类证据
                     if abs(obs_mz - v["mz"]) * 1000 <= tol and _intensity_plausible(obs_int, v["intensity"]):
-                        exclusive.append({
+                        match = {
                             "channel": ch, "source_class": other, "compound": comp,
                             "table_mz": v["mz"],
                             "obs_mz": round(obs_mz, 4), "obs_int": obs_int,
-                        })
+                        }
+                        if retain_raw_contrasts:
+                            match.update(obs_mz=obs_mz, peak_index=idx, table_int=v["intensity"],
+                                         error_mda=abs(obs_mz - v["mz"]) * 1000,
+                                         ppm_abs=abs(obs_mz - v["mz"]) / v["mz"] * 1e6,
+                                         applied_tolerance_mda=tol)
+                        exclusive.append(match)
                         break
+    if retain_raw_contrasts:
+        return hits, exclusive
     # 同峰多条目 → 只保留表值 m/z 最近的一条（215.0695 同时撞 isoflavone [M-2CO+H]+
     # 215.0705 与 anthocyanin [M-2CO]+ 215.0707 时，只报最近归属）
     best_per_peak = {}

@@ -1,5 +1,9 @@
 {
-  "version": "six-dimension-heuristic-0.3",
+  "version": "six-dimension-heuristic-0.5",
+  "graph_contrast": true,
+  "graph_min_margin": 0.25,
+  "kg_contrast": true,
+  "branch_contrast": true,
   "weights": {"model_self": 15, "chemical_evidence": 20, "predicted_spectrum": 25, "peak_explainability": 20, "formula_accuracy": 15, "spectrum_quality": 5},
   "chemical_points": {"rule_support": 30, "diagnostic_channels": 30, "composition_balance": 20, "core_consistency": 20},
   "quality_points": {"observed_ms1": 30, "input_metadata": 20, "strong_peak_count": 30, "computed_intensity_coverage": 20},
