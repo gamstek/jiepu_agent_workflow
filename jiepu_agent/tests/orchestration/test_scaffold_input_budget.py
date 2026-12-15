@@ -5,13 +5,13 @@ from dataclasses import replace
 import httpx
 import pytest
 
-from macfin.orchestration.legacy_scaffold_table import unpack_legacy_context, recorded_request_payload
-from macfin.orchestration.model_client import JsonModelClient, ModelInputBudgetExceeded, ModelSettings
-from macfin.orchestration.protocol import STAGE_INSTRUCTIONS
-from macfin.orchestration.real_nodes import ScaffoldChoice
-from macfin.orchestration.schemas import Stage
-from macfin.orchestration.service import WorkflowService
-from macfin.orchestration.workflow import RetryableNodeError
+from macfin.orchestration.scaffold.legacy_scaffold_table import unpack_legacy_context, recorded_request_payload
+from macfin.orchestration.llm.model_client import JsonModelClient, ModelInputBudgetExceeded, ModelSettings
+from macfin.orchestration.llm.protocol import STAGE_INSTRUCTIONS
+from macfin.orchestration.core.real_nodes import ScaffoldChoice
+from macfin.orchestration.core.schemas import Stage
+from macfin.orchestration.core.service import WorkflowService
+from macfin.orchestration.core.workflow import RetryableNodeError
 from macfin.web.workflow_visualization import call_statistics
 from test_real_integration import SETTINGS
 from test_template_fallback import NitrogenModel, nitrogen_spectrum

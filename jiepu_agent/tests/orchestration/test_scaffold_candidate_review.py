@@ -1,6 +1,6 @@
 import pytest
 
-from macfin.orchestration.scaffold_candidate_review import scaffold_candidate_review
+from macfin.orchestration.scaffold.scaffold_candidate_review import scaffold_candidate_review
 
 
 def _case():
@@ -105,6 +105,17 @@ def _direct_loss_case(subtype, loss_formula):
         loss_formula=loss_formula, observation_id="obs2", evidence_refs=["call-screen"], error_mda=0.2,
         assignment_fields={"peak_id": "p2"}))
     return plan, payload, screen, candidates, scope
+
+
+def test_local_lookup_does_not_reintroduce_a_filtered_methyl_loss_from_the_static_catalogue():
+    plan, payload, screen, candidates, scope = _direct_loss_case("isoflavone", "CH3")
+    def targets():
+        return {r["subtype"] for r in scaffold_candidate_review(plan, payload, screen, candidates[:1], scope)}
+
+    assert "isoflavone" in targets()
+    plan["bound_sources"] = [dict(candidates[2], composition_inapplicable={
+        "missing_reference_entries": [dict(channel="[M-CH3+H]+")]})]
+    assert "isoflavone" not in targets()
 
 
 @pytest.mark.parametrize(("subtype", "loss_formula"), [("isoflavone", "C2O2"), ("flavanol", "C2H2O")])

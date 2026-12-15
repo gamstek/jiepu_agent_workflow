@@ -6,10 +6,10 @@ from dataclasses import replace
 import httpx
 import pytest
 
-from macfin.orchestration.analysis_tools import (
+from macfin.orchestration.spectrum.analysis_tools import (
     CORE_SMILES,evaluate_scaffold,modification_plan_check,scaffold_screen,
 )
-from macfin.orchestration.schemas import Stage
+from macfin.orchestration.core.schemas import Stage
 from test_real_integration import SETTINGS,ModelTransport,service,spectrum
 from test_template_fallback import NitrogenModel,nitrogen_spectrum
 

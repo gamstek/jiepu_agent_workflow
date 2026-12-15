@@ -1,6 +1,6 @@
 import pytest
 
-from macfin.orchestration.scaffold_channel_alignment import (
+from macfin.orchestration.scaffold.scaffold_channel_alignment import (
     incremental_channel_loss,
     named_channel_loss,
     reference_channel_losses,

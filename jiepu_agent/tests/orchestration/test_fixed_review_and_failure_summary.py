@@ -3,8 +3,8 @@ import json
 
 import httpx
 
-from macfin.orchestration.formula_review import program_review_trigger
-from macfin.orchestration.schemas import CheckResult, ModificationCandidate, ModificationAssessment, ScaffoldAssessment, ScaffoldCandidate, Stage
+from macfin.orchestration.spectrum.formula_review import program_review_trigger
+from macfin.orchestration.core.schemas import CheckResult, ModificationCandidate, ModificationAssessment, ScaffoldAssessment, ScaffoldCandidate, Stage
 from test_real_integration import ModelTransport, service, spectrum
 from test_scaffold_definition_recovery import rewrite
 

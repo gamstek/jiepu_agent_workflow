@@ -7,18 +7,18 @@ import json
 import httpx
 import pytest
 
-from macfin.orchestration.legacy_scaffold_table import (
+from macfin.orchestration.scaffold.legacy_scaffold_table import (
     pack_scaffold_short_context, recorded_request_payload, unpack_scaffold_short_context,
 )
-from macfin.orchestration.model_client import JsonModelClient, ModelSettings
-from macfin.orchestration.recovery import fingerprint
-from macfin.orchestration.real_nodes import ScaffoldChoice, ScaffoldProposal
-from macfin.orchestration.scaffold_channel_alignment import check_assignment_channels
-from macfin.orchestration.scaffold_evidence_matrix import build_candidate_matrix, with_relative_channels
-from macfin.orchestration.scaffold_evidence_plan import _comparison_packet
-from macfin.orchestration.scaffold_local_review import review_lookup
-from macfin.orchestration.scaffold_local_review import LOCAL_REVIEW_TASK, ScaffoldLocalReview
-from macfin.orchestration.schemas import Stage
+from macfin.orchestration.llm.model_client import JsonModelClient, ModelSettings
+from macfin.orchestration.core.recovery import fingerprint
+from macfin.orchestration.core.real_nodes import ScaffoldChoice, ScaffoldProposal
+from macfin.orchestration.scaffold.scaffold_channel_alignment import check_assignment_channels
+from macfin.orchestration.scaffold.scaffold_evidence_matrix import build_candidate_matrix, with_relative_channels
+from macfin.orchestration.scaffold.scaffold_evidence_plan import _comparison_packet
+from macfin.orchestration.scaffold.scaffold_local_review import review_lookup
+from macfin.orchestration.scaffold.scaffold_local_review import LOCAL_REVIEW_TASK, ScaffoldLocalReview
+from macfin.orchestration.core.schemas import Stage
 from test_scaffold_factoring import SETTINGS, short_packet
 
 
@@ -95,6 +95,49 @@ def test_branch_source_exclusions_and_invisible_relations():
     assert not foreign["differences"] and not foreign["shared"]["rows"]
     payload["allowed_backtrack_families"] = ["none"]
     assert build_candidate_matrix(plan, payload) == []
+
+
+@pytest.mark.parametrize(("pct", "retained"), [("0.999", False), ("1", True), ("3", True)])
+def test_ultraweak_reference_without_independent_support_cannot_split_ties(pct, retained):
+    plan, payload = fixture()
+    plan["packet"]["peaks"][1]["relative_intensity_pct"] = pct
+    rec = plan["required_records"]
+    rec["strong_peak_coverage"] = [dict(**BRANCH, peaks=[
+        dict(peak_id="p2", is_strong=False), dict(peak_id="p3", is_strong=True)])]
+    for source in plan["bound_sources"]:
+        source["diagnostic_hits"] = [r for r in source["diagnostic_hits"] if r["peak_id"] != "p3"]
+    before = deepcopy(plan)
+    group, = build_candidate_matrix(plan, payload)
+    assert plan == before
+    assert all(type(r["is_strong"]) is bool for r in group["shared"]["rows"] + group["differences"])
+    assert group["shared"]["rows"][-1]["is_strong"] is True
+    if retained:
+        assert [r["peak_id"] for r in group["differences"]] == ["p2"]
+        assert group["indistinguishable_groups"] == [["A", "C"]]
+    else:
+        assert group["weak_reference_only"] == ["p2"]
+        assert not group["differences"]
+        assert group["indistinguishable_groups"] == [list("ABC")]
+    assert [r["peak_id"] for r in group["pending"]] == ["p4"]
+
+
+def test_weak_reference_survives_a_visible_same_branch_relation_or_a_checked_rule():
+    plan, payload = fixture()
+    rec = plan["required_records"]
+    plan["packet"]["peaks"][1]["relative_intensity_pct"] = ".1"
+    plan["packet"]["peaks"][2]["relative_intensity_pct"] = ".2"
+    rec["strong_peak_coverage"] = [dict(**BRANCH, peaks=[dict(peak_id=k, is_strong=False) for k in ("p2", "p3")])]
+    rule = dict(**BRANCH, rule_key="K", rule_ref="R", status="conditional_support",
+                in_scope_subtypes=["A"], supporting_subtypes=["A"], experiment_scope={},
+                unverified_conditions=[], signals=[dict(peak_id="p2", fragment_candidate_id="ff")])
+    plan["program_rule_execution"] = dict(checks=[rule])
+    group, = build_candidate_matrix(plan, payload)
+    refs = [r for r in group["differences"] if r["kind"] == "reference"]
+    assert [r["peak_id"] for r in refs] == ["p2", "p3"]
+    assert all(not r["is_strong"] for r in refs)
+    rule["precursor_hypothesis_id"] = "different"
+    group, = build_candidate_matrix(plan, payload)
+    assert group["weak_reference_only"] == ["p2"]
 
 
 def relative_fixture():

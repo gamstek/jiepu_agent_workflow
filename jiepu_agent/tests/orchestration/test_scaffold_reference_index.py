@@ -6,7 +6,7 @@ import sqlite3
 
 import pytest
 
-from macfin.orchestration import scaffold_kg_retrieval as kg, scaffold_kg_store as store
+from macfin.orchestration.kg import scaffold_kg_retrieval as kg, scaffold_kg_store as store
 from test_scaffold_kg_dispatch import _data, _direct
 from test_scaffold_kg_retrieval import inputs, LOSSES, TABLE
 from test_scaffold_rule_execution import _card, _frag, _peak, _rivals

@@ -6,13 +6,13 @@ import json
 import httpx
 import pytest
 
-from macfin.orchestration import model_client
-from macfin.orchestration.downstream_context import scope_branch_fragments
-from macfin.orchestration.legacy_scaffold_table import recorded_request_payload
-from macfin.orchestration.model_client import JsonModelClient, ModelSettings
-from macfin.orchestration.real_nodes import StructureChoice
-from macfin.orchestration.recovery import fingerprint
-from macfin.orchestration.schemas import Stage
+from macfin.orchestration.llm import model_client
+from macfin.orchestration.llm.downstream_context import scope_branch_fragments
+from macfin.orchestration.scaffold.legacy_scaffold_table import recorded_request_payload
+from macfin.orchestration.llm.model_client import JsonModelClient, ModelSettings
+from macfin.orchestration.core.real_nodes import StructureChoice
+from macfin.orchestration.core.recovery import fingerprint
+from macfin.orchestration.core.schemas import Stage
 from test_real_integration import SETTINGS
 from test_scaffold_path_codec import tokenizer_file
 

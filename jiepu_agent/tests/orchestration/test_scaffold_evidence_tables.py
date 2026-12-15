@@ -2,14 +2,14 @@
 
 import json
 
-from macfin.orchestration.legacy_scaffold_table import (
+from macfin.orchestration.scaffold.legacy_scaffold_table import (
     pack_scaffold_review_context,
     pack_scaffold_short_context,
     recorded_request_payload,
     unpack_legacy_context,
     unpack_scaffold_short_context,
 )
-from macfin.orchestration.model_client import _encode_legacy_scaffold, _encode_scaffold_short
+from macfin.orchestration.llm.model_client import _encode_legacy_scaffold, _encode_scaffold_short
 
 
 def compact(value):

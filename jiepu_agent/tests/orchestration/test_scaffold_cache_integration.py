@@ -4,13 +4,13 @@ from copy import deepcopy
 import httpx
 import pytest
 
-from macfin.orchestration.legacy_scaffold_table import recorded_request_payload
-from macfin.orchestration.model_client import JsonModelClient, ModelSettings
-from macfin.orchestration.real_nodes import ScaffoldChoice
-from macfin.orchestration.scaffold_local_review import LOCAL_REVIEW_TASK, ScaffoldLocalReview
-from macfin.orchestration.scaffold_review_codec import pack_local_review, unpack_local_review
-from macfin.orchestration.schemas import Stage
-from macfin.orchestration.workflow import RetryableNodeError
+from macfin.orchestration.scaffold.legacy_scaffold_table import recorded_request_payload
+from macfin.orchestration.llm.model_client import JsonModelClient, ModelSettings
+from macfin.orchestration.core.real_nodes import ScaffoldChoice
+from macfin.orchestration.scaffold.scaffold_local_review import LOCAL_REVIEW_TASK, ScaffoldLocalReview
+from macfin.orchestration.scaffold.scaffold_review_codec import pack_local_review, unpack_local_review
+from macfin.orchestration.core.schemas import Stage
+from macfin.orchestration.core.workflow import RetryableNodeError
 from test_scaffold_followup import _inputs
 
 

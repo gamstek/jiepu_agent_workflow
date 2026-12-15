@@ -5,14 +5,14 @@ import json
 import httpx
 import pytest
 
-from macfin.orchestration import model_client
-from macfin.orchestration.legacy_scaffold_table import recorded_request_payload
-from macfin.orchestration.model_client import JsonModelClient, ModelSettings
-from macfin.orchestration.peak_coverage import peak_coverage
-from macfin.orchestration.real_nodes import ModificationChoice
-from macfin.orchestration.recovery import fingerprint
-from macfin.orchestration.scaffold_composition_evidence import modification_compositions
-from macfin.orchestration.schemas import Stage
+from macfin.orchestration.llm import model_client
+from macfin.orchestration.scaffold.legacy_scaffold_table import recorded_request_payload
+from macfin.orchestration.llm.model_client import JsonModelClient, ModelSettings
+from macfin.orchestration.spectrum.peak_coverage import peak_coverage
+from macfin.orchestration.core.real_nodes import ModificationChoice
+from macfin.orchestration.core.recovery import fingerprint
+from macfin.orchestration.scaffold.scaffold_composition_evidence import modification_compositions
+from macfin.orchestration.core.schemas import Stage
 from test_real_integration import SETTINGS, service
 from test_scaffold_evidence_first import S3Transport, flavonoid_spectrum
 from test_scaffold_path_codec import tokenizer_file

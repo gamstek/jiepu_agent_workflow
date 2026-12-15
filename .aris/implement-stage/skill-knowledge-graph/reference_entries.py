@@ -96,7 +96,7 @@ _POSITIVE = re.compile(r"正离子|positive|\[M\+H\][+⁺]", re.I)
 
 def _subtype_patterns():
     """Follow the registered scaffold templates without importing the workflow."""
-    source = Path(__file__).resolve().parents[3] / "jiepu_agent/macfin/orchestration/analysis_tools.py"
+    source = Path(__file__).resolve().parents[3] / "jiepu_agent/macfin/orchestration/spectrum/analysis_tools.py"
     assignments = ast.parse(source.read_text(encoding="utf-8-sig")).body
     templates = next(ast.literal_eval(stmt.value) for stmt in assignments if isinstance(stmt, ast.Assign)
                      and any(isinstance(t, ast.Name) and t.id == "CORE_TEMPLATES" for t in stmt.targets))

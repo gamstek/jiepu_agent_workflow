@@ -4,10 +4,10 @@ from types import SimpleNamespace
 
 import httpx
 
-from macfin.orchestration.reference_validation import reference_issues
-from macfin.orchestration.schemas import Stage
-from macfin.orchestration.shared_context import retry_feedback
-from macfin.orchestration.node_types import NodeOutput
+from macfin.orchestration.llm.reference_validation import reference_issues
+from macfin.orchestration.core.schemas import Stage
+from macfin.orchestration.llm.shared_context import retry_feedback
+from macfin.orchestration.core.node_types import NodeOutput
 from test_real_integration import ModelTransport,service,spectrum
 from test_branch_repair_v15 import branch_transport
 from test_scaffold_definition_recovery import rewrite

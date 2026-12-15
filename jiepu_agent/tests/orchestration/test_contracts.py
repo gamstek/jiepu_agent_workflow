@@ -5,14 +5,14 @@ from decimal import Decimal
 import pytest
 from pydantic import ValidationError
 
-from macfin.orchestration.schemas import (
+from macfin.orchestration.core.schemas import (
     CheckResult, CheckStatus, Evidence, FactCard, FactsResult, FormulaAssessment,
     FormulaCandidate, IsotopePeak, ModificationAssessment, ModificationCandidate,
     NeutralLossObservation, ObservedIsotopes, PeakCoverage, PrecursorHypothesis,
     ScaffoldAssessment, ScaffoldCandidate, SpectrumInput, Stage, StructureCandidate,
     StructureCandidates, ValidationReport,
 )
-from macfin.orchestration.state import (
+from macfin.orchestration.core.state import (
     AttemptRecord, StageRuntime, WorkflowPolicy, WorkflowState, spectrum_input_hash,
 )
 

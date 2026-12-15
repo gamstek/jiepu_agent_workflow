@@ -1,9 +1,9 @@
 """Read-only visualization follows the real topology and actual execution history."""
 import pytest
 
-from macfin.orchestration.schemas import Stage
-from macfin.orchestration.simulation import mock_nodes
-from macfin.orchestration.workflow import Workflow, RetryableNodeError
+from macfin.orchestration.core.schemas import Stage
+from macfin.orchestration.core.simulation import mock_nodes
+from macfin.orchestration.core.workflow import Workflow, RetryableNodeError
 from macfin.web.workflow_visualization import graph_presentation, execution_presentation, display_payload
 from test_langgraph import initial
 from macfin.web.workflow_visualization import call_statistics, stage_conclusions

@@ -3,9 +3,9 @@ import json
 import pytest
 from pydantic import ValidationError
 
-from macfin.orchestration.analysis_tools import basic_peak_relationships, formula_loss_candidates, fragment_relationships
-from macfin.orchestration.schemas import FactCard
-from macfin.orchestration.shared_context import FACT_SUMMARY_VERSION
+from macfin.orchestration.spectrum.analysis_tools import basic_peak_relationships, formula_loss_candidates, fragment_relationships
+from macfin.orchestration.core.schemas import FactCard
+from macfin.orchestration.llm.shared_context import FACT_SUMMARY_VERSION
 from test_real_integration import ModelTransport, service, spectrum
 
 
@@ -66,7 +66,7 @@ def test_active_formula_filter_precedes_path_budget_and_never_rebuilds_base_grap
     assert all_paths["paths"][0]["peak_ids"][-1]=="b"
     selected=derived[1:]
     expected=fragment_relationships(losses,intensities,max_paths=1,formula_losses=selected)
-    import macfin.orchestration.analysis_tools as module
+    import macfin.orchestration.spectrum.analysis_tools as module
     def unexpected(*args,**kwargs):raise AssertionError("S3 must reuse the S1 graph")
     monkeypatch.setattr(module,"basic_peak_relationships",unexpected)
     actual=fragment_relationships(peak_intensities=intensities,max_paths=1,formula_losses=selected,basic_relationships=graph)

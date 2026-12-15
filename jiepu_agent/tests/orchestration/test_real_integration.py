@@ -12,14 +12,14 @@ pytest.importorskip("rdkit")
 pytest.importorskip("fastapi")
 from fastapi.testclient import TestClient
 
-from macfin.orchestration.calculations import (
+from macfin.orchestration.spectrum.calculations import (
     FactCardBuilder, ToolRunner, composition_check, formula_counts, validate_structure,
 )
-from macfin.orchestration.input_parser import parse_spectrum
-from macfin.orchestration.model_client import ModelSettings
-from macfin.orchestration.service import WorkflowService
-from macfin.orchestration.state import WorkflowState
-from macfin.orchestration.workflow import WorkflowInterrupted
+from macfin.orchestration.spectrum.input_parser import parse_spectrum
+from macfin.orchestration.llm.model_client import ModelSettings
+from macfin.orchestration.core.service import WorkflowService
+from macfin.orchestration.core.state import WorkflowState
+from macfin.orchestration.core.workflow import WorkflowInterrupted
 from macfin.web.workflow_app import create_workflow_app
 
 PROJECT = Path(__file__).resolve().parents[2]
@@ -233,7 +233,7 @@ def test_http_errors_have_bounded_retries(tmp_path, status, count):
 
 
 def assert_program_assembly_fallback(state):
-    from macfin.orchestration.routing import usable_structure
+    from macfin.orchestration.core.routing import usable_structure
 
     assert state.validation_report.decision=="candidate_set"
     picked=set(state.validation_report.selected_structure_ids)

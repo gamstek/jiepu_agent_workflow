@@ -4,10 +4,10 @@ import json
 import httpx
 import pytest
 
-from macfin.orchestration.peak_coverage import peak_coverage
-from macfin.orchestration.routing import usable_modification,usable_structure,assembly_admission
-from macfin.orchestration.schemas import ModificationCandidate,Stage
-from macfin.orchestration.prediction_records import build_prediction_record
+from macfin.orchestration.spectrum.peak_coverage import peak_coverage
+from macfin.orchestration.core.routing import usable_modification,usable_structure,assembly_admission
+from macfin.orchestration.core.schemas import ModificationCandidate,Stage
+from macfin.orchestration.reporting.prediction_records import build_prediction_record
 from macfin.web.workflow_records import record_review
 from test_real_integration import assert_program_assembly_fallback,ModelTransport,service,spectrum
 
@@ -108,7 +108,7 @@ def test_false_full_explanation_is_rejected_and_fallback_keeps_risks(tmp_path):
 
 
 def test_local_coverage_requires_all_selected_structures_in_the_named_branch():
-    from macfin.orchestration.reporting import _claims_full_coverage, _complete_subtypes
+    from macfin.orchestration.reporting.reporting import _claims_full_coverage, _complete_subtypes
 
     full = dict(strong_peak_count=4, explained_strong_peak_count=4, count_coverage_pct=100,
                 intensity_coverage_pct=100, unexplained_strong_peak_ids=[])

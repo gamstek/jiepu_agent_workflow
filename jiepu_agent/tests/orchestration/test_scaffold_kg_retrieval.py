@@ -4,10 +4,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from macfin.orchestration import scaffold_kg_retrieval as kg
-from macfin.orchestration.model_client import JsonModelClient, ModelSettings
-from macfin.orchestration.rule_context import RuleRetriever
-from macfin.orchestration.schemas import Stage
+from macfin.orchestration.kg import scaffold_kg_retrieval as kg
+from macfin.orchestration.llm.model_client import JsonModelClient, ModelSettings
+from macfin.orchestration.llm.rule_context import RuleRetriever
+from macfin.orchestration.core.schemas import Stage
 
 
 LOSSES = "flavonoid-msms/rules/neutral-losses.md"

@@ -6,14 +6,14 @@ from types import SimpleNamespace
 
 import pytest
 
-from macfin.orchestration import scaffold_kg_store, scaffold_rule_execution
-from macfin.orchestration.scaffold_rule_execution import (
+from macfin.orchestration.kg import scaffold_kg_store, scaffold_rule_execution
+from macfin.orchestration.kg.scaffold_rule_execution import (
     evaluate_scaffold_rules,
     lookup_scaffold_kg,
     prefetched_kg_findings,
     rank_kg_targets,
 )
-from macfin.orchestration.schemas import FragmentFormulaCandidate
+from macfin.orchestration.core.schemas import FragmentFormulaCandidate
 
 
 def test_curated_catalog_preserves_json_order_and_requires_sqlite(tmp_path, monkeypatch):
@@ -67,7 +67,8 @@ def test_shared_strict_signal_and_unknown_conditions_keep_both_candidates_withou
     plan = _rivals("flavone", "isoflavone")
     evaluated = evaluate_scaffold_rules(card, plan, {}, ())
 
-    assert evaluated["evaluated_rule_ids"] == ["DI-1", "DI-2", "DI-3", "FD-3"]
+    assert evaluated["evaluated_rule_ids"] == list(scaffold_rule_execution._catalog()["rules"])
+    assert [check["rule_key"] for check in evaluated["checks"]] == ["DI-1", "DI-2", "DI-3", "FD-3"]
     assert _check(evaluated, "DI-1")["status"] == "conditional_support"
     assert _check(evaluated, "DI-1")["supporting_subtypes"] == ["flavone", "isoflavone"]
     assert "ionization" in _check(evaluated, "DI-1")["unverified_conditions"]

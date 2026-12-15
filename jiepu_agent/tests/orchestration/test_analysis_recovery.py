@@ -4,11 +4,11 @@ import json
 import httpx
 import pytest
 
-from macfin.orchestration.calculations import validate_structure
-from macfin.orchestration.real_nodes import RuleRetriever
-from macfin.orchestration.rule_context import complete_sections
-from macfin.orchestration.schemas import Stage,ReportSynthesis
-from macfin.orchestration.reporting import validate_synthesis
+from macfin.orchestration.spectrum.calculations import validate_structure
+from macfin.orchestration.core.real_nodes import RuleRetriever
+from macfin.orchestration.llm.rule_context import complete_sections
+from macfin.orchestration.core.schemas import Stage,ReportSynthesis
+from macfin.orchestration.reporting.reporting import validate_synthesis
 from test_real_integration import ModelTransport,service,spectrum
 
 

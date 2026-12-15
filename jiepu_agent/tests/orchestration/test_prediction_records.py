@@ -5,7 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 import pytest
 from rdkit import Chem
 
-from macfin.orchestration.prediction_records import (
+from macfin.orchestration.reporting.prediction_records import (
     build_prediction_record, export_prediction_csv, save_prediction_record, structure_positions,
 )
 from macfin.web.workflow_app import create_workflow_app
@@ -54,7 +54,7 @@ def test_completed_flow_records_same_top1_in_report_json_and_csv(prediction_run)
 
 
 def test_report_distinguishes_tied_top_records_from_a_unique_leader(prediction_run):
-    from macfin.orchestration.service import render_report
+    from macfin.orchestration.core.service import render_report
 
     run, _, _, _ = prediction_run
     state = run.latest
@@ -102,7 +102,7 @@ def test_ledger_accumulates_concurrently_without_duplicate_resumes_or_fabricated
     assert len(rows) == 2
     empty = next(r for r in rows if r["预测状态"] == "no_valid_structure")
     assert empty["完整SMILES"] == empty["骨架类别"] == empty["取代基位置"] == ""
-    import macfin.orchestration.prediction_records as module
+    import macfin.orchestration.reporting.prediction_records as module
     original = module._atomic_text
     def locked(path, *args):
         if str(path).endswith("predictions.csv"):

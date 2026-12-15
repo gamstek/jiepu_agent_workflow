@@ -7,7 +7,7 @@ import httpx
 import pytest
 from tokenizers import Tokenizer, models, pre_tokenizers
 
-from macfin.orchestration.model_client import JsonModelClient, ModelSettings, _read_only_tokenizer
+from macfin.orchestration.llm.model_client import JsonModelClient, ModelSettings, _read_only_tokenizer
 
 
 @pytest.fixture

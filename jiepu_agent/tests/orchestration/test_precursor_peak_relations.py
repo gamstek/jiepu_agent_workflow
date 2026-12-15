@@ -4,10 +4,10 @@ import json
 
 import pytest
 
-from macfin.orchestration.analysis_tools import peak_assignment_audit
-from macfin.orchestration.calculations import calc,formula_counts
-from macfin.orchestration.schemas import Stage,ReportSynthesis
-from macfin.orchestration.reporting import validate_synthesis
+from macfin.orchestration.spectrum.analysis_tools import peak_assignment_audit
+from macfin.orchestration.spectrum.calculations import calc,formula_counts
+from macfin.orchestration.core.schemas import Stage,ReportSynthesis
+from macfin.orchestration.reporting.reporting import validate_synthesis
 from test_real_integration import ModelTransport,service,spectrum
 from test_scaffold_definition_recovery import rewrite
 

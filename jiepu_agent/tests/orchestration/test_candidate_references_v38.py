@@ -3,9 +3,9 @@ from copy import deepcopy
 
 import pytest
 
-from macfin.orchestration.real_nodes import ModificationChoice
-from macfin.orchestration.response_repair import quarantine_program_audit_fields
-from macfin.orchestration.schemas import Stage
+from macfin.orchestration.core.real_nodes import ModificationChoice
+from macfin.orchestration.llm.response_repair import quarantine_program_audit_fields
+from macfin.orchestration.core.schemas import Stage
 from test_real_integration import service
 from test_scaffold_definition_recovery import rewrite
 from test_template_fallback import NitrogenModel, nitrogen_spectrum

@@ -6,9 +6,9 @@ from types import SimpleNamespace
 import httpx
 import pytest
 
-from macfin.orchestration.analysis_tools import formula_program_checks
-from macfin.orchestration.peak_relation_context import relation_view
-from macfin.orchestration.schemas import FragmentRelationships,SpectrumInput,Stage
+from macfin.orchestration.spectrum.analysis_tools import formula_program_checks
+from macfin.orchestration.spectrum.peak_relation_context import relation_view
+from macfin.orchestration.core.schemas import FragmentRelationships,SpectrumInput,Stage
 from test_real_integration import ModelTransport,service,spectrum
 from test_scaffold_definition_recovery import rewrite
 

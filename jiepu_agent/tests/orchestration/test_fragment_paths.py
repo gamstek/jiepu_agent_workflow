@@ -4,10 +4,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from macfin.orchestration.analysis_tools import basic_peak_relationships, fragment_relationships, peak_assignment_audit
-from macfin.orchestration.fragment_paths import path_search_inputs
-from macfin.orchestration.peak_relation_context import relation_view
-from macfin.orchestration.schemas import FragmentRelationships
+from macfin.orchestration.spectrum.analysis_tools import basic_peak_relationships, fragment_relationships, peak_assignment_audit
+from macfin.orchestration.spectrum.fragment_paths import path_search_inputs
+from macfin.orchestration.spectrum.peak_relation_context import relation_view
+from macfin.orchestration.core.schemas import FragmentRelationships
 
 
 def edge(key, source, target, *library, h="h1"):

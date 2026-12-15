@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from macfin.orchestration.experience import memory_configuration,retrieve_experience,_store
+from macfin.orchestration.llm.experience import memory_configuration,retrieve_experience,_store
 from test_real_integration import ModelTransport,service,spectrum
 
 

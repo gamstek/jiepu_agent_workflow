@@ -8,14 +8,14 @@ import sys
 
 import pytest
 
-from macfin.orchestration.legacy_scaffold_table import (
+from macfin.orchestration.scaffold.legacy_scaffold_table import (
     factor_scaffold_tables, pack_scaffold_short_context, scaffold_short_decoder, unpack_scaffold_short_context,
 )
-from macfin.orchestration.model_client import (
+from macfin.orchestration.llm.model_client import (
     EVIDENCE_FIRST_INSTRUCTIONS, S3_RULE_EXECUTION_INSTRUCTIONS, normalize_scaffold_response_schema,
 )
-from macfin.orchestration.real_nodes import ScaffoldChoice, ScaffoldKGChoice
-from macfin.orchestration.scaffold_prompt_layout import S3LayoutError, render_s3_prompt, unpack_s3_layout
+from macfin.orchestration.core.real_nodes import ScaffoldChoice, ScaffoldKGChoice
+from macfin.orchestration.scaffold.scaffold_prompt_layout import S3LayoutError, render_s3_prompt, unpack_s3_layout
 
 
 SCHEMA_MARKER = "\nJSON Schema:\n"
@@ -202,10 +202,10 @@ def test_messages_are_byte_identical_in_independent_processes_for_the_same_input
     script = """
 import json
 import sys
-from macfin.orchestration.legacy_scaffold_table import scaffold_short_decoder
-from macfin.orchestration.model_client import EVIDENCE_FIRST_INSTRUCTIONS, normalize_scaffold_response_schema
-from macfin.orchestration.real_nodes import ScaffoldKGChoice
-from macfin.orchestration.scaffold_prompt_layout import render_s3_prompt
+from macfin.orchestration.scaffold.legacy_scaffold_table import scaffold_short_decoder
+from macfin.orchestration.llm.model_client import EVIDENCE_FIRST_INSTRUCTIONS, normalize_scaffold_response_schema
+from macfin.orchestration.core.real_nodes import ScaffoldKGChoice
+from macfin.orchestration.scaffold.scaffold_prompt_layout import render_s3_prompt
 shared, wire, rounds = json.load(sys.stdin)
 schema = normalize_scaffold_response_schema(ScaffoldKGChoice.model_json_schema())
 system, user, _ = render_s3_prompt(fixed=EVIDENCE_FIRST_INSTRUCTIONS, schema=schema, shared=shared, wire=wire,
@@ -221,8 +221,8 @@ def test_upstream_repeated_losses_are_the_only_seed_dependent_path_field():
     # repeated formulas, both outputs should converge without changing this layout.
     script = """
 import json
-from macfin.orchestration.analysis_tools import fragment_relationships
-from macfin.orchestration.scaffold_prompt_layout import render_s3_prompt, unpack_s3_layout
+from macfin.orchestration.spectrum.analysis_tools import fragment_relationships
+from macfin.orchestration.scaffold.scaffold_prompt_layout import render_s3_prompt, unpack_s3_layout
 formulas = ['CO', 'CO2', 'H2O', 'CH2', 'C2H2', 'CH2O']
 losses = [dict(observation_id=f'loss{i}', from_peak_id=source, to_peak_id=target, delta_da='18',
                match_status='available', matches=[dict(formula=formula) for formula in formulas])

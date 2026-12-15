@@ -4,12 +4,12 @@ import json
 import httpx
 import pytest
 
-from macfin.orchestration import scaffold_response_codec
-from macfin.orchestration.legacy_scaffold_table import recorded_request_payload
-from macfin.orchestration.model_client import JsonModelClient
-from macfin.orchestration.real_nodes import ScaffoldChoice
-from macfin.orchestration.schemas import Stage
-from macfin.orchestration.workflow import RetryableNodeError
+from macfin.orchestration.scaffold import scaffold_response_codec
+from macfin.orchestration.scaffold.legacy_scaffold_table import recorded_request_payload
+from macfin.orchestration.llm.model_client import JsonModelClient
+from macfin.orchestration.core.real_nodes import ScaffoldChoice
+from macfin.orchestration.core.schemas import Stage
+from macfin.orchestration.core.workflow import RetryableNodeError
 from test_scaffold_factoring import SETTINGS, short_packet
 from test_scaffold_path_codec import tokenizer_file
 

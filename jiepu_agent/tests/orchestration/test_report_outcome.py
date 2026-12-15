@@ -1,8 +1,8 @@
 from types import SimpleNamespace
 
-from macfin.orchestration.schemas import SpectrumInput, Stage, ValidationReport
-from macfin.orchestration.service import render_audit_report, render_report, report_outcome_line
-from macfin.orchestration.state import WorkflowState
+from macfin.orchestration.core.schemas import SpectrumInput, Stage, ValidationReport
+from macfin.orchestration.core.service import render_audit_report, render_report, report_outcome_line
+from macfin.orchestration.core.state import WorkflowState
 
 
 def test_s4_report_opens_with_readable_conclusion_and_preserves_technical_reason():

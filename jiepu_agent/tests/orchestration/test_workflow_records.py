@@ -3,8 +3,8 @@ from copy import deepcopy
 import json
 import pytest
 
-from macfin.orchestration.simulation import mock_nodes
-from macfin.orchestration.workflow import Workflow
+from macfin.orchestration.core.simulation import mock_nodes
+from macfin.orchestration.core.workflow import Workflow
 from macfin.web.workflow_records import normalize_record, export_record, record_review
 from test_langgraph import initial
 

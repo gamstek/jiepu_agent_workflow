@@ -6,17 +6,51 @@ import threading
 
 import pytest
 
-from macfin.orchestration.recovery import checkpoint_saver,run_lease
-from macfin.orchestration.schemas import SpectrumInput,Stage
-from macfin.orchestration.simulation import mock_nodes
-from macfin.orchestration.state import WorkflowState
-from macfin.orchestration.workflow import Workflow,RetryableNodeError,WorkflowInterrupted
+from macfin.orchestration.core.graph import _state_reader
+from macfin.orchestration.core.recovery import checkpoint_saver,run_lease
+from macfin.orchestration.core.schemas import SpectrumInput,Stage
+from macfin.orchestration.core.simulation import mock_nodes
+from macfin.orchestration.core.state import WorkflowState
+from macfin.orchestration.core.workflow import Workflow,RetryableNodeError,WorkflowInterrupted
 
 
 def initial():
     spectrum=SpectrumInput.from_peak_pairs(spectrum_id="control-test",pairs=(("31.0542","100"),),
         precursor_mz="31.0542",declared_adduct="[M+H]+")
     return WorkflowState.from_spectrum(run_id="native-graph-test",spectrum=spectrum)
+
+
+def test_graph_reuses_only_identical_s1_content_without_mutating_checkpoint():
+    raw = Workflow(mock_nodes()).run(initial()).model_dump(mode="json")
+    restore = _state_reader()
+    first = restore(raw)
+    assert first.facts_result is first.attempt_history[0].result
+    assert restore(raw).facts_result is first.facts_result
+    assert _state_reader()(raw).facts_result is not first.facts_result
+    assert first.model_dump(mode="json") == raw
+
+    # A later supplement can share the input hash and attempt ID with S1.
+    raw["facts_result"]["fact_card"]["formula_candidates"][0]["formula"] = "C3H8"
+    updated = restore(raw)
+    assert updated.facts_result.fact_card.formula_candidates[0].formula == "C3H8"
+    assert updated.attempt_history[0].result.fact_card.formula_candidates[0].formula == "C2H6"
+    assert updated == WorkflowState.model_validate(raw)
+
+
+@pytest.mark.parametrize("target", ["published", "history", "downstream"])
+def test_graph_revalidates_changed_content_after_s1_cache_hit(target):
+    raw = Workflow(mock_nodes()).run(initial()).model_dump(mode="json")
+    restore = _state_reader()
+    restore(raw)
+    if target == "downstream":
+        raw["formula_assessment"]["active_formula_ids"] = ["unknown"]
+        message = "active formula IDs"
+    else:
+        record = raw["facts_result"] if target == "published" else raw["attempt_history"][0]["result"]
+        record["fact_card"]["formula_candidates"][0]["evidence_refs"] = ["unknown"]
+        message = "unknown evidence ID"
+    with pytest.raises(ValueError, match=message):
+        restore(raw)
 
 
 def test_graph_has_six_real_nodes_and_conditional_edges():
@@ -96,7 +130,7 @@ def real_helpers():
     pytest.importorskip("rdkit");pytest.importorskip("fastapi")
     import httpx
     from test_real_integration import ModelTransport,SETTINGS,spectrum
-    from macfin.orchestration.service import WorkflowService
+    from macfin.orchestration.core.service import WorkflowService
     def service(path,remote,**kwargs):
         return WorkflowService(SETTINGS,output_dir=path,transport=httpx.MockTransport(remote),**kwargs)
     return service,ModelTransport,SETTINGS,spectrum,WorkflowService
@@ -161,8 +195,8 @@ def test_checkpoint_does_not_contain_api_secret(tmp_path):
 
 
 def test_studio_graph_builds_without_loading_credentials(monkeypatch):
-    from macfin.orchestration.model_client import ModelSettings
-    from macfin.orchestration.studio import build_studio_graph
+    from macfin.orchestration.llm.model_client import ModelSettings
+    from macfin.orchestration.core.studio import build_studio_graph
     def forbidden(*_):raise AssertionError("credentials loaded during inspection")
     monkeypatch.setattr(ModelSettings,"from_config",forbidden)
     graph=build_studio_graph({"configurable":{}})
@@ -171,7 +205,7 @@ def test_studio_graph_builds_without_loading_credentials(monkeypatch):
 
 def test_studio_entry_runs_the_same_real_nodes(tmp_path,monkeypatch):
     factory,ModelTransport,settings,spectrum,Service=real_helpers()
-    import macfin.orchestration.studio as studio
+    import macfin.orchestration.core.studio as studio
     remote=ModelTransport()
     monkeypatch.setattr(studio,"STUDIO_RESULT_ROOT",tmp_path)
     monkeypatch.setattr(studio.ModelSettings,"from_config",lambda *_:settings)

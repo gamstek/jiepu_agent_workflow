@@ -7,17 +7,17 @@ import json
 import httpx
 import pytest
 
-from macfin.orchestration import model_client
-from macfin.orchestration.legacy_scaffold_table import (
+from macfin.orchestration.llm import model_client
+from macfin.orchestration.scaffold.legacy_scaffold_table import (
     factor_scaffold_tables, pack_scaffold_short_context, recorded_request_payload, unpack_scaffold_short_context,
     pack_scaffold_review_context, unpack_legacy_context,
 )
-from macfin.orchestration.model_client import JsonModelClient, ModelInputBudgetExceeded, ModelSettings
-from macfin.orchestration.real_nodes import ScaffoldChoice
-from macfin.orchestration.recovery import fingerprint
-from macfin.orchestration.scaffold_local_review import LOCAL_REVIEW_TASK, ScaffoldLocalReview
-from macfin.orchestration.scaffold_relation_tables import expand_relations, group_relations
-from macfin.orchestration.schemas import Stage
+from macfin.orchestration.llm.model_client import JsonModelClient, ModelInputBudgetExceeded, ModelSettings
+from macfin.orchestration.core.real_nodes import ScaffoldChoice
+from macfin.orchestration.core.recovery import fingerprint
+from macfin.orchestration.scaffold.scaffold_local_review import LOCAL_REVIEW_TASK, ScaffoldLocalReview
+from macfin.orchestration.scaffold.scaffold_relation_tables import expand_relations, group_relations
+from macfin.orchestration.core.schemas import Stage
 
 
 def dump(value):
@@ -46,6 +46,23 @@ def test_full_review_shares_only_contiguous_precursor_rows(branches):
         assert "row_blocks" in features and len(dump(packet)) < len(before)
         for table in packet["$scaffold_review"]["context"]["scaffold_required_records"].values():
             assert len(table["$table"]["blocks"]) == len(branches)
+
+
+def test_short_observation_blocks_keep_sparse_library_columns_and_precursor_order():
+    packet = short_packet()
+    packet.pop("observation_defaults")
+    rows = []
+    for block, h in enumerate(("h1", "h2", "h1")):
+        for row in packet["observations"]:
+            rows.append(dict(precursor_hypothesis_id=h, evidence_refs=[f"call-{block:04d}"],
+                             **dict(row, observation_id=f"loss{len(rows) + 1}")))
+    packet["observations"] = rows
+    packed = pack_scaffold_short_context(deepcopy(packet))
+    before = dump(packed)
+    assert "row_blocks" in factor_scaffold_tables(packed, review=False)
+    assert len(packed["observations"]["$table"]["blocks"]) == 3
+    assert len(dump(packed)) < len(before)
+    assert dump(unpack_scaffold_short_context(packed)) == dump(packet)
 
 
 def edge_rows():

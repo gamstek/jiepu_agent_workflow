@@ -4,9 +4,9 @@ from copy import deepcopy
 
 import pytest
 
-from macfin.orchestration.model_client import normalize_scaffold_response_schema
-from macfin.orchestration.real_nodes import ScaffoldChoice, ScaffoldKGChoice
-from macfin.orchestration.scaffold_local_review import ScaffoldLocalReview, ScaffoldKGRankingReview
+from macfin.orchestration.llm.model_client import normalize_scaffold_response_schema
+from macfin.orchestration.core.real_nodes import ScaffoldChoice, ScaffoldKGChoice
+from macfin.orchestration.scaffold.scaffold_local_review import ScaffoldLocalReview, ScaffoldKGRankingReview
 
 
 @pytest.mark.parametrize("contract", [ScaffoldChoice, ScaffoldKGChoice, ScaffoldLocalReview, ScaffoldKGRankingReview])

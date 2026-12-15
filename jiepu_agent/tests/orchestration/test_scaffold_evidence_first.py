@@ -7,16 +7,16 @@ from types import SimpleNamespace
 import httpx
 import pytest
 
-from macfin.orchestration.calculations import library
-from macfin.orchestration.legacy_scaffold_table import unpack_legacy_context, unpack_scaffold_short_context
-from macfin.orchestration.model_client import normalize_scaffold_response_schema
-from macfin.orchestration.scaffold_local_review import review_lookup
-from macfin.orchestration import real_nodes
-from macfin.orchestration.scaffold_evidence_plan import (
+from macfin.orchestration.spectrum.calculations import library
+from macfin.orchestration.scaffold.legacy_scaffold_table import unpack_legacy_context, unpack_scaffold_short_context
+from macfin.orchestration.llm.model_client import normalize_scaffold_response_schema
+from macfin.orchestration.scaffold.scaffold_local_review import review_lookup
+from macfin.orchestration.core import real_nodes
+from macfin.orchestration.scaffold.scaffold_evidence_plan import (
     _library_context, _observation_packet, _path_packet, _strict_relation_packet, missing_rule_signal_peaks,
 )
-from macfin.orchestration.schemas import SpectrumInput, Stage
-from macfin.orchestration.service import WorkflowService
+from macfin.orchestration.core.schemas import SpectrumInput, Stage
+from macfin.orchestration.core.service import WorkflowService
 from test_real_integration import SETTINGS
 from test_template_fallback import nitrogen_spectrum
 
@@ -408,7 +408,8 @@ def test_kg_lookup_runs_only_after_the_first_choice_and_can_update_order(tmp_pat
     def initial(packet, formula_id):
         calls.append("initial")
         execution = packet["program_rule_execution"]
-        assert set(execution["evaluated_rule_ids"]) == {"DI-1", "DI-2", "DI-3", "FD-3"}
+        assert set(execution["evaluated_rule_ids"]) == {
+            "DI-1", "DI-2", "DI-3", "FD-3", "DI-FLAVONOL-165", "DI-BRING-135", "DI-ISOFLAVONE-2CO"}
         assert execution["replaced_rule_sections"]
         assert any("核验结果见 program_rule_execution" in row["excerpt"] for row in packet["rules"])
         visible = {row["candidate_id"] for row in packet["fragments"]}

@@ -4,13 +4,13 @@ import json
 import httpx
 import pytest
 
-from macfin.orchestration.calculations import ToolRunner, validate_structure
-from macfin.orchestration.formula_review import review_proposals, supplement_formulas
-from macfin.orchestration.input_parser import parse_spectrum
-from macfin.orchestration.routing import usable_scaffold
-from macfin.orchestration.schemas import CheckResult, ScaffoldCandidate, Stage
-from macfin.orchestration.structure_assembly import structure_assembly_plan, assemble_structure
-from macfin.orchestration.state import WorkflowState
+from macfin.orchestration.spectrum.calculations import ToolRunner, validate_structure
+from macfin.orchestration.spectrum.formula_review import review_proposals, supplement_formulas
+from macfin.orchestration.spectrum.input_parser import parse_spectrum
+from macfin.orchestration.core.routing import usable_scaffold
+from macfin.orchestration.core.schemas import CheckResult, ScaffoldCandidate, Stage
+from macfin.orchestration.assembly.structure_assembly import structure_assembly_plan, assemble_structure
+from macfin.orchestration.core.state import WorkflowState
 from test_real_integration import ModelTransport, service, spectrum
 from test_scaffold_definition_recovery import rewrite
 
@@ -52,6 +52,7 @@ def test_s5_service_accepts_site_selection_without_model_written_smiles(tmp_path
     alternative = run.latest.structure_candidates.candidates[1]
     assert alternative.smiles != candidate.smiles and alternative.computed_formula == candidate.computed_formula
     assert alternative.generation_source == "program-registered-substituents"
+    assert candidate.assembly_role == "model" and alternative.assembly_role == "exploratory"
     assert len(alternative.evidence_refs) >= 3
     assert any(c["tool"] == "assemble_structure" for c in run.runner.records)
     assert next(s.attempts for s in run.latest.stages if s.stage_id == Stage.ASSEMBLY) == 1

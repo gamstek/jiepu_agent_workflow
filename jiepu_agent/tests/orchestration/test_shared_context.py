@@ -2,8 +2,8 @@
 import json
 from types import SimpleNamespace
 
-from macfin.orchestration.schemas import Stage,WorkflowError
-from macfin.orchestration.shared_context import compact_fact_card,retry_feedback
+from macfin.orchestration.core.schemas import Stage,WorkflowError
+from macfin.orchestration.llm.shared_context import compact_fact_card,retry_feedback
 
 
 def test_retry_size_is_independent_of_bulk_audit_inputs_and_old_attempts():

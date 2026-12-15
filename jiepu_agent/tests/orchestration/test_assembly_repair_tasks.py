@@ -2,11 +2,11 @@
 import copy
 import json
 
-from macfin.orchestration.calculations import validate_structure
-from macfin.orchestration.assembly_scope import retain_structures
-from macfin.orchestration.structure_assembly import assemble_structure, program_site_options, structure_assembly_plan
-from macfin.orchestration.structure_repair import syntax_hints, verified_site_edits
-from macfin.orchestration.schemas import CheckResult, Modification, ModificationCandidate, Stage, StructureCandidate
+from macfin.orchestration.spectrum.calculations import validate_structure
+from macfin.orchestration.assembly.assembly_scope import retain_structures
+from macfin.orchestration.assembly.structure_assembly import assemble_structure, program_site_options, structure_assembly_plan
+from macfin.orchestration.assembly.structure_repair import syntax_hints, verified_site_edits
+from macfin.orchestration.core.schemas import CheckResult, Modification, ModificationCandidate, Stage, StructureCandidate
 from test_real_integration import ModelTransport,SMILES,service,spectrum
 from test_scaffold_definition_recovery import rewrite
 

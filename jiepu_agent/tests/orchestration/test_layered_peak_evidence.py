@@ -4,10 +4,10 @@ import json
 
 import pytest
 
-from macfin.orchestration.analysis_tools import core_decompositions,peak_assignment_audit
-from macfin.orchestration.rule_context import RuleRetriever,screen_modification_terms
-from macfin.orchestration.schemas import PeakAudit,Stage,ReportSynthesis
-from macfin.orchestration.reporting import validate_synthesis
+from macfin.orchestration.spectrum.analysis_tools import core_decompositions,peak_assignment_audit
+from macfin.orchestration.llm.rule_context import RuleRetriever,screen_modification_terms
+from macfin.orchestration.core.schemas import PeakAudit,Stage,ReportSynthesis
+from macfin.orchestration.reporting.reporting import validate_synthesis
 from test_real_integration import ModelTransport,service,spectrum
 from test_scaffold_definition_recovery import rewrite
 
@@ -38,7 +38,7 @@ def secondary_fixture():
 
 
 def test_checked_secondary_relation_has_separate_layers_and_conservative_score():
-    from macfin.orchestration.scoring import _peaks,load_scoring_config
+    from macfin.orchestration.scoring.scoring import _peaks,load_scoring_config
     from types import SimpleNamespace
     result=peak_assignment_audit(**secondary_fixture())
     assert result["unexplained_strong_peak_ids"]==[] and result["invalid_assignments"]==[]

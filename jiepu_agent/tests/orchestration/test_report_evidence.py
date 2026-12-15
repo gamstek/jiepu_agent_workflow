@@ -3,11 +3,11 @@ import json
 
 import pytest
 
-from macfin.orchestration.evidence_display import EvidencePresenter,build_evidence_index
-from macfin.orchestration.reporting import asserts_missing_complementary_candidates,bound_assessment_targets
-from macfin.orchestration.schemas import Evidence
-from macfin.orchestration.state import WorkflowState
-from macfin.orchestration.service import render_report,render_audit_report
+from macfin.orchestration.reporting.evidence_display import EvidencePresenter,build_evidence_index
+from macfin.orchestration.reporting.reporting import asserts_missing_complementary_candidates,bound_assessment_targets
+from macfin.orchestration.core.schemas import Evidence
+from macfin.orchestration.core.state import WorkflowState
+from macfin.orchestration.core.service import render_report,render_audit_report
 from test_real_integration import ModelTransport,service,spectrum
 
 

@@ -5,12 +5,12 @@ from types import SimpleNamespace
 
 import pytest
 
-from macfin.orchestration.calculations import calc, formula_counts
-from macfin.orchestration.scaffold_composition_evidence import (
+from macfin.orchestration.spectrum.calculations import calc, formula_counts
+from macfin.orchestration.scaffold.scaffold_composition_evidence import (
     preserve_rule_hypothesis_compositions, program_composition_evidence,
 )
-from macfin.orchestration.scaffold_evidence_plan import build_scaffold_evidence_plan
-from macfin.orchestration.schemas import FactCard, PeakAssignment, PeakAudit, ScaffoldAssessment, SpectrumInput
+from macfin.orchestration.scaffold.scaffold_evidence_plan import build_scaffold_evidence_plan
+from macfin.orchestration.core.schemas import FactCard, PeakAssignment, PeakAudit, ScaffoldAssessment, SpectrumInput
 
 
 def exact(formula):

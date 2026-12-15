@@ -1,5 +1,5 @@
-from macfin.orchestration.analysis_tools import CORE_SMILES
-from macfin.orchestration.structure_assembly import (
+from macfin.orchestration.spectrum.analysis_tools import CORE_SMILES
+from macfin.orchestration.assembly.structure_assembly import (
     matched_ring_trials, program_site_options, structure_assembly_plan,
 )
 

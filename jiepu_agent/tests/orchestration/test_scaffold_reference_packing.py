@@ -5,11 +5,11 @@ from dataclasses import replace
 import httpx
 import pytest
 
-from macfin.orchestration import model_client as mc
-from macfin.orchestration.legacy_scaffold_table import recorded_request_payload
-from macfin.orchestration.real_nodes import ScaffoldChoice
-from macfin.orchestration.scaffold_kg_retrieval import fit_references
-from macfin.orchestration.schemas import Stage
+from macfin.orchestration.llm import model_client as mc
+from macfin.orchestration.scaffold.legacy_scaffold_table import recorded_request_payload
+from macfin.orchestration.core.real_nodes import ScaffoldChoice
+from macfin.orchestration.kg.scaffold_kg_retrieval import fit_references
+from macfin.orchestration.core.schemas import Stage
 from test_scaffold_factoring import SETTINGS, short_packet
 
 

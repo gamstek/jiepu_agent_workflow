@@ -7,15 +7,15 @@ import httpx
 import pytest
 from pydantic import ValidationError
 
-from macfin.orchestration.analysis_tools import formula_program_checks, formula_loss_candidates, fragment_relationships
-from macfin.orchestration.calculations import FactCardBuilder,ToolRunner
-from macfin.orchestration.input_parser import parse_spectrum
-from macfin.orchestration.peak_evidence import composition_relation_check
-from macfin.orchestration.precursors import formula_precursor
-from macfin.orchestration.schemas import FactCard
-from macfin.orchestration.shared_context import compact_fact_card
-from macfin.orchestration.state import WorkflowState
-from macfin.orchestration.service import precursor_report_lines
+from macfin.orchestration.spectrum.analysis_tools import formula_program_checks, formula_loss_candidates, fragment_relationships
+from macfin.orchestration.spectrum.calculations import FactCardBuilder,ToolRunner
+from macfin.orchestration.spectrum.input_parser import parse_spectrum
+from macfin.orchestration.spectrum.peak_evidence import composition_relation_check
+from macfin.orchestration.spectrum.precursors import formula_precursor
+from macfin.orchestration.core.schemas import FactCard
+from macfin.orchestration.llm.shared_context import compact_fact_card
+from macfin.orchestration.core.state import WorkflowState
+from macfin.orchestration.core.service import precursor_report_lines
 from macfin.web.workflow_records import record_review
 from test_real_integration import service
 

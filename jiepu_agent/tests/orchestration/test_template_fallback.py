@@ -8,9 +8,9 @@ import json
 import httpx
 import pytest
 
-from macfin.orchestration.analysis_tools import evaluate_scaffold, scaffold_screen, validate_core_definition
-from macfin.orchestration.calculations import validate_structure
-from macfin.orchestration.schemas import SpectrumInput
+from macfin.orchestration.spectrum.analysis_tools import evaluate_scaffold, scaffold_screen, validate_core_definition
+from macfin.orchestration.spectrum.calculations import validate_structure
+from macfin.orchestration.core.schemas import SpectrumInput
 from test_real_integration import assert_program_assembly_fallback, service
 
 
@@ -171,8 +171,8 @@ def test_s2_omission_is_audited_separately_from_rejection(tmp_path):
 
 
 def test_element_scope_and_retention_budget_are_configurable_and_fingerprinted(monkeypatch,tmp_path):
-    from macfin.orchestration.calculations import search_configuration
-    from macfin.orchestration.recovery import fingerprint
+    from macfin.orchestration.spectrum.calculations import search_configuration
+    from macfin.orchestration.core.recovery import fingerprint
     from test_real_integration import SETTINGS
     monkeypatch.setenv("WORKFLOW_ELEMENTS","CHNOPS");monkeypatch.setenv("WORKFLOW_MAX_FORMULAS","40")
     config=search_configuration()
@@ -204,11 +204,11 @@ def test_registered_core_can_use_its_catalog_definition_when_optional_field_is_o
 
 
 def test_s6_packet_preserves_deferred_scaffold_from_actual_attempt_history():
-    from macfin.orchestration.simulation import mock_nodes
-    from macfin.orchestration.workflow import Workflow
-    from macfin.orchestration.state import WorkflowState
-    from macfin.orchestration.schemas import Evidence,ScaffoldAssessment,ScaffoldCandidate,Stage
-    from macfin.orchestration.reporting import report_packet
+    from macfin.orchestration.core.simulation import mock_nodes
+    from macfin.orchestration.core.workflow import Workflow
+    from macfin.orchestration.core.state import WorkflowState
+    from macfin.orchestration.core.schemas import Evidence,ScaffoldAssessment,ScaffoldCandidate,Stage
+    from macfin.orchestration.reporting.reporting import report_packet
     nodes=mock_nodes();original=nodes[Stage.SCAFFOLD]
     def mixed(state):
         result=original(state)

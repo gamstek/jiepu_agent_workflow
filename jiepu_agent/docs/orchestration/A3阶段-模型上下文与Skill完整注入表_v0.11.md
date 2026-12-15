@@ -162,4 +162,4 @@
 - `workflow.json`：阶段结果、尝试历史、候选去向、规则请求与经验来源。
 - `context_manifest.injected_rules`、`deferred_rules`、`excluded_skills`：实际提供、预算省略和不满足条件的规则；S6另看inherited_rules。
 
-来源代码：`macfin/orchestration/context_policy.py`、`real_nodes.py`、`rule_context.py`、`reporting.py`、`experience.py`。此表只补文档，不改变当前权限、调用路径或预算。
+来源代码：`macfin/orchestration/llm/context_policy.py`、`macfin/orchestration/core/real_nodes.py`、`macfin/orchestration/llm/rule_context.py`、`macfin/orchestration/reporting/reporting.py`、`macfin/orchestration/llm/experience.py`。此表只补文档，不改变当前权限、调用路径或预算。

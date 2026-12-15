@@ -2,8 +2,8 @@
 from functools import lru_cache
 import json
 
-from macfin.orchestration.workflow import Workflow
-from macfin.orchestration.candidate_display import CORE_NAMES, MOD_NAMES
+from macfin.orchestration.core.workflow import Workflow
+from macfin.orchestration.reporting.candidate_display import CORE_NAMES, MOD_NAMES
 
 
 STAGES = {

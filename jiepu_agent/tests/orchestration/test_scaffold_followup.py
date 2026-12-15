@@ -6,10 +6,10 @@ import json
 from pydantic import ValidationError
 import pytest
 
-from macfin.orchestration.model_client import normalize_scaffold_response_schema
-from macfin.orchestration.real_nodes import ScaffoldChoice, ScaffoldKGChoice
-from macfin.orchestration.response_repair import parse_content
-from macfin.orchestration.scaffold_followup import (
+from macfin.orchestration.llm.model_client import normalize_scaffold_response_schema
+from macfin.orchestration.core.real_nodes import ScaffoldChoice, ScaffoldKGChoice
+from macfin.orchestration.llm.response_repair import parse_content
+from macfin.orchestration.scaffold.scaffold_followup import (
     FOLLOWUP_VERSION,
     apply_s3_schema_patch,
     collect_s3_schema_errors,

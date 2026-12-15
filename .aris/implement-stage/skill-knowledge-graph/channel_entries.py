@@ -5,7 +5,8 @@ from decimal import Decimal
 import re
 
 
-CHANNEL_INDEX_VERSION = "1"
+# v2 readers must honor conditional-only channels and their intensity gates.
+CHANNEL_INDEX_VERSION = "2"
 CHANNEL_INDEX_SCHEMA = """
 CREATE TABLE scaffold_channels (
     channel_id TEXT PRIMARY KEY,
@@ -68,7 +69,11 @@ def _channel_rows(book):
     for rule_key, rule in book["rules"].items():
         rule_node_key = f"curated-rule:{rule_key}"
         policy = rule.get("execution", {})
+        floor = policy.get("minimum_relative_intensity_pct", 0)
         if (policy.get("peak") not in ("product", "base_product")
+                or type(floor) not in (int, float) or not 0 <= floor <= 100
+                or type(policy.get("conditional_only", False)) is not bool
+                or (floor and not policy.get("conditional_only"))
                 or not isinstance(policy.get("minimum_modifications"), dict)
                 or not all(type(n) is int and n > 0 for n in policy["minimum_modifications"].values())
                 or not policy.get("caution") or not rule["scope"].get("subtype")):

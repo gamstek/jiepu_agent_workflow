@@ -7,13 +7,13 @@ import json
 
 import pytest
 
-from macfin.orchestration import peak_evidence
-from macfin.orchestration.analysis_tools import peak_assignment_audit
-from macfin.orchestration.audit_evidence import AUDIT_ROW_IDS, materialize_tool_arguments
-from macfin.orchestration.calculations import ToolRunner
-from macfin.orchestration.evidence_display import build_evidence_index
-from macfin.orchestration.service import render_audit_report, render_report
-from macfin.orchestration.workflow import WorkflowInterrupted
+from macfin.orchestration.spectrum import peak_evidence
+from macfin.orchestration.spectrum.analysis_tools import peak_assignment_audit
+from macfin.orchestration.core.audit_evidence import AUDIT_ROW_IDS, materialize_tool_arguments
+from macfin.orchestration.spectrum.calculations import ToolRunner
+from macfin.orchestration.reporting.evidence_display import build_evidence_index
+from macfin.orchestration.core.service import render_audit_report, render_report
+from macfin.orchestration.core.workflow import WorkflowInterrupted
 from test_precursor_peak_relations import precursor_fixture
 from test_real_integration import ModelTransport, service, spectrum
 

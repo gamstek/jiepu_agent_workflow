@@ -3,12 +3,12 @@ from types import SimpleNamespace
 
 import pytest
 
-from macfin.orchestration.scaffold_evidence_plan import (
+from macfin.orchestration.scaffold.scaffold_evidence_plan import (
     _material_comparison_gaps,
     with_scaffold_decision_projection,
 )
-from macfin.orchestration.peak_relation_context import relation_view
-from macfin.orchestration.schemas import FragmentRelationships
+from macfin.orchestration.spectrum.peak_relation_context import relation_view
+from macfin.orchestration.core.schemas import FragmentRelationships
 
 
 def _loss(key, source, target, target_peak):

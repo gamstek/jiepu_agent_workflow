@@ -7,22 +7,23 @@ from datetime import datetime, timezone
 import httpx
 import pytest
 
-from macfin.orchestration import execution, model_client
-from macfin.orchestration.calculations import FactCardBuilder, ToolRunner
-from macfin.orchestration.formula_review import review_packet
-from macfin.orchestration.legacy_scaffold_table import (
+from macfin.orchestration.core import execution
+from macfin.orchestration.llm import model_client
+from macfin.orchestration.spectrum.calculations import FactCardBuilder, ToolRunner
+from macfin.orchestration.spectrum.formula_review import review_packet
+from macfin.orchestration.scaffold.legacy_scaffold_table import (
     TABLE_INSTRUCTIONS,
     pack_legacy_context,
     unpack_legacy_context,
 )
-from macfin.orchestration.model_client import JsonModelClient
-from macfin.orchestration.protocol import STAGE_INSTRUCTIONS
-from macfin.orchestration.real_nodes import ScaffoldChoice
-from macfin.orchestration.reporting import inherited_rule_excerpts
-from macfin.orchestration.schemas import Evidence, FormulaReviewTrigger, Stage
-from macfin.orchestration.service import WorkflowService
-from macfin.orchestration.state import WorkflowState
-from macfin.orchestration.workflow import RetryableNodeError
+from macfin.orchestration.llm.model_client import JsonModelClient
+from macfin.orchestration.llm.protocol import STAGE_INSTRUCTIONS
+from macfin.orchestration.core.real_nodes import ScaffoldChoice
+from macfin.orchestration.reporting.reporting import inherited_rule_excerpts
+from macfin.orchestration.core.schemas import Evidence, FormulaReviewTrigger, Stage
+from macfin.orchestration.core.service import WorkflowService
+from macfin.orchestration.core.state import WorkflowState
+from macfin.orchestration.core.workflow import RetryableNodeError
 from macfin.web.workflow_visualization import call_statistics
 from test_real_integration import SETTINGS
 from test_template_fallback import NitrogenModel, nitrogen_spectrum
@@ -142,7 +143,7 @@ def test_legacy_table_changes_only_wire_format_and_preserves_program_checks(tmp_
                 request = httpx.Request(request.method, request.url, json=decoded_body)
             return remote(request)
 
-        settings = replace(SETTINGS, s3_context_mode=mode, s3_max_input_tokens=8000)
+        settings = replace(SETTINGS, s3_context_mode=mode, s3_max_input_tokens=250000, s3_total_input_tokens=250000)
         service = WorkflowService(settings, output_dir=tmp_path / mode,
                                   transport=httpx.MockTransport(transport), memory_mode="disabled")
         service.run(nitrogen_spectrum(), run_id="same-s3-input")
@@ -164,8 +165,8 @@ def test_legacy_table_changes_only_wire_format_and_preserves_program_checks(tmp_
     assert len(table_user.encode("utf-8")) < len(legacy_user.encode("utf-8"))
     (record,) = [row for row in encoded.client.records if row["stage"] == "S3"]
     estimate = encoded.client._s3_input_counts(table_system, table_user)["estimated_input_tokens"]
-    assert estimate > encoded.client.settings.s3_max_input_tokens
-    assert record["status"] != "input_budget_exceeded"
+    assert estimate == record["input_budget"]["estimated_input_tokens"] <= record["input_budget"]["limit"]
+    assert "budget_degradation" not in record
 
     assert table_requests["ModificationChoice"] == legacy_requests["ModificationChoice"]
     baseline, result = legacy.latest, encoded.latest

@@ -7,9 +7,10 @@ import re
 from datetime import datetime, timezone
 from pathlib import Path
 
-from macfin.orchestration.candidate_display import CORE_NAMES
-from macfin.orchestration.prediction_records import structure_positions
-from macfin.orchestration.structure_features import group_counts
+from macfin.orchestration.reporting.candidate_display import CORE_NAMES
+from macfin.orchestration.scoring.candidate_ranking import tie_diagnostics
+from macfin.orchestration.reporting.prediction_records import structure_positions
+from macfin.orchestration.assembly.structure_features import group_counts
 
 
 VERSION = "top1-four-metrics-1"
@@ -123,7 +124,14 @@ def _csv_prediction(row):
         raise ValueError(f"{sid}缺少预测状态；请使用v0.16导出的predictions.csv")
     if status not in ("candidate", "no_valid_structure"):
         raise ValueError(f"{sid}的预测状态不受支持：{status}")
-    return dict(spectrum_id=sid, run_id=first(row, "run_id", "运行ID"),
+    pools = {}
+    if graphs := first(row, "top_graphs", "首位图集合JSON"):
+        pools["ranked_candidates"] = json.loads(graphs)
+        for key, title in (("tied_top_candidate_ids", "最高分并列候选ID"),
+                           ("evidence_top_candidate_ids", "全部最高证据分候选ID")):
+            if value := first(row, key, title):
+                pools[key] = json.loads(value)
+    return dict(spectrum_id=sid, run_id=first(row, "run_id", "运行ID"), **pools,
         recorded_at=first(row, "recorded_at", "记录时间UTC"), prediction_status=status,
         primary_candidate=dict(canonical_smiles=first(row, "canonical_smiles", "完整SMILES", "smiles"),
             mother_core=normalize_core(first(row, "mother_core", "骨架类别", "骨架中文名")),
@@ -243,6 +251,62 @@ def evaluate_one(prediction, label, stereo, *, mces=False, mces_timeout=15):
     return row
 
 
+def evaluate_ties(predictions, labels, stereo="ignore", *, evidence_pool=False):
+    """Observed top-set sizes and uniform-choice expectation, including abstentions.
+
+    Use the exported IDs, not a prefix of the ranked list. Never change the Top-1
+    decision. Old single-graph CSVs cannot establish uniqueness or a tie hit rate.
+    """
+    total = len(predictions)
+    missing = outputs = ties = size = cross = intra = unique_correct = unique_wrong = 0
+    expected = 0.
+    for prediction in predictions:
+        if prediction["prediction_status"] == "no_valid_structure":
+            continue
+        outputs += 1
+        ids = prediction.get("tied_top_candidate_ids")
+        if evidence_pool:
+            ids = prediction.get("evidence_top_candidate_ids", ids)
+        candidates = prediction.get("ranked_candidates") or ()
+        if not ids or not candidates:
+            missing += 1
+            continue
+        by_id = {c["candidate_id"]: c for c in candidates}
+        if (len(by_id) != len(candidates) or len(set(ids)) != len(ids) or not set(ids) <= by_id.keys()):
+            raise ValueError("首位集合编号重复或无法回查候选图")
+        sid = prediction["spectrum_id"]
+        truth = canonical(molecule(labels[sid]["smiles"]), stereo)
+        hits, graphs = 0, []
+        for cid in ids:
+            item = by_id[cid]
+            graph = molecule(item.get("canonical_smiles") or item.get("smiles"))
+            if not graph or not item.get("mother_core"):
+                raise ValueError(f"{sid}首位集合缺少有效结构或母核")
+            hits += canonical(graph, stereo) == truth
+            core = normalize_core(item["mother_core"])
+            graphs.append(dict(mother_core=core, substituent_counts=group_counts(graph)[0],
+                               structure_positions=structure_positions(graph, core)))
+        n = len(ids)
+        size += n
+        expected += hits / n
+        if n == 1:
+            unique_correct += hits
+            unique_wrong += 1 - hits
+        else:
+            ties += 1
+            kinds = tie_diagnostics(graphs)["pair_counts"]
+            cross += "cross_scaffold" in kinds
+            intra += not any(k in kinds for k in ("cross_scaffold", "cross_count", "unmapped"))
+    def rate(value, denominator=total):
+        return value / denominator if denominator and not missing else None
+    return dict(status="incomplete" if missing else "complete", total=total, outputs=outputs,
+                missing_top_sets=missing, tie_cases=ties, tie_case_rate=rate(ties),
+                tie_case_rate_given_output=rate(ties, outputs), mean_top_tie_size=rate(size),
+                cross_scaffold_tie_rate=rate(cross), intra_scaffold_isomer_tie_rate=rate(intra),
+                unique_top1_correct_rate=rate(unique_correct), unique_top1_wrong_rate=rate(unique_wrong),
+                expected_random_tie_hit_rate=rate(expected))
+
+
 def evaluate(predictions_path, labels_path, *, repeats="all", stereo="ignore", mces=False, mces_timeout=15):
     predictions, sources, selection = load_predictions(predictions_path, repeats)
     if not predictions:
@@ -263,6 +327,8 @@ def evaluate(predictions_path, labels_path, *, repeats="all", stereo="ignore", m
     summary = dict(evaluation_version=VERSION, generated_at=datetime.now(timezone.utc).isoformat(),
         total=len(rows), unique_samples=len({r["spectrum_id"] for r in rows}),
         abstentions=sum(r["prediction_status"] == "no_valid_structure" for r in rows),
+        discrimination=evaluate_ties(predictions, labels, stereo),
+        evidence_discrimination=evaluate_ties(predictions, labels, stereo, evidence_pool=True),
         metrics=metrics, selection=selection, prediction_sources=sources, labels_source=label_source,
         protocol=dict(candidate="Top-1，绝不从其余候选挑正确答案", stereo=stereo,
             smiles="RDKit规范结构相等；去除原子映射编号；不去盐、不做互变异构体或电荷归一化",
@@ -270,6 +336,8 @@ def evaluate(predictions_path, labels_path, *, repeats="all", stereo="ignore", m
             substituent_count="双方SMILES同口径计数游离OH、OMe、C-Me、羧酸OH；不使用附加修饰数量",
             substituent_position="相同骨架类别下比较双方SMILES中按基团区分的标准位置；未知映射不记成正确或错误",
             denominator="所有选中已完成运行；弃权/无有效结构四项均记错；标签缺失直接报错，不静默删除",
+            discrimination="登记集合和全部最高证据分集合分别统计。均匀随机为各谱集合命中数/集合大小的均值，"
+                "弃答大小和命中均为0；只有given_output按有效输出数作分母。缺失集合时不推断独占。",
             unsupported="存在不可自动比较项时该项准确率为空，保留全部分母及待判条数",
             historical_comparison="本次明确的Top-1口径；未复现PPT原始评测脚本，不宣称与其完全同条件"))
     if mces:
@@ -326,6 +394,19 @@ def write_outputs(output_dir, summary, rows):
     for row in rows:
         cells = ["未计算" if row["correct"][key] is None else "对" if row["correct"][key] else "错" for key in METRICS]
         lines.append("|" + "|".join([row["spectrum_id"], *cells]) + "|")
+    if "discrimination" in summary:
+        lines += ["", "## 首位集合区分度", "", summary["protocol"]["discrimination"], "",
+                  "|集合|并列率|平均大小|跨母核并列率|同母核同计数异构并列率|均匀随机命中|独占正确|独占错误|",
+                  "|---|---|---|---|---|---|---|---|"]
+        for name, key in (("登记", "discrimination"), ("全部同分", "evidence_discrimination")):
+            values = summary[key]
+            cells = [name]
+            for field in ("tie_case_rate", "mean_top_tie_size", "cross_scaffold_tie_rate",
+                          "intra_scaffold_isomer_tie_rate", "expected_random_tie_hit_rate",
+                          "unique_top1_correct_rate", "unique_top1_wrong_rate"):
+                value = values[field]
+                cells.append("未计算" if value is None else f"{value:.2%}" if field.endswith("_rate") else f"{value:.2f}")
+            lines.append("|" + "|".join(cells) + "|")
     if "mces" in summary:
         m = summary["mces"]
         lines += ["", "## Top-1 MCES边距离", "", m["definition"], "", m["scope"],

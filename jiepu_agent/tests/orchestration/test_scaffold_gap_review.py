@@ -4,7 +4,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from macfin.orchestration.scaffold_gap_review import hydrate_scaffold_ranking_gaps
+from macfin.orchestration.scaffold.scaffold_gap_review import hydrate_scaffold_ranking_gaps
 
 
 def test_hydrates_comparable_source_without_removing_other_repair_reason():

@@ -7,17 +7,17 @@ import json
 import httpx
 import pytest
 
-from macfin.orchestration.analysis_tools import CORE_SMILES, CORE_TEMPLATES, core_decompositions
-from macfin.orchestration.calculations import calc, formula_counts, format_formula, library, validate_structure
-from macfin.orchestration.execution import StageExecutor
-from macfin.orchestration.legacy_scaffold_table import recorded_request_payload, unpack_legacy_context
-from macfin.orchestration.modification_counts import _count_basis, count_supplements, prepare_count_review
-from macfin.orchestration.modification_scope import unrepairable_catalog_gap
-from macfin.orchestration.routing import usable_modification
-from macfin.orchestration.scaffold_kg_store import load_scaffold_rule_catalog
-from macfin.orchestration.schemas import CheckResult, ScaffoldCandidate, SpectrumInput, Stage
-from macfin.orchestration.state import WorkflowPolicy, WorkflowState
-from macfin.orchestration.structure_assembly import program_assembly, structure_assembly_plan
+from macfin.orchestration.spectrum.analysis_tools import CORE_SMILES, CORE_TEMPLATES, core_decompositions
+from macfin.orchestration.spectrum.calculations import calc, formula_counts, format_formula, library, validate_structure
+from macfin.orchestration.core.execution import StageExecutor
+from macfin.orchestration.scaffold.legacy_scaffold_table import recorded_request_payload, unpack_legacy_context
+from macfin.orchestration.assembly.modification_counts import _count_basis, count_supplements, prepare_count_review
+from macfin.orchestration.assembly.modification_scope import unrepairable_catalog_gap
+from macfin.orchestration.core.routing import usable_modification
+from macfin.orchestration.kg.scaffold_kg_store import load_scaffold_rule_catalog
+from macfin.orchestration.core.schemas import CheckResult, ScaffoldCandidate, SpectrumInput, Stage
+from macfin.orchestration.core.state import WorkflowPolicy, WorkflowState
+from macfin.orchestration.assembly.structure_assembly import program_assembly, structure_assembly_plan
 from test_real_integration import SETTINGS, service
 from test_scaffold_evidence_first import S3Transport
 
@@ -70,7 +70,8 @@ def synthetic_spectrum(formula, losses):
         precursor_mz=str(precursor), declared_adduct="[M+H]+", pairs=pairs)
 
 
-def run_to_s4(tmp_path, monkeypatch, formula, losses, *, subtypes=("flavone",), unassigned=(), force_repair=False):
+def run_to_s4(tmp_path, monkeypatch, formula, losses, *, subtypes=("flavone",), unassigned=(), force_repair=False,
+              reference_tokens=6000):
     monkeypatch.setattr(library, "library_sources", lambda: [])
 
     def initial(packet, fid):
@@ -105,7 +106,7 @@ def run_to_s4(tmp_path, monkeypatch, formula, losses, *, subtypes=("flavone",), 
         return httpx.Response(200, json={"choices": [{"message": {"content": json.dumps(reply)}}]})
 
     settings = replace(SETTINGS, s3_context_mode="evidence_first", s3_max_input_tokens=300000,
-                       s3_total_input_tokens=300000, s3_kg_reference_tokens=6000)
+                       s3_total_input_tokens=300000, s3_kg_reference_tokens=reference_tokens)
     job = service(tmp_path, respond, settings=settings)
 
     def publish(state):

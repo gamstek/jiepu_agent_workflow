@@ -14,13 +14,13 @@ from fastapi.responses import FileResponse, StreamingResponse, HTMLResponse, JSO
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from macfin.orchestration.input_parser import parse_spectrum
-from macfin.orchestration.model_client import ModelSettings
-from macfin.orchestration.recovery import ENGINE_VERSION
-from macfin.orchestration.service import WorkflowService, write_json
-from macfin.orchestration.workflow import WorkflowInterrupted
-from macfin.orchestration.experience import memory_configuration
-from macfin.orchestration.prediction_records import export_prediction_csv
+from macfin.orchestration.spectrum.input_parser import parse_spectrum
+from macfin.orchestration.llm.model_client import ModelSettings
+from macfin.orchestration.core.recovery import ENGINE_VERSION
+from macfin.orchestration.core.service import WorkflowService, write_json
+from macfin.orchestration.core.workflow import WorkflowInterrupted
+from macfin.orchestration.llm.experience import memory_configuration
+from macfin.orchestration.reporting.prediction_records import export_prediction_csv
 from macfin.web.workflow_visualization import graph_presentation, execution_presentation, display_payload, call_statistics
 from macfin.web.workflow_records import export_record, record_review
 
@@ -370,7 +370,7 @@ def create_workflow_app(*, config_path="config/default.py", result_dir="result/w
 
     @app.get("/api/workflow/catalog")
     def workflow_catalog():
-        from macfin.orchestration.context_policy import workflow_catalog as catalog
+        from macfin.orchestration.llm.context_policy import workflow_catalog as catalog
         return catalog()
 
     @app.get("/api/workflow/predictions.csv")

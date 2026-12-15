@@ -12,7 +12,7 @@ from unittest.mock import patch
 import httpx
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from macfin.orchestration.legacy_scaffold_table import unpack_scaffold_short_context
+from macfin.orchestration.scaffold.legacy_scaffold_table import unpack_scaffold_short_context
 from test_real_integration import ModelTransport, SETTINGS, WorkflowInterrupted, service, spectrum
 
 

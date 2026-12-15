@@ -1,15 +1,19 @@
 """S6 synthesis is informative but cannot change program verdicts or evidence."""
 import json
 from pathlib import Path
+from types import SimpleNamespace
 
 import httpx
 import pytest
 from pydantic import ValidationError
 
-from macfin.orchestration.calculations import TOOLS,ToolRunner
-from macfin.orchestration.context_policy import STAGE_TOOLS,SKILL_POLICY,skill_eligibility,workflow_catalog
-from macfin.orchestration.real_nodes import RuleRetriever
-from macfin.orchestration.schemas import CandidateAssessment,Stage
+from macfin.orchestration.spectrum.calculations import TOOLS,ToolRunner
+from macfin.orchestration.llm.context_policy import STAGE_TOOLS,SKILL_POLICY,skill_eligibility,workflow_catalog
+from macfin.orchestration.core.real_nodes import RuleRetriever
+from macfin.orchestration.core.schemas import CandidateAssessment,Stage
+from macfin.orchestration.llm.stage_input import project_stage_input
+from macfin.orchestration.reporting.evidence_display import build_evidence_index
+from macfin.orchestration.reporting.report_compaction import _rules
 from test_real_integration import ModelTransport,service,spectrum
 
 
@@ -97,6 +101,29 @@ def test_catalog_covers_all_registered_tools_and_all_project_skill_packages():
     assert STAGE_TOOLS[Stage.REPORT]==()
 
 
+@pytest.mark.parametrize("archived", [False, True])
+def test_stage_protocol_source_is_traceable_and_deduplicated(archived):
+    evidence, text = RuleRetriever().retrieve(Stage.SCAFFOLD, [], "[M+H]+")[0]
+    path, stage = evidence.reference.split("#")
+    assert stage == "S3"
+    assert (Path(__file__).resolve().parents[2] / "macfin" / path).is_file()
+    if archived:
+        evidence = evidence.model_copy(update={"reference": "orchestration/protocol.py#S3"})
+    protocol = dict(evidence_id=evidence.evidence_id, source=evidence.reference, excerpt=text)
+    skill = dict(evidence_id="other", source="skills/example/rules/protocol.md", excerpt="# Rule\nExample")
+    state = SimpleNamespace(facts_result=None, evidence_registry=(evidence,),
+                            scaffold_assessment=None, modification_assessment=None)
+    assert build_evidence_index(state)[0]["label"] == "阶段判谱协议 S3"
+
+    payload = dict(fact_card=dict(peaks=[]), rules=[protocol, skill])
+    view = project_stage_input(payload)
+    assert view["stage_protocols_in_system"] == [dict(evidence_id=evidence.evidence_id, source=evidence.reference)]
+    assert view["rules"] == [skill]
+    _rules(payload, state, retry_level=0)
+    assert payload["rules"] == [skill]
+    assert payload["report_rule_selection"]["deferred"][0]["evidence_id"] == evidence.evidence_id
+
+
 def test_package_polarity_blocks_a_negative_skill_even_with_generic_rule_title():
     retriever=RuleRetriever()
     retriever.files=[("flavonoid-proanthocyanidin-gallate-esi/rules/gallate.md","# Generic\ngalloyl gallate"),
@@ -134,8 +161,8 @@ def test_actual_model_packets_record_legacy_sources_and_only_stage_context(tmp_p
 
 
 def test_original_specialist_prompts_and_skeleton_chain_are_reused_without_importing_agents():
-    from macfin.orchestration.legacy_prompts import original_analysis
-    from macfin.orchestration.protocol import STAGE_INSTRUCTIONS
+    from macfin.orchestration.llm.legacy_prompts import original_analysis
+    from macfin.orchestration.llm.protocol import STAGE_INSTRUCTIONS
     for stage in (Stage.FORMULA,Stage.SCAFFOLD,Stage.MODIFICATION,Stage.ASSEMBLY,Stage.REPORT):
         original=original_analysis(stage)
         assert original and all(item["text"] in STAGE_INSTRUCTIONS[stage] for item in original)
@@ -153,8 +180,8 @@ def test_non_methoxy_candidates_do_not_receive_pmf_identification_limits():
 
 
 def test_s6_rechecks_inherited_rule_applicability():
-    from macfin.orchestration.reporting import inherited_rule_excerpts
-    from macfin.orchestration.schemas import Evidence
+    from macfin.orchestration.reporting.reporting import inherited_rule_excerpts
+    from macfin.orchestration.core.schemas import Evidence
     source="skills/flavonoid-pmf-msms/rules/identification-limits.md"
     evidence=[Evidence(evidence_id="pmf",kind="rule",reference=source)]
     records=[dict(stage="S3",request=dict(messages=[dict(content=json.dumps(dict(rules=[dict(evidence_id="pmf",source=source,excerpt="PMF only")])))]))]
@@ -163,11 +190,11 @@ def test_s6_rechecks_inherited_rule_applicability():
 
 
 def test_s6_packet_preserves_direct_compositions_when_library_has_no_match():
-    from macfin.orchestration.calculations import FactCardBuilder
-    from macfin.orchestration.analysis_tools import formula_loss_candidates
-    from macfin.orchestration.schemas import FormulaAssessment,ScaffoldAssessment,FragmentRelationships,Evidence
-    from macfin.orchestration.state import WorkflowState
-    from macfin.orchestration.reporting import report_packet
+    from macfin.orchestration.spectrum.calculations import FactCardBuilder
+    from macfin.orchestration.spectrum.analysis_tools import formula_loss_candidates
+    from macfin.orchestration.core.schemas import FormulaAssessment,ScaffoldAssessment,FragmentRelationships,Evidence
+    from macfin.orchestration.core.state import WorkflowState
+    from macfin.orchestration.reporting.reporting import report_packet
     state=WorkflowState.from_spectrum(run_id="precursor-evidence",spectrum=spectrum("ZGC0001-204060")).validated_update(current_attempt_id="precursor-evidence:S1:1")
     facts=FactCardBuilder(ToolRunner())(state);card=facts.fact_card
     f=next(f for f in card.formula_candidates if f.formula=="C22H18O11")

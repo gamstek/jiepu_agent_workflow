@@ -1,8 +1,8 @@
 import json
 from types import SimpleNamespace as Obj
 
-from macfin.orchestration.candidate_display import candidate_progress
-from macfin.orchestration.service import render_report
+from macfin.orchestration.reporting.candidate_display import candidate_progress
+from macfin.orchestration.core.service import render_report
 from test_real_integration import ModelTransport,service,spectrum
 
 

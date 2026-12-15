@@ -1,6 +1,6 @@
 from tokenizers import Tokenizer, models, pre_tokenizers
 
-from macfin.orchestration.model_client import JsonModelClient, ModelSettings
+from macfin.orchestration.llm.model_client import JsonModelClient, ModelSettings
 
 
 def make_tokenizer(path, *, padding=False, split=True):

@@ -25,8 +25,8 @@ from source_scope import SCOPE_FILE, scoped_inventory
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 SKILLS = ROOT / "jiepu_agent/skills"
-POLICY = ROOT / "jiepu_agent/macfin/orchestration/context_policy.py"
-REGISTRY = ROOT / "jiepu_agent/macfin/orchestration/scaffold_rule_kg.json"
+POLICY = ROOT / "jiepu_agent/macfin/orchestration/llm/context_policy.py"
+REGISTRY = ROOT / "jiepu_agent/macfin/orchestration/kg/scaffold_rule_kg.json"
 DEFAULT_DATABASE = HERE / "skill-knowledge.sqlite"
 SOURCE_EXTENSIONS = {".md", ".py"}
 OBSERVED_COLUMN = re.compile(

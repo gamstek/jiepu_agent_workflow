@@ -6,12 +6,12 @@ import json
 import httpx
 import pytest
 
-from macfin.orchestration.legacy_scaffold_table import recorded_request_payload
-from macfin.orchestration.model_client import JsonModelClient
-from macfin.orchestration.real_nodes import ScaffoldChoice, ScaffoldKGChoice
-from macfin.orchestration.scaffold_assignment_refs import VERSION, eligible_peaks, visible_relations
-from macfin.orchestration.schemas import Stage
-from macfin.orchestration.workflow import RetryableNodeError
+from macfin.orchestration.scaffold.legacy_scaffold_table import recorded_request_payload
+from macfin.orchestration.llm.model_client import JsonModelClient
+from macfin.orchestration.core.real_nodes import ScaffoldChoice, ScaffoldKGChoice
+from macfin.orchestration.scaffold.scaffold_assignment_refs import VERSION, eligible_peaks, visible_relations
+from macfin.orchestration.core.schemas import Stage
+from macfin.orchestration.core.workflow import RetryableNodeError
 from test_scaffold_factoring import SETTINGS, short_packet
 
 
@@ -210,7 +210,7 @@ def test_format_only_repair_resolves_against_original_evidence():
 @pytest.mark.parametrize("compact", [False, True])
 @pytest.mark.parametrize("with_rules", [False, True])
 def test_layout_preserves_matrix_kg_and_only_one_reply_contract(compact, with_rules):
-    from macfin.orchestration.scaffold_evidence_matrix import MATRIX_INSTRUCTIONS
+    from macfin.orchestration.scaffold.scaffold_evidence_matrix import MATRIX_INSTRUCTIONS
 
     evidence = plan()
     evidence["kg_retrieval"][0][0]["layer"] = "source"

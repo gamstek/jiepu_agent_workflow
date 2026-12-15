@@ -5,9 +5,9 @@ from dataclasses import replace
 
 import pytest
 
-from macfin.orchestration.model_client import JsonModelClient, ModelSettings
-from macfin.orchestration.real_nodes import ScaffoldChoice, ScaffoldKGChoice
-from macfin.orchestration.workflow import RetryableNodeError
+from macfin.orchestration.llm.model_client import JsonModelClient, ModelSettings
+from macfin.orchestration.core.real_nodes import ScaffoldChoice, ScaffoldKGChoice
+from macfin.orchestration.core.workflow import RetryableNodeError
 
 
 @pytest.fixture

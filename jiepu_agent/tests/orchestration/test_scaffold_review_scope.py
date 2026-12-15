@@ -2,7 +2,7 @@ from collections import defaultdict
 
 import pytest
 
-from macfin.orchestration.scaffold_evidence_plan import _material_comparison_gaps
+from macfin.orchestration.scaffold.scaffold_evidence_plan import _material_comparison_gaps
 
 
 @pytest.mark.parametrize("bound_to_rival, expected", [(False, []), (True, ["flavanonol"])])

@@ -8,10 +8,10 @@ import sys
 import httpx
 import pytest
 
-from macfin.orchestration import audit_log
-from macfin.orchestration.audit_log import AuditError, CallJournal
-from macfin.orchestration.recovery import read_json
-from macfin.orchestration.service import WorkflowService
+from macfin.orchestration.core import audit_log
+from macfin.orchestration.core.audit_log import AuditError, CallJournal
+from macfin.orchestration.core.recovery import read_json
+from macfin.orchestration.core.service import WorkflowService
 from test_real_integration import ModelTransport, PROJECT, SETTINGS, service, spectrum
 
 

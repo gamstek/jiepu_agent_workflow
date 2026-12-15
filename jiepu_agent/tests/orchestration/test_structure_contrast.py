@@ -3,9 +3,10 @@ from types import SimpleNamespace as NS
 
 import pytest
 
-from macfin.orchestration import structure_contrast as contrast
-from macfin.orchestration.candidate_ranking import structure_comparison
-from macfin.orchestration.scoring import load_scoring_config
+from macfin.orchestration.scoring import structure_contrast as contrast
+from macfin.orchestration.scoring.candidate_ranking import structure_comparison
+from macfin.orchestration.scoring.kg_contrast import compare_kg_graphs
+from macfin.orchestration.scoring.scoring import load_scoring_config
 
 
 def test_cut_uses_original_hydrogens_and_only_declared_charge():
@@ -93,6 +94,39 @@ def test_audited_product_is_order_independent_and_reported(competition):
     assert summary["top_candidate_ids"] == ["a"]
 
 
+def test_checked_cell_needs_graph_difference_and_never_reuses_peak(competition):
+    args, _, ledger = competition
+    state, rows, branches, cfg = args
+    rows[0]["overall_score"] += 1  # the original tie-only route cannot act
+    assert not contrast.compare_tied_graphs(*args)
+    for row in rows:
+        row["dimensions"]["chemical_evidence"] = dict(strict_rule_peak_ids=[], expanded_rule_peak_ids=[])
+    src = NS(source="table", line=1, kind="ion")
+    shared = {"p": dict(alt=ledger["p"][1], cells=[src, src], clauses={})}
+    ctx = {c.candidate_id: dict(index=contrast.cut_index(c.smiles, "C7H16O"), signals=shared,
+                               h=NS(mz=117, hypothesis_id="h")) for c in state.structure_candidates.candidates}
+    def compare():
+        return compare_kg_graphs(state, rows, branches, ctx, cfg)
+    details = compare()
+    assert details["a"]["additional_peak_points"] == 9 and details["b"]["additional_peak_points"] == 0
+    assert details["a"]["support"][0]["methods"] == ["cell_and_cut"]
+    rows.reverse()
+    assert compare() == details
+    peaks = rows[0]["dimensions"]["peak_explainability"]
+    peaks["graph_contrast"] = dict(compared_peak_ids=["p"])
+    assert compare()["a"]["checks"] == {"p": "already_graph_compared"}
+    assert not compare()["a"]["support"]
+    del peaks["graph_contrast"]
+    peaks["scored_rule_peak_ids"] = ["p"]
+    assert not compare()["a"]["support"]
+    peaks["scored_rule_peak_ids"] = []
+    ctx["a"]["index"] = ctx["b"]["index"]
+    assert compare()["a"]["checks"] == {"p": "no_difference"}
+    assert not compare()["a"]["support"]
+    branches["a"] = "different"
+    assert not compare()
+
+
 @pytest.mark.parametrize("reason", [
     "different_score", "different_branch", "conflict", "wide_window", "adduct", "missing_candidate",
     "unsupported_graph", "ruled", "untraced", "ambiguous", "indirect", "weak_only", "one_secondary",
@@ -139,6 +173,8 @@ def test_two_secondary_partitions_share_one_weak_uplift(competition):
     ledger["r"] = ("r", signal("r", "C3H8", "C4H9O"))
     for row in rows:
         row["dimensions"]["peak_explainability"]["scored_composition_peak_ids"] = ["q"]
+    assert not contrast.compare_tied_graphs(*args)  # even replicated weak evidence must clear the floor
+    args[3]["graph_min_margin"] = 0
     result = contrast.compare_tied_graphs(*args)
     assert result["a"]["basis"] == "concordant_partitions"
     assert result["a"]["compared_peak_ids"] == ["p", "r"]
@@ -151,3 +187,36 @@ def test_each_formula_votes_once_for_the_most_intense_peak():
                "b": contrast.cut_index("CCCOCCCC", "C7H16O")}
     ions = [(p, i, signal(p, "C2H6O", "C5H11")) for p, i in [("a", 1), ("c", 5), ("b", 5)]]
     assert [r[0] for r in contrast._differences(indices, ions)] == ["b"]
+
+
+def test_lone_marginal_product_does_not_force_a_unique_winner(competition):
+    args, card, ledger = competition
+    card.spectrum.peaks[0].relative_intensity_pct = 4
+    card.spectrum.peaks[1].relative_intensity_pct = 96
+    audit = {}
+    assert contrast.compare_tied_graphs(*args, audit=audit) == {}
+    assert audit["status"] == "below_margin" and audit["total_score_margin"] == .24
+    args[3]["graph_min_margin"] = 0
+    before = contrast.compare_tied_graphs(*args)
+    assert before["a"]["additional_peak_points"] > before["b"]["additional_peak_points"]
+    # Scoring another branch's support on this same peak cannot reopen it.
+    args[1][1]["dimensions"]["peak_explainability"]["reserved_peak_ids"] = ["p"]
+    assert contrast.compare_tied_graphs(*args) == {}
+
+
+def test_one_nested_peak_cannot_split_shared_strong_support():
+    a = "a", 80, signal("a", "C7H5O3", "C8H8O"), {"x": True, "y": True, "z": False}
+    b = "b", 4, signal("b", "C7H7", "C8H6O4"), {"x": True, "y": False, "z": False}
+    assert contrast._select_differences([a, b], {"a", "b"}) == ([], "unresolved")
+
+
+def test_oxygen_ring_hydrogen_alternative_is_a_veto_not_positive_evidence():
+    index = contrast.cut_index("O=C1CC(c2ccccc2)Oc2cc(O)cc(O)c21", "C15H12O4")
+    for ion, delta in [("C7H6O3", 1), ("C8H8O", -1)]:
+        assert contrast._witness(index, ion, 1) is None
+        assert contrast._witness(index, ion, 1, alternatives=True)["hydrogen_transfer"] == delta
+        rejected = []
+        other = {contrast._signature({"C": 7, "H": 5, "O": 3}): (0,)}
+        assert not list(contrast._differences({"a": index, "b": other},
+                        [("p", 40, signal("p", ion, "C8H7O"))], rejected=rejected))
+        assert rejected[0]["matches"]["a"]["hydrogen_transfer"] == delta

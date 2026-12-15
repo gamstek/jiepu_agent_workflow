@@ -4,7 +4,7 @@ from decimal import Decimal
 from pathlib import Path
 from types import SimpleNamespace
 
-from macfin.orchestration.pmf_screening import with_pmf_screening_projection
+from macfin.orchestration.kg.pmf_screening import with_pmf_screening_projection
 
 
 SOURCE = "skills/flavonoid-pmf-msms/rules/screening-table.md"
@@ -51,6 +51,7 @@ def test_pmf_table_keeps_both_competing_rows_for_matched_nominal_mass():
 
     assert audit["branches"][0]["exact_formula_row_lines"] == [39]
     assert audit["branches"][0]["nominal_row_lines"] == [37, 39]
+    assert [(r["line"], r["neutral_formula"]) for r in audit["verified_rows"]] == [(39, "C17H14O7")]
     assert audit["retained_row_lines"] == [35, 36, 37, 39]
 
 

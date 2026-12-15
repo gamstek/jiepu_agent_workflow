@@ -1,7 +1,7 @@
 """Checks target the failure modes observed in the real server session."""
 import pytest
 
-from macfin.orchestration.analysis_tools import (
+from macfin.orchestration.spectrum.analysis_tools import (
     core_decompositions, evaluate_scaffold, formula_program_checks, fragment_relationships,
     modification_plan_check, peak_assignment_audit, scaffold_screen,
 )
@@ -79,15 +79,15 @@ def test_peak_path_must_contain_the_claimed_peak():
 
 def test_core_templates_have_verified_neutral_formulas():
     pytest.importorskip("rdkit")
-    from macfin.orchestration.analysis_tools import CORE_SMILES,CORE_TEMPLATES
-    from macfin.orchestration.calculations import validate_structure
+    from macfin.orchestration.spectrum.analysis_tools import CORE_SMILES,CORE_TEMPLATES
+    from macfin.orchestration.spectrum.calculations import validate_structure
     for subtype,smiles in CORE_SMILES.items():
         result=validate_structure(smiles,CORE_TEMPLATES[subtype][1],core_subtype=subtype)
         assert result["formula_match"] and result["core_match"]=="pass",subtype
 
 
 def test_no_match_can_have_derived_composition_without_overwriting_library_result():
-    from macfin.orchestration.analysis_tools import formula_loss_candidates
+    from macfin.orchestration.spectrum.analysis_tools import formula_loss_candidates
     observation=dict(observation_id="l1",from_peak_id=None,to_peak_id="p",delta_da="170.02131284",tolerance_mda="5",
                      match_status="no_match",matches=[])
     result=formula_loss_candidates([dict(candidate_id="f4",formula="C22H18O11")],
@@ -99,8 +99,8 @@ def test_no_match_can_have_derived_composition_without_overwriting_library_resul
 
 
 def test_positive_retrieval_excludes_negative_title_and_abbreviated_filename():
-    from macfin.orchestration.real_nodes import RuleRetriever
-    from macfin.orchestration.schemas import Stage
+    from macfin.orchestration.core.real_nodes import RuleRetriever
+    from macfin.orchestration.core.schemas import Stage
     retriever=RuleRetriever()
     retriever.files=[("x/rules/diagnostic-ions-neg.md","# 诊断\ngalloyl galloyl"),
         ("x/rules/gallate.md","# gallate 单元（负离子 ESI）\ngalloyl galloyl"),
@@ -118,7 +118,7 @@ def test_opposite_channel_polarity_is_a_recorded_annotation_error():
 
 
 def test_observed_loss_and_derived_loss_ids_are_distinct():
-    from macfin.orchestration.schemas import PeakAssignment
+    from macfin.orchestration.core.schemas import PeakAssignment
     from pydantic import ValidationError
     with pytest.raises(ValidationError):
         PeakAssignment(peak_id="p",channel="CO loss",loss_candidate_id="loss3")

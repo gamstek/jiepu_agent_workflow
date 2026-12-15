@@ -4,9 +4,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from macfin.orchestration.scoring import load_scoring_config,score_candidates,finalize_score,_peaks
-from macfin.orchestration.schemas import CheckResult, Evidence, PeakAssignment, PeakAudit, PeakAuditRow, PeakEvidenceLayers
-from macfin.orchestration.candidate_ranking import rank_structures
+from macfin.orchestration.scoring.scoring import load_scoring_config,score_candidates,finalize_score,_peaks
+from macfin.orchestration.core.schemas import CheckResult, Evidence, PeakAssignment, PeakAudit, PeakAuditRow, PeakEvidenceLayers
+from macfin.orchestration.scoring.candidate_ranking import rank_structures
 from test_real_integration import ModelTransport,service,spectrum
 
 
@@ -106,7 +106,7 @@ def test_program_total_can_rank_above_a_higher_model_self_rating(scored_state):
 
 
 def test_program_ranking_still_displays_when_s6_interpretation_is_unavailable(scored_state):
-    from macfin.orchestration.service import render_report
+    from macfin.orchestration.core.service import render_report
     report=scored_state.validation_report.model_copy(update=dict(synthesis=None,synthesis_status="unavailable"))
     state=scored_state.validated_update(validation_report=report)
     text=render_report(state)

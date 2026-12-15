@@ -5,8 +5,8 @@ import threading
 import httpx
 import pytest
 
-from macfin.orchestration.schemas import Stage
-from macfin.orchestration.workflow import WorkflowInterrupted
+from macfin.orchestration.core.schemas import Stage
+from macfin.orchestration.core.workflow import WorkflowInterrupted
 from test_real_integration import ModelTransport,SMILES,service,spectrum
 from test_scaffold_definition_recovery import rewrite
 
@@ -70,6 +70,7 @@ def test_missing_structure_branch_gets_diverse_validated_candidates_without_mode
     alternate = [c for c in retained if c.modification_candidate_id == "mod-alt"]
     assert len({c.smiles for c in alternate}) == 2
     assert all(c.generation_source == "program-registered-substituents" for c in alternate)
+    assert [c.assembly_role for c in alternate] == ["coverage", "exploratory"]
     assert all(c.candidate_id in run.latest.validation_report.selected_structure_ids for c in alternate)
     assert all(b.status=="ready" for b in run.latest.structure_candidates.branches)
 

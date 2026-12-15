@@ -6,9 +6,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from macfin.orchestration import scaffold_kg_store, scaffold_rule_execution as executor
-from macfin.orchestration.scaffold_evidence_plan import with_scaffold_rule_execution
-from macfin.orchestration.scaffold_kg_retrieval import retrieve_references
+from macfin.orchestration.kg import scaffold_kg_store, scaffold_rule_execution as executor
+from macfin.orchestration.scaffold.scaffold_evidence_plan import with_scaffold_rule_execution
+from macfin.orchestration.kg.scaffold_kg_retrieval import retrieve_references
 from test_scaffold_rule_execution import _card, _peak, _rivals
 
 

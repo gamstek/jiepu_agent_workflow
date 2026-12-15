@@ -2,12 +2,12 @@ import json
 
 import pytest
 
-from macfin.orchestration.analysis_tools import peak_assignment_audit
-from macfin.orchestration.rule_checks import SOURCE,check_claims,unsupported_diagnostic_statement
-from macfin.orchestration.schemas import ReportSynthesis
-from macfin.orchestration.schemas import Evidence
-from macfin.orchestration.scoring import load_scoring_config,score_candidates
-from macfin.orchestration.reporting import validate_synthesis
+from macfin.orchestration.spectrum.analysis_tools import peak_assignment_audit
+from macfin.orchestration.kg.rule_checks import SOURCE,check_claims,unsupported_diagnostic_statement
+from macfin.orchestration.core.schemas import ReportSynthesis
+from macfin.orchestration.core.schemas import Evidence
+from macfin.orchestration.scoring.scoring import load_scoring_config,score_candidates
+from macfin.orchestration.reporting.reporting import validate_synthesis
 from test_real_integration import ModelTransport,service,spectrum
 
 
@@ -106,10 +106,14 @@ def test_chemical_rule_points_require_checked_clause_not_only_file_citation(tmp_
         baseline["dimensions"]["chemical_evidence"]["score"]+weight*weak)
     assert checked["dimensions"]["chemical_evidence"]["point_factors"]["rule_support"]==weak
     assert checked["dimensions"]["chemical_evidence"]["expanded_rule_peak_ids"]==[row.peak_id]
+    assert row.peak_id not in checked["dimensions"]["peak_explainability"]["peak_credits"]
     rows[index]=checked_row(2)
     strict=mod.model_copy(update={"peak_audit":peak_audit.model_copy(update={"rows":tuple(rows)})})
     state=state.validated_update(modification_assessment=state.modification_assessment.model_copy(update={"candidates":(strict,)}))
     scored=score_candidates(state)[0]["dimensions"]["chemical_evidence"]
     assert scored["point_factors"]["rule_support"]==1
+    assert scored["point_factors"]["diagnostic_channels"] == 0
+    assert scored["allocated_peak_ids"] == {row.peak_id: "rule_support"}
+    assert row.peak_id not in score_candidates(state)[0]["dimensions"]["peak_explainability"]["peak_credits"]
     assert scored["score"]==pytest.approx(sum(config["chemical_points"][key]*factor
                                              for key,factor in scored["point_factors"].items()))

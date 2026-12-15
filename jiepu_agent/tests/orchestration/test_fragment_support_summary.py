@@ -1,13 +1,13 @@
 """Synthetic context tests only; no chemical calculation or model request."""
 from types import SimpleNamespace
 
-from macfin.orchestration.real_nodes import RealNodes
-from macfin.orchestration.schemas import (
+from macfin.orchestration.core.real_nodes import RealNodes
+from macfin.orchestration.core.schemas import (
     FactCard, FactsResult, FormulaCandidate, FragmentComputation, FragmentFormulaCandidate,
     ObservedIsotopes, PeakCoverage, PrecursorHypothesis, SpectrumInput, Stage,
 )
-from macfin.orchestration.shared_context import FACT_SUMMARY_VERSION, compact_fact_card
-from macfin.orchestration.state import WorkflowState
+from macfin.orchestration.llm.shared_context import FACT_SUMMARY_VERSION, compact_fact_card
+from macfin.orchestration.core.state import WorkflowState
 
 
 def example_state():

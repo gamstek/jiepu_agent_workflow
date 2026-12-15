@@ -3,10 +3,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from macfin.orchestration.candidate_ranking import check_position_conclusions,rank_structures,score_text
-from macfin.orchestration.candidate_display import CandidateLabels
-from macfin.orchestration.schemas import CandidateAssessment,ReportSynthesis
-from macfin.orchestration.reporting import validate_synthesis
+from macfin.orchestration.scoring.candidate_ranking import check_position_conclusions,rank_structures,score_text
+from macfin.orchestration.reporting.candidate_display import CandidateLabels
+from macfin.orchestration.core.schemas import CandidateAssessment,ReportSynthesis
+from macfin.orchestration.reporting.reporting import validate_synthesis
 from test_real_integration import ModelTransport,SMILES,service,spectrum
 from test_scaffold_definition_recovery import rewrite
 

@@ -6,14 +6,14 @@ import httpx
 import pytest
 from tokenizers import Tokenizer, models, pre_tokenizers
 
-from macfin.orchestration import model_client
-from macfin.orchestration.legacy_scaffold_table import recorded_request_payload
-from macfin.orchestration.model_client import JsonModelClient
-from macfin.orchestration.real_nodes import ScaffoldChoice
-from macfin.orchestration.scaffold_path_codec import (
+from macfin.orchestration.llm import model_client
+from macfin.orchestration.scaffold.legacy_scaffold_table import recorded_request_payload
+from macfin.orchestration.llm.model_client import JsonModelClient
+from macfin.orchestration.core.real_nodes import ScaffoldChoice
+from macfin.orchestration.scaffold.scaffold_path_codec import (
     reference_branch_topology, reference_path_steps, restore_branch_topology, restore_path_steps,
 )
-from macfin.orchestration.schemas import Stage
+from macfin.orchestration.core.schemas import Stage
 from test_scaffold_factoring import SETTINGS, dump, short_packet
 
 
@@ -234,7 +234,7 @@ def test_unverifiable_or_costlier_path_compression_keeps_wire(tokenizer_file, mo
 
 
 def test_layout_keeps_path_decoder_and_candidate_matrix(tokenizer_file):
-    from macfin.orchestration.scaffold_evidence_matrix import MATRIX_INSTRUCTIONS
+    from macfin.orchestration.scaffold.scaffold_evidence_matrix import MATRIX_INSTRUCTIONS
 
     baseline = send(tokenizer_file)
     record = send(tokenizer_file, layout=True)

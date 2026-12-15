@@ -5,8 +5,8 @@ from copy import deepcopy
 
 import pytest
 
-from macfin.orchestration.legacy_scaffold_table import pack_scaffold_short_context, unpack_scaffold_short_context
-from macfin.orchestration.scaffold_knowledge_partition import (
+from macfin.orchestration.scaffold.legacy_scaffold_table import pack_scaffold_short_context, unpack_scaffold_short_context
+from macfin.orchestration.scaffold.scaffold_knowledge_partition import (
     restore_selected_knowledge,
     split_selected_knowledge,
 )
